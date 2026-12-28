@@ -179,6 +179,16 @@ Agentes disponíveis em `.claude/agents/`. Use o `tdd-orchestrator` para impleme
    → executa yarn test (gate: todos devem continuar verdes)
 ```
 
+## Design System (protótipo HTML)
+
+A pasta `design-system/` espelha o visual do app. Leia `design-system/README.md` antes de mexer.
+
+- **Tela nova:** desenhar primeiro no protótipo (copiar `design-system/screens/_modelo.html`, registrar em `screens.js` como `rascunho`). Só implementar em `src/` quando estiver `aprovada`. Depois, mudar para `implementada`.
+- **Mudou token, ícone, componente ou tela em `src/`:** atualizar o protótipo na mesma tarefa.
+- **Antes de concluir:** rodar `node design-system/check.mjs`. Usar `--aceitar <Nome>` apenas depois de conferir o código alterado e atualizar o protótipo.
+
+---
+
 ## Skills
 
 Skills disponíveis em `.claude/skills/`. **Leia o `SKILL.md` correspondente antes de executar a tarefa.**

@@ -1,0 +1,268 @@
+// Catálogo dos componentes, espelhando src/ui/components. Componente novo entra aqui.
+// Cada demo mostra o próprio HTML: o que aparece é o que você copia.
+(function () {
+  const BASE = 'src/ui/components/';
+  const i = (name, size, cls) => `<i data-icon="${name}" data-size="${size}"${cls ? ` class="${cls}"` : ''}></i>`;
+  const btn = (label, cls = '', attr = '') => `<button class="btn${cls}"${attr}>${label}</button>`;
+  const field = (cls, value, error) => `<div class="field${cls}">
+  <label class="body-large-bold">Nome do treino</label>
+  <div class="field-box"><input placeholder="Treino X"${value ? ` value="${value}"` : ''}></div>${error ? `
+  <span class="field-error body-small-reg">${error}</span>` : ''}
+</div>`;
+  const types = `<div class="col g8">
+  <span class="body-small-bold">Tipo de treino</span>
+  <div class="hscroll g4" data-select="one">
+    <span class="type-option selected">Força</span>
+    <span class="type-option">Mobilidade</span>
+    <span class="type-option">Resistência</span>
+    <span class="type-option">Flexibilidade</span>
+  </div>
+</div>`;
+  const days = `<div class="col g8">
+  <span class="body-small-bold">Dias da semana</span>
+  <div class="hscroll g4" data-select="many">
+    <span class="day-option">D</span>
+    <span class="day-option selected">S</span>
+    <span class="day-option">T</span>
+    <span class="day-option selected">Q</span>
+    <span class="day-option">Q</span>
+    <span class="day-option selected">S</span>
+    <span class="day-option">S</span>
+  </div>
+</div>`;
+  const banner = fab => `<div class="banner" style="background-image:url(assets/img/banner-1.jpg)">
+  <div class="banner-overlay">
+    <div class="col g8">
+      <div class="col g4">
+        <p class="body-large-bold">Treino de costas</p>
+        <p class="caption-reg">5 exercícios</p>
+      </div>
+      <div class="row g8">
+        <span class="tag caption-reg">Força</span>
+        <span class="tag caption-reg">Seg</span>
+      </div>
+    </div>${fab ? `
+    <span class="fab-edit pressable">${i('edit', 24)}</span>` : ''}
+  </div>
+</div>`;
+  const overlay = body => `<div class="overlay" hidden>
+  <div class="sheet">
+    <div class="sheet-header"><span class="pressable" data-close>${i('x', 20)}</span></div>
+${body}
+  </div>
+</div>`;
+  const toast = (variant, message) => `<div class="toast toast-${variant}"><span>${message}</span></div>`;
+
+  window.COMPONENTS = [
+    { id: 'cores', group: 'Fundamentos', name: 'Cores', path: 'src/ui/theme/tokens/colors', desc: 'Variáveis de tokens.css. O app está fixo no tema escuro.', kind: 'colors' },
+    { id: 'icones', group: 'Fundamentos', name: 'Ícones', path: BASE + 'core/Icon/components', desc: 'Nomes aceitos pelo Icon no app (e o equivalente em data-icon).', kind: 'icons' },
+
+    { id: 'espacamentos', group: 'Fundamentos', name: 'Espaçamentos', path: 'src/ui/theme/tokens/spacings.ts', desc: 'Use só estes valores. Cada grupo do código aceita um conjunto próprio.', kind: 'spacing',
+      groups: { padding: [4, 6, 8, 12, 16, 20, 24], gap: [2, 4, 8, 12, 16, 20, 24, 32], margin: [4, 8, 12, 16, 20, 24] },
+      rn: `padding: spacings.padding[16],
+gap: spacings.gap[8],
+marginTop: spacings.margin[8],` },
+    { id: 'raios', group: 'Fundamentos', name: 'Raios', path: 'src/ui/theme/tokens/sizes.ts', desc: 'Arredondamento de cantos.', kind: 'radius',
+      rn: `borderRadius: radius[16],
+borderRadius: radius.full,` },
+
+    { id: 'button', group: 'Core', name: 'Button', path: BASE + 'core/Button', desc: 'Botão composto: Button.Root e Button.Content. Com disabled ou isLoading, a variante vira "disabled".',
+      demos: [
+        { title: 'primary', html: btn('Confirmar') },
+        { title: 'ghost', html: btn('Cancelar', ' btn-ghost') },
+        { title: 'danger', html: btn('Excluir', ' btn-danger') },
+        { title: 'link', html: btn('Ver todos', ' btn-link') },
+        { title: 'disabled', html: btn('Confirmar', '', ' disabled') },
+        { title: 'isLoading', html: btn('<span class="spinner"></span>', '', ' disabled') },
+      ],
+      props: [['variant', '"primary" | "ghost" | "disabled" | "danger" | "link"', '"primary"'], ['isLoading', 'boolean', '—'], ['...TouchableOpacityProps', 'onPress, disabled, style…', 'activeOpacity 0.8']],
+      rn: `<Button.Root variant="primary" isLoading={isPending} onPress={onConfirm}>
+  <Button.Content>Confirmar</Button.Content>
+</Button.Root>` },
+
+    { id: 'header', group: 'Core', name: 'Header', path: BASE + 'core/Header', desc: 'Header.Root, Header.GoBack e Header.HorizontalCenterTitle. O título fica centralizado na tela, sem depender dos lados.',
+      demos: [
+        { title: 'voltar + título', html: `<div class="header">
+  <span class="pressable">${i('left-arrow', 24)}</span>
+  <h1 class="header-title title-large-bold">Meus treinos</h1>
+</div>` },
+        { title: 'voltar + título + ação', html: `<div class="header">
+  <span class="pressable">${i('left-arrow', 24)}</span>
+  <h1 class="header-title title-large-bold">Detalhes</h1>
+  <span class="pressable">${i('edit', 20)}</span>
+</div>` },
+      ],
+      props: [['Root', 'ViewProps', 'row, space-between, padding vertical 16'], ['GoBack children', 'ReactNode (substitui a seta)', 'leftArrow 24 + router.back()'], ['HorizontalCenterTitle', 'Text.Props', 'title-large-bold']],
+      rn: `<Header.Root>
+  <Header.GoBack />
+  <Header.HorizontalCenterTitle>Meus treinos</Header.HorizontalCenterTitle>
+</Header.Root>`,
+      notes: ['O AGENTS.md cita Header.Title, mas no código o nome é Header.HorizontalCenterTitle.'] },
+
+    { id: 'icon', group: 'Core', name: 'Icon', path: BASE + 'core/Icon', desc: 'Ícone SVG com 5 variantes de cor. Com onPress vira tocável (hitSlop 12).',
+      demos: ['default', 'secondary', 'error', 'brand', 'onBrand'].map(v => ({
+        title: v,
+        html: v === 'onBrand'
+          ? `<span class="fab-edit" style="width:max-content">${i('edit', 24)}</span>`
+          : i('edit', 24, { secondary: 'c-variant', error: 'c-error', brand: 'c-brand' }[v]),
+      })),
+      props: [['name', 'Icon.Names (veja Ícones)', 'obrigatório'], ['size', 'number', 'obrigatório'], ['variant', '"default" | "secondary" | "error" | "brand" | "onBrand"', '"default"'], ['onPress', '() => void', '—'], ['pressableStyle', 'ViewStyle', '—'], ['testID', 'string', '—']],
+      rn: `<Icon name="edit" size={24} variant="brand" onPress={onEdit} />` },
+
+    { id: 'input', group: 'Core', name: 'Input', path: BASE + 'core/Input', desc: 'Input.Root, Label, FieldWrapper, Field e Error, integrado ao React Hook Form. Tocar em qualquer parte foca o campo.',
+      demos: [
+        { title: 'default', html: field('') },
+        { title: 'preenchido', html: field('', 'Treino de costas') },
+        { title: 'error', html: field(' has-error', '', 'O nome do treino é obrigatório') },
+        { title: 'focus (definida, não aplicada)', html: field(' is-focus', 'Treino') },
+      ],
+      props: [['name', 'Path<T>', 'obrigatório'], ['control', 'Control<T>', '—'], ['variant', '"default" | "focus" | "error"', '"default"'], ['Field', 'TextInputProps', '—']],
+      rn: `<Input.Root control={control} name="name">
+  <Input.Label>Nome do treino</Input.Label>
+  <Input.FieldWrapper>
+    <Input.Field placeholder="Treino X" />
+  </Input.FieldWrapper>
+  <Input.Error />
+</Input.Root>`,
+      notes: ['A variante "focus" está em InputVariants.ts, mas o InputRoot só alterna entre a padrão e "error". No app o campo não muda ao focar.'] },
+
+    { id: 'modal', group: 'Core', name: 'Modal', path: BASE + 'core/Modal', desc: 'Bottom sheet: Modal.Root, Header, Title e Content. Fecha no X ou tocando fora.',
+      demos: [
+        { title: 'confirmação (clique para abrir)', box: 560, html: `<div class="col" style="padding:20px">${btn('Abrir modal', '', ' data-open')}</div>
+` + overlay(`    <h2 class="title-large-bold center">Excluir treino</h2>
+    <div class="sheet-content">
+      <p class="body-large-regular center">Tem certeza que deseja excluir este treino?</p>
+      ${btn('Excluir', ' btn-danger')}
+      ${btn('Cancelar', ' btn-ghost', ' data-close')}
+    </div>`) },
+      ],
+      props: [['visible', 'boolean', 'obrigatório'], ['onClose', '() => void', 'obrigatório'], ['animationType', 'ModalProps["animationType"]', '—']],
+      rn: `<Modal.Root visible={visible} onClose={onClose}>
+  <Modal.Header />
+  <Modal.Title>Excluir treino</Modal.Title>
+  <Modal.Content>
+    {/* conteúdo */}
+  </Modal.Content>
+</Modal.Root>`,
+      notes: ['Animação no app: fundo em fade de 300 ms, folha sobe com spring (damping 20, stiffness 90) e fecha em 250 ms. No HTML é uma aproximação.'] },
+
+    { id: 'pressable', group: 'Core', name: 'Pressable', path: BASE + 'core/Pressable', desc: 'Toque com animação de escala e opacidade. Clique e segure para ver.',
+      demos: [{ title: 'Pressable.Root', html: `<div class="card pressable">
+  <p class="body-small-bold grow">Segure para ver o efeito</p>
+  ${i('arrow-right-top', 20)}
+</div>` }],
+      props: [['scaleOnPress', 'number', '0.96'], ['opacityOnPress', 'number', '0.85'], ['...PressableProps', 'onPress, style…', '—']],
+      rn: `<Pressable.Root onPress={onPress}>
+  {children}
+</Pressable.Root>` },
+
+    { id: 'screen', group: 'Core', name: 'Screen', path: BASE + 'core/Screen', desc: 'Contêiner de tela: cuida das safe areas e das margens laterais. A área tracejada é o conteúdo.',
+      demos: [{ title: 'margens', box: 420, html: `<div class="screen" style="height:420px">
+  <div class="grow center c-variant" style="border:1px dashed var(--text-brand);padding-top:24px">conteúdo</div>
+</div>` }],
+      props: [['scrollable', 'boolean', '—'], ['...ScrollViewProps', 'style, nestedScrollEnabled…', '—'], ['padding lateral', 'fixo', '20'], ['padding topo', 'fixo', 'max(safe area, 20) + 4'], ['padding base', 'fixo', 'max(safe area, 20) + tab bar']],
+      rn: `<Screen scrollable>
+  {children}
+</Screen>` },
+
+    { id: 'skeleton', group: 'Core', name: 'Skeleton', path: BASE + 'core/Skeleton', desc: 'Placeholder de carregamento com pulso de 800 ms.',
+      demos: [
+        { title: 'padrão', html: `<div class="skeleton" style="height:64px"></div>` },
+        { title: 'rounded', html: `<div class="skeleton" style="width:64px;height:64px;border-radius:99px"></div>` },
+      ],
+      props: [['rounded', 'boolean', '—'], ['width', 'number | string', '"100%"'], ['height', 'number | string', '"100%"'], ['style', 'ViewStyle', '—']],
+      rn: `<Skeleton height={64} />` },
+
+    { id: 'text', group: 'Core', name: 'Text', path: BASE + 'core/Text', desc: 'Todo texto do app usa uma destas variantes. A cor padrão é text-default.',
+      demos: [['heading', '24/32 bold'], ['title', '22/28 bold'], ['title-large-bold', '18/24 bold'], ['title-small-bold', '14/24 bold'], ['title-small-reg', '16/24'], ['body-large-bold', '14/20 bold'], ['body-large-regular', '14/20'], ['body-small-bold', '12/16 bold'], ['body-small-reg', '12/16'], ['caption-reg', '10/14']]
+        .map(([v, spec]) => ({ title: `${v} · ${spec}`, html: `<p class="${v}">Treine com o peso do corpo</p>` })),
+      props: [['variant', 'Text.VariantsKeys', 'obrigatório'], ['...RNTextProps', 'style, numberOfLines…', '—']],
+      rn: `<Text variant="title-large-bold">Meus treinos</Text>` },
+
+    { id: 'toast', group: 'Core', name: 'Toast', path: BASE + 'core/Toast', desc: 'Aviso temporário que sobe do rodapé. É chamado por código: Toast.show() e Toast.hide(). Toast.Root fica na raiz do app.',
+      demos: [
+        { title: 'success', html: toast('success', 'Treino criado com sucesso') },
+        { title: 'error', html: toast('error', 'Não foi possível salvar') },
+        { title: 'warning', html: toast('warning', 'Selecione um dia da semana') },
+        { title: 'animação (clique)', box: 220, html: `<div class="col" style="padding:20px">${btn('Mostrar toast', '', ' data-toast')}</div>
+<div class="toast-wrap" hidden>
+  ${toast('success', 'Treino criado com sucesso')}
+</div>` },
+      ],
+      props: [['message', 'string', 'obrigatório'], ['variant', '"success" | "error" | "warning"', 'obrigatório'], ['left / right', 'ReactNode', '—'], ['duration', 'number (ms)', '3000']],
+      rn: `// uma vez, na raiz do app
+<Toast.Root />
+
+Toast.show({ variant: "error", message: "Não foi possível salvar" })`,
+      notes: ['Texto branco sobre amarelo (warning) e verde (success) tem contraste baixo. Vale revisar no app.'] },
+
+    { id: 'tabbar', group: 'Molecules', name: 'TabBar', path: BASE + 'molecules/TabBar', desc: 'Barra flutuante com indicador animado sobre a aba ativa. Clique nas abas.',
+      demos: [{ title: '3 abas registradas no app', box: 140, html: `<div class="tabbar animated" style="bottom:24px">
+  <nav>
+    <span class="indicator"></span>
+    <a class="active">${i('home', 27.5)}</a>
+    <a>${i('dumbbells', 27.5)}</a>
+    <a>${i('user', 27.5)}</a>
+  </nav>
+</div>` }],
+      props: [['state, descriptors, navigation', 'BottomTabBarProps', 'vêm do expo-router'], ['home', 'ícone home', 'Home'], ['workout', 'ícone dumbbells', 'Treino'], ['history', 'ícone calendar', 'Histórico'], ['profile', 'ícone user', 'Perfil']],
+      rn: `<Tabs tabBar={(props) => <TabBar {...props} />}>
+  <Tabs.Screen name="home" />
+  <Tabs.Screen name="workout" />
+  <Tabs.Screen name="profile" />
+</Tabs>`,
+      notes: ['A aba "history" está configurada no TabBar, mas não existe tela registrada para ela.'] },
+
+    { id: 'workout-banner-card', group: 'Molecules', name: 'WorkoutBannerCard', path: BASE + 'molecules/WorkoutBannerCard', desc: 'Card com imagem de fundo: Root, Content, TextContainer, Title, Subtitle, Tags, Tag e EditButton. Altura de 30% da tela.',
+      demos: [{ title: 'com botão de editar', html: banner(true) }, { title: 'sem botão', html: banner(false) }],
+      props: [['variant', '"default"', '"default"'], ['imageUrl', 'ImageSourcePropType', 'workout-banner-1.png'], ['onPress', '() => void', '— (com ele vira tocável)'], ['EditButton onPress', '() => void', '—']],
+      rn: `<WorkoutBannerCard.Root imageUrl={image} onPress={onOpen}>
+  <WorkoutBannerCard.Content>
+    <WorkoutBannerCard.TextContainer>
+      <WorkoutBannerCard.Title>Treino de costas</WorkoutBannerCard.Title>
+      <WorkoutBannerCard.Subtitle>5 exercícios</WorkoutBannerCard.Subtitle>
+    </WorkoutBannerCard.TextContainer>
+    <WorkoutBannerCard.Tags>
+      <WorkoutBannerCard.Tag>Força</WorkoutBannerCard.Tag>
+    </WorkoutBannerCard.Tags>
+  </WorkoutBannerCard.Content>
+  <WorkoutBannerCard.EditButton onPress={onEdit} />
+</WorkoutBannerCard.Root>` },
+
+    { id: 'workout-form-modal', group: 'Molecules', name: 'WorkoutFormModal', path: BASE + 'molecules/WorkoutFormModal', desc: 'Modal de criar e editar treino. Junta Modal, Input, os dois seletores e Button.',
+      demos: [{ title: 'criar treino (clique para abrir)', box: 700, html: `<div class="col" style="padding:20px">${btn('Abrir formulário', '', ' data-open')}</div>
+` + overlay(`    <h2 class="title-large-bold center">Criar treino</h2>
+    <div class="sheet-content">
+      <div class="field">
+        <label class="body-large-bold">Nome do treino</label>
+        <div class="field-box"><input placeholder="Treino X"></div>
+      </div>
+      <div class="field">
+        <label class="body-large-bold">Descrição do treino</label>
+        <div class="field-box"><input placeholder="Treino de costas"></div>
+      </div>
+      ${types}
+      ${days}
+      ${btn('Criar', '', ' disabled')}
+      ${btn('Cancelar', ' btn-ghost', ' data-close')}
+    </div>`) }],
+      props: [['visible', 'boolean', 'obrigatório'], ['onClose', '() => void', 'obrigatório'], ['title', 'string', '—'], ['confirmButtonText', 'string', '—'], ['initialValues', 'valores do formulário', '— (edição)'], ['onConfirm', '(dados) => void', '—'], ['renderHeaderExtra', 'conteúdo extra no topo', '—']],
+      rn: `<WorkoutFormModal
+  visible={visible}
+  onClose={onClose}
+  title="Criar treino"
+  confirmButtonText="Criar"
+  onConfirm={onConfirm}
+/>`,
+      notes: ['O botão de confirmar fica desabilitado até nome, descrição, tipo e ao menos um dia serem válidos (schema Zod).'] },
+
+    { id: 'workout-type-selector', group: 'Molecules', name: 'WorkoutTypeSelector', path: BASE + 'molecules/WorkoutFormModal', desc: 'Escolha única do tipo de treino.',
+      demos: [{ title: 'clique para selecionar', html: types }],
+      props: [['opções', 'CATEGORIES', 'Força, Mobilidade, Resistência, Flexibilidade']] },
+
+    { id: 'week-day-selector', group: 'Molecules', name: 'WeekDaySelector', path: BASE + 'molecules/WorkoutFormModal', desc: 'Escolha múltipla dos dias da semana (0 = domingo).',
+      notes: ['Pelo código, os 7 dias não cabem na largura do modal em um iPhone de 390 pt e a lista rola na horizontal. Vale conferir no aparelho.'],
+      demos: [{ title: 'clique para marcar', html: days }],
+      props: [['valor', '(0 | 1 | 2 | 3 | 4 | 5 | 6)[]', 'ao menos um dia']] },
+  ];
+})();

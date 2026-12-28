@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buscar exercícios</title>
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="../components.css">
+</head>
+<body>
+<main class="screen">
+  <header class="header">
+    <a href="workout-detail.html"><i data-icon="left-arrow" data-size="24"></i></a>
+    <span class="header-title title-large-bold">Buscar exercícios</span>
+  </header>
+  <div class="scroll-area col g8" style="padding:8px 0 20px">
+    <div class="field-box"><i data-icon="search" data-size="16" class="c-variant"></i><input placeholder="Buscar exercícios"></div>
+    <div class="hscroll g8"><span class="chip" style="margin-top:8px">Meus exercícios</span><span class="chip" style="margin-top:8px">Bíceps</span><span class="chip" style="margin-top:8px">Pernas</span><span class="chip" style="margin-top:8px">Peitoral</span><span class="chip" style="margin-top:8px">Costas</span><span class="chip" style="margin-top:8px">Core</span><span class="chip" style="margin-top:8px">Ombros</span><span class="chip" style="margin-top:8px">Tríceps</span></div>
+    <div class="col g8" data-state="default create edit delete" style="flex:none">
+      <div class="card">
+        <div class="row g12 grow"><img class="thumb" src="../assets/img/exercise.jpg" style="width:90px;height:50px;border-radius:11px"><div class="col g4 grow"><p class="body-small-bold truncate">Barra fixa</p><p class="body-small-reg truncate">costas, bíceps</p></div></div>
+        <div class="row g8"><span class="icon-btn"><i data-icon="plus" data-size="20"></i></span></div>
+      </div><div class="card">
+        <div class="row g12 grow"><img class="thumb" src="../assets/img/exercise.jpg" style="width:90px;height:50px;border-radius:11px"><div class="col g4 grow"><p class="body-small-bold truncate">Flexão</p><p class="body-small-reg truncate">peitoral, tríceps</p></div></div>
+        <div class="row g8"><span class="icon-btn"><i data-icon="plus" data-size="20"></i></span></div>
+      </div><div class="card">
+        <div class="row g12 grow"><img class="thumb" src="../assets/img/exercise.jpg" style="width:90px;height:50px;border-radius:11px"><div class="col g4 grow"><p class="body-small-bold truncate">Agachamento</p><p class="body-small-reg truncate">pernas</p></div></div>
+        <div class="row g8"><span class="icon-btn"><i data-icon="plus" data-size="20"></i></span></div>
+      </div><div class="card">
+        <div class="row g12 grow"><div class="col g4 grow"><p class="body-small-bold truncate">Remada australiana</p><p class="body-small-reg truncate">costas</p></div></div>
+        <div class="row g8"><span class="icon-btn"><i data-icon="trash" data-size="20" class="c-error"></i></span><span class="icon-btn"><i data-icon="edit" data-size="20"></i></span><span class="icon-btn"><i data-icon="plus" data-size="20"></i></span></div>
+      </div>
+    </div>
+    <div class="col g8" data-state="selected" style="flex:none">
+      <div class="card">
+        <div class="row g12 grow"><img class="thumb" src="../assets/img/exercise.jpg" style="width:90px;height:50px;border-radius:11px"><div class="col g4 grow"><p class="body-small-bold truncate">Barra fixa</p><p class="body-small-reg truncate">costas, bíceps</p></div></div>
+        <div class="row g8"><span class="icon-btn" style="background:var(--surface-brand-20);transform:rotate(45deg)"><i data-icon="plus" data-size="20" class="c-brand"></i></span></div>
+      </div><div class="card">
+        <div class="row g12 grow"><img class="thumb" src="../assets/img/exercise.jpg" style="width:90px;height:50px;border-radius:11px"><div class="col g4 grow"><p class="body-small-bold truncate">Flexão</p><p class="body-small-reg truncate">peitoral, tríceps</p></div></div>
+        <div class="row g8"><span class="icon-btn"><i data-icon="plus" data-size="20"></i></span></div>
+      </div><div class="card">
+        <div class="row g12 grow"><img class="thumb" src="../assets/img/exercise.jpg" style="width:90px;height:50px;border-radius:11px"><div class="col g4 grow"><p class="body-small-bold truncate">Agachamento</p><p class="body-small-reg truncate">pernas</p></div></div>
+        <div class="row g8"><span class="icon-btn"><i data-icon="plus" data-size="20"></i></span></div>
+      </div><div class="card">
+        <div class="row g12 grow"><div class="col g4 grow"><p class="body-small-bold truncate">Remada australiana</p><p class="body-small-reg truncate">costas</p></div></div>
+        <div class="row g8"><span class="icon-btn"><i data-icon="trash" data-size="20" class="c-error"></i></span><span class="icon-btn"><i data-icon="edit" data-size="20"></i></span><span class="icon-btn"><i data-icon="plus" data-size="20"></i></span></div>
+      </div>
+    </div>
+    <div class="col g16" data-state="loading"><div class="skeleton" style="height:64px;border-radius:8px"></div><div class="skeleton" style="height:64px;border-radius:8px"></div><div class="skeleton" style="height:64px;border-radius:8px"></div><div class="skeleton" style="height:64px;border-radius:8px"></div><div class="skeleton" style="height:64px;border-radius:8px"></div><div class="skeleton" style="height:64px;border-radius:8px"></div></div>
+    <p class="body-small-bold center" data-state="not-found" style="padding-top:20px">Exercício não encontrado</p>
+  </div>
+  <div style="padding-top:16px">
+    <button class="btn" data-state="selected">Adicionar exercício</button>
+    <button class="btn" data-state="default create edit delete loading not-found" disabled>Adicionar exercício</button>
+    <button class="btn btn-ghost">Criar novo exercício</button>
+  </div>
+</main>
+<div class="overlay" data-state="create">
+  <div class="sheet">
+    <div class="sheet-header"><i data-icon="x" data-size="20"></i></div>
+    <h2 class="title-large-bold center">Criar novo exercício</h2>
+    <div class="sheet-content">
+      <div class="field"><label class="body-large-bold">Nome do exercício</label>
+        <div class="field-box"><input placeholder="Nome do exercício" value=""></div></div>
+      <div class="field"><label class="body-large-bold">Grupos musculares</label><div class="row g8" style="flex-wrap:wrap"><span class="muscle-option">Bíceps</span><span class="muscle-option">Pernas</span><span class="muscle-option">Peitoral</span><span class="muscle-option">Costas</span><span class="muscle-option">Core</span><span class="muscle-option">Ombros</span><span class="muscle-option">Tríceps</span></div></div>
+      <div class="col g8"><button class="btn" disabled>Criar</button><button class="btn btn-ghost">Cancelar</button></div>
+    </div>
+  </div>
+</div>
+<div class="overlay" data-state="edit">
+  <div class="sheet">
+    <div class="sheet-header"><i data-icon="x" data-size="20"></i></div>
+    <h2 class="title-large-bold center">Editar exercício</h2>
+    <div class="sheet-content">
+      <div class="field"><label class="body-large-bold">Nome do exercício</label>
+        <div class="field-box"><input placeholder="Nome do exercício" value="Remada australiana"></div></div>
+      <div class="field"><label class="body-large-bold">Grupos musculares</label><div class="row g8" style="flex-wrap:wrap"><span class="muscle-option">Bíceps</span><span class="muscle-option">Pernas</span><span class="muscle-option">Peitoral</span><span class="muscle-option selected">Costas</span><span class="muscle-option">Core</span><span class="muscle-option">Ombros</span><span class="muscle-option">Tríceps</span></div></div>
+      <div class="col g8"><button class="btn" >Salvar</button><button class="btn btn-ghost">Cancelar</button></div>
+    </div>
+  </div>
+</div>
+<div class="overlay" data-state="delete">
+  <div class="sheet">
+    <div class="sheet-header"><i data-icon="x" data-size="20"></i></div>
+    <h2 class="title-large-bold center">Deseja remover Remada australiana do treino?</h2>
+    <div class="col g12"><button class="btn btn-danger">Remover</button><button class="btn btn-ghost">Cancelar</button></div>
+  </div>
+</div>
+  <script src="../icons.js"></script>
+  <script src="../app.js"></script>
+</body>
+</html>
