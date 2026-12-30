@@ -68,9 +68,9 @@
   </style>
 </head>
 <body>
-<main class="screen" data-state="default resting keyboard swiping exit pending-sets">
+<main class="screen" data-state="default resting keyboard swiping exit pending-sets finish finish-error">
   <header class="header">
-    <a href="workout-detail.html"><i data-icon="left-arrow" data-size="24"></i></a>
+    <a href="workout-detail.html" id="back"><i data-icon="left-arrow" data-size="24"></i></a>
     <span class="header-title title-large-bold">Treino A</span>
   </header>
   <div class="row between total" style="margin-bottom:12px"><span class="title-small-bold">Tempo total de treino:</span><span class="body-small-reg c-brand">00:48</span></div>
@@ -117,12 +117,23 @@
   </header>
   <div class="card bordered col g8 center" style="padding:16px"><p class="body-large-bold">Este treino ainda não tem exercícios</p><p class="body-small-reg">Adicione exercícios ao treino para começar a sessão.</p></div>
 </main>
-<div class="overlay" data-state="exit">
+<!-- sair no meio do treino: grava as séries feitas. Sem nenhuma série feita, sai direto, sem este modal -->
+<div class="overlay" id="exit" data-state="exit">
   <div class="sheet">
-    <div class="sheet-header"><i data-icon="x" data-size="20"></i></div>
+    <div class="sheet-header"><i data-icon="x" data-size="20" id="exit-close"></i></div>
     <h2 class="title-large-bold center">Sair do treino?</h2>
-    <p class="body-small-reg center">Seu progresso nessa sessão será perdido.</p>
-    <div class="col g12"><button class="btn btn-danger">Sair</button><button class="btn btn-ghost">Cancelar</button></div>
+    <p class="body-small-reg center" id="exit-text"></p>
+    <div class="col g12"><button class="btn" id="exit-save">Sair e finalizar treino</button><button class="btn btn-ghost" id="exit-cancel">Cancelar</button></div>
+  </div>
+</div>
+<!-- última série pendente marcada. O erro fica dentro do modal: o toast do app apareceria atrás dele -->
+<div class="overlay" id="finish" data-state="finish finish-error">
+  <div class="sheet">
+    <div class="sheet-header"><i data-icon="x" data-size="20" id="finish-close"></i></div>
+    <h2 class="title-large-bold center">Treino concluído!</h2>
+    <p class="body-small-reg center">Você fez todas as séries. Finalize para salvar o treino.</p>
+    <p class="body-small-bold center" id="finish-error" role="alert" style="color:var(--text-error)">Erro ao salvar. Tente de novo.</p>
+    <div class="col g12"><button class="btn" id="finish-save">Finalizar treino</button><button class="btn btn-ghost" id="finish-leave">Finalizar sem salvar</button></div>
   </div>
 </div>
 <div class="overlay" id="pending" data-state="pending-sets">
@@ -144,6 +155,7 @@
   ];
   exercises[0].sets[0].value = '11';
   if (state === 'resting') Object.assign(exercises[0].sets[1], { done: true, value: '12' });
+  if (state.startsWith('finish')) exercises.flatMap(ex => ex.sets).forEach(s => Object.assign(s, { done: true, value: s.value || String(s.reps) }));
   if (state === 'pending-sets') exercises[2].sets.forEach(s => Object.assign(s, { done: true, value: String(s.reps) }));
 
   const $ = id => document.getElementById(id);
@@ -199,6 +211,36 @@
   }
   $('pending-close').onclick = () => showPending(false);
   $('pending-go').onclick = () => { showPending(false); goTo(exercises.findIndex(hasPending)); };
+
+  // Sair e finalizar: gravar leva um instante e volta para os detalhes do treino
+  const leave = () => { location.href = 'workout-detail.html'; };
+  function save(button) {
+    button.disabled = true;
+    button.innerHTML = '<span class="spinner"></span>';
+    setTimeout(leave, 800);
+  }
+  function showExit(open) {
+    const count = exercises.flatMap(ex => ex.sets).filter(s => s.done).length;
+    $('exit-text').textContent = count > 1 ? `As ${count} séries que você fez serão salvas.` : 'A série que você fez será salva.';
+    $('exit').hidden = !open;
+  }
+  function showFinish(open, failed) {
+    $('finish-error').hidden = $('finish-leave').hidden = !failed;
+    $('finish').hidden = !open;
+  }
+  $('back').onclick = ev => {
+    if (!exercises.some(ex => ex.sets.some(s => s.done))) return; // nada para salvar: sai direto
+    ev.preventDefault();
+    typing?.blur();
+    showExit(true);
+  };
+  $('exit-close').onclick = $('exit-cancel').onclick = () => showExit(false);
+  $('exit').onclick = ev => { if (ev.target === ev.currentTarget) showExit(false); };
+  $('exit-save').onclick = ev => save(ev.currentTarget);
+  $('finish-close').onclick = () => showFinish(false);
+  $('finish').onclick = ev => { if (ev.target === ev.currentTarget) showFinish(false); };
+  $('finish-save').onclick = ev => save(ev.currentTarget);
+  $('finish-leave').onclick = leave;
 
   function goTo(e) { typing?.blur(); pager.scrollTo({ left: Math.max(0, Math.min(e, exercises.length - 1)) * step(), behavior: 'smooth' }); }
 
@@ -289,12 +331,17 @@
     if (!button) return;
     const row = button.closest('.set-row');
     const e = +row.dataset.e, i = +row.dataset.i, s = exercises[e].sets[i];
+    const input = row.querySelector('input');
+    if (!s.done && !input.value) { input.focus(); return; } // sem repetições a série não conta: pede o valor
     typing?.blur();
     s.done = !s.done;
     if (s.done) {
-      const input = row.querySelector('input');
-      if (!input.value) input.value = s.reps; // sem digitar, assume que fez a meta
-      startRest(e, i, s.rest);
+      if (exercises.some(hasPending)) startRest(e, i, s.rest);
+      else { // última série pendente: sem descanso, vai direto para finalizar
+        if (resting) stopRest(false);
+        forgetSkip();
+        showFinish(true);
+      }
       render();
     } else if (resting && resting.e === e && resting.i === i) stopRest(false);
     else render();
@@ -375,6 +422,8 @@
   if (state === 'resting') { startRest(0, 1, 60); left = 42; }
   render();
   if (state === 'swiping') demo();
+  if (state === 'exit') showExit(true);
+  if (state.startsWith('finish')) showFinish(true, state === 'finish-error');
   if (state === 'pending-sets') { showPending(true); requestAnimationFrame(() => { pager.scrollLeft = 2 * step(); }); }
   // a fonte chega depois e muda as alturas: confere de novo se a série atual está visível
   document.fonts.ready.then(() => requestAnimationFrame(() => showRow(typing?.closest('.set-row') || (resting && pager.children[resting.e].querySelector('.set-row.current')))));
