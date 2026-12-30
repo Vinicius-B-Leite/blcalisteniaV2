@@ -2,11 +2,11 @@
 
 Este documento descreve como usar agentes de IA (Claude Code) para desenvolver features neste projeto, do primeiro rascunho de ideia até o código implementado e testado.
 
-O pipeline tem três etapas sequenciais:
+O pipeline tem quatro etapas sequenciais:
 
 ```
-brainstorm  →  refine-spec  →  tdd-orchestrator (Red → Green → Refactor)
-(conversa)     (spec.md)        (subagentes)
+brainstorm  →  grill-me      →  to-spec        →  tdd-orchestrator (Red → Green → Refactor)
+(conversa)     (entrevista)     (docs/specs/)     (subagentes)
 ```
 
 Cada etapa tem um propósito específico e um artefato de saída próprio. Pular etapas é permitido para tarefas pequenas (ver [Quando pular etapas](#quando-pular-etapas)), mas o caminho completo é o recomendado para qualquer feature de tamanho médio ou maior.
@@ -18,7 +18,8 @@ Cada etapa tem um propósito específico e um artefato de saída próprio. Pular
 | Etapa               | Tipo         | Entrada                              | Saída                                      | Onde fica                  |
 | -------------------- | ------------ | ------------------------------------- | ------------------------------------------- | --------------------------- |
 | `brainstorm`         | Skill        | Ideia crua, item do `notes.txt`       | Clareza sobre o problema (geralmente nada escrito) | conversa, opcionalmente `docs/brainstorms/` |
-| `refine-spec`        | Skill        | Spec inicial incompleta               | Spec técnica completa                       | `docs/specs/{index}-{title}.md` |
+| `grill-me`           | Skill        | Ideia com direção, decisões em aberto | Decisões fechadas (nada escrito)            | conversa                    |
+| `to-spec`            | Skill        | Conversa com as decisões fechadas     | Spec da feature                             | `docs/specs/{index}-{title}.md` |
 | `tdd-orchestrator`   | Agent        | Caminho da spec                       | Feature implementada e testada              | código-fonte em `src/`      |
 
 ---
@@ -37,36 +38,47 @@ Use quando a ideia ainda é rasa: uma frase, um "e se a gente...", um bullet vag
 
 - Só anotar e continuar depois → atualiza `notes.txt`
 - Já está claro o suficiente pra implementar direto → pula spec/TDD se a feature for pequena
-- Vira spec formal → segue para `refine-spec`
+- Vira spec formal → segue para `/grill-me` e depois `/to-spec`
 - Registrar a discussão em detalhe (só se pedido explicitamente) → salva em `docs/brainstorms/{index}-{nome-em-ingles-kebab-case}.md`
 
 ---
 
-## 2. Refine Spec — da ideia à spec completa
+## 2. Grill Me — fechar as decisões
 
-**Skill:** `.claude/skills/refine-spec/SKILL.md`
+**Skill:** `.claude/skills/grill-me/SKILL.md` (as regras da entrevista ficam em `.claude/skills/grilling/SKILL.md`)
 
-Recebe uma spec inicial (rascunho, ideia, documento parcial) e conduz uma **entrevista estruturada em 7 fases**, uma por vez, até não restar ambiguidade:
+**Como invocar:** só o usuário, digitando `/grill-me`. O agente não aciona essa skill sozinho.
 
-1. **Contexto & Visão Geral** — onde a feature vive, gatilho, objetivo do usuário
-2. **Fluxos do Usuário** — happy path, cancelamento, redirecionamento, autenticação
-3. **Estados da UI** — loading, empty, error, paginação, otimista, read-only, modal
-4. **Validação & Regras de Negócio** — campos obrigatórios, mensagens de erro, quando validar
-5. **Edge Cases** — duplicidade, concorrência, offline, double-tap, sessão expirada
-6. **Decisões de Arquitetura** — Domain / Infra / UI / Navegação
-7. **Testes & Observabilidade** — comportamentos críticos, testIDs, logging
+Recebe uma ideia que já tem direção e entrevista o usuário até não restar decisão implícita:
 
-Cada fase tem um **gate**: só avança quando as respostas mínimas daquela fase estiverem fechadas. Regra de ouro: **nunca implementa nada** e **nunca assume respostas** — o que não está explícito, pergunta.
+- **Rodadas** — cada rodada traz todas as perguntas que já podem ser respondidas. O que depende de uma resposta pendente fica para a próxima.
+- **Resposta recomendada** — toda pergunta vem com uma sugestão, e um "sim" basta para aceitá-la.
+- **Fatos e decisões** — o que está no código o agente procura sozinho. Ao usuário ele só pergunta decisões.
+- **Fim** — termina quando não há mais perguntas e o usuário confirma o entendimento.
 
-**Saída:** documento markdown salvo em `docs/specs/{index}-{title}.md` (índice sequencial de 2 dígitos, título em kebab-case). Antes de entregar, a skill roda um checklist de qualidade — zero linguagem vaga ("ou similar", "provavelmente"), toda prop usada em exemplo tem contrato de tipo, toda comparação "segue o padrão de X" foi verificada de fato no código, arquivos a criar/modificar em formato de checklist (`- [ ] caminho`).
+A entrevista não segue um roteiro fixo. Antes de encerrar, confira se estes pontos foram cobertos quando fizerem sentido para a feature: estados da UI (loading, empty, error), validação e mensagens de erro, edge cases (offline, double-tap, duplicidade) e impacto em Domain, Infra e UI.
 
-Essa spec é tratada como uma **instrução que outros agentes vão executar sem contexto além do próprio documento** — por isso o rigor.
-
-Exemplo real no repo: [`docs/specs/01-workout-session-dynamic.md`](../specs/01-workout-session-dynamic.md).
+**Saída:** nenhuma em arquivo. As decisões ficam só na conversa, por isso a próxima etapa deve rodar **na mesma sessão**.
 
 ---
 
-## 3. TDD Orchestrator — da spec ao código
+## 3. To Spec — da conversa à spec
+
+**Skill:** `.claude/skills/to-spec/SKILL.md`
+
+**Como invocar:** só o usuário, digitando `/to-spec` na mesma conversa da `grill-me`.
+
+Transforma o que já foi decidido em uma spec. Não faz nova entrevista: a única confirmação que pede é sobre os pontos em que a feature será testada. O documento cobre problema, solução, user stories, decisões de implementação, decisões de teste e o que fica fora de escopo.
+
+**Saída:** documento markdown salvo em `docs/specs/{index}-{title}.md`. Por padrão a skill publicaria a spec em um issue tracker. Aqui o destino é essa pasta, conforme a seção "Issue tracker" do [`AGENTS.md`](../../AGENTS.md#issue-tracker), que também define o que incluir para o `tdd-orchestrator`.
+
+A spec é uma **instrução que outros agentes vão executar sem contexto além do próprio documento**. Revise-a antes de seguir, principalmente as decisões de teste e o que ficou fora de escopo.
+
+As specs `01` a `03` em `docs/specs/` usam um formato anterior, por isso têm seções diferentes.
+
+---
+
+## 4. TDD Orchestrator — da spec ao código
 
 **Agent:** `.claude/agents/tdd-orchestrator.agent.md`
 
@@ -142,12 +154,13 @@ Os subagentes de TDD (principalmente o Green) recorrem a estas skills conforme a
 
 ## Quando pular etapas
 
-O pipeline completo (`brainstorm → refine-spec → tdd-orchestrator`) é o caminho recomendado para features de tamanho médio ou maior — qualquer coisa que toque múltiplas camadas ou tenha mais de 2-3 estados de UI.
+O pipeline completo (`brainstorm → grill-me → to-spec → tdd-orchestrator`) é o caminho recomendado para features de tamanho médio ou maior — qualquer coisa que toque múltiplas camadas ou tenha mais de 2-3 estados de UI.
 
 Pular é aceitável quando:
 
 - **A ideia já nasce clara** (bug pontual, ajuste de estilo, comportamento óbvio de 1 tela) → vai direto para implementação, sem forçar spec nem TDD.
-- **A spec já está completa** (ex: escrita manualmente, já revisada) → pula `refine-spec` e chama `tdd-orchestrator` direto.
+- **A spec já está completa** (ex: escrita manualmente, já revisada) → pula `grill-me` e `to-spec` e chama `tdd-orchestrator` direto.
+- **As decisões já foram fechadas na conversa** (ex: em um brainstorm longo) → pula `grill-me` e roda `/to-spec` direto.
 
 O que **não** deve ser pulado: o gate de revisão humana entre Red e Green, e a pergunta sobre Refactor ao final — isso é regra fixa do orquestrador, independente do tamanho da feature.
 
@@ -159,9 +172,9 @@ O que **não** deve ser pulado: o gate de revisão humana entre Red e Green, e a
 notes.txt                         # backlog informal, memória viva de brainstorms
 docs/
 ├── brainstorms/{i}-{nome}.md     # discussões de brainstorm registradas (só se pedido)
-├── specs/{i}-{titulo}.md         # specs técnicas completas, prontas pro orquestrador
+├── specs/{i}-{titulo}.md         # specs geradas pela to-spec, prontas pro orquestrador
 └── AIWorkflow/README.md          # este documento
 .claude/
-├── skills/                       # brainstorm, refine-spec, tdd-red, tdd-green, create-*
+├── skills/                       # brainstorm, grill-me, grilling, to-spec, tdd-red, tdd-green, create-*
 └── agents/                       # tdd-orchestrator, tdd-red-agent, tdd-green-agent, tdd-refactor-agent
 ```

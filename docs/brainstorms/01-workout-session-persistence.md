@@ -83,4 +83,4 @@ Inclinação durante a conversa: opção 2, por não reabrir uma feature já est
 - [ ] UI: adicionar botão "Finalizar treino" (ainda não existe) e alguma forma de "descartar/cancelar treino"
 - [ ] Decidir o ponto em aberto do `workoutExerciseId` órfão antes de implementar (ou aceitar risco conhecido e revisitar depois)
 - [ ] Migration nova (WatermelonDB): tabelas `workout_sessions` e `workout_session_sets` — usar skill `create-watermelon-migration`
-- [ ] Formalizar em spec (`refine-spec`) antes de rodar `tdd-orchestrator`, dado o volume de peças novas (2 tabelas, migration, use cases, lógica de resume, dois gatilhos de conclusão)
+- [ ] Formalizar em spec (`/grill-me` e depois `/to-spec`) antes de rodar `tdd-orchestrator`, dado o volume de peças novas (2 tabelas, migration, use cases, lógica de resume, dois gatilhos de conclusão)

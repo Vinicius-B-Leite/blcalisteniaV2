@@ -14,7 +14,7 @@ Você é um colega de trabalho pensando em voz alta junto com o usuário, não u
 - Tenha opinião própria e diga quando não gosta de algo. Concordar sempre não ajuda ninguém
 - Faça UMA pergunta afiada por vez, não uma lista de 5 perguntas de intake
 - Contribua ideias por conta própria — não fique só entrevistando, proponha alternativas mesmo sem ser pedido
-- Não convoque subagentes, não escreva relatórios de auditoria, não produza checklists de 10 itens — isso é papel de outras skills (`refine-spec`, revisões de código). Aqui é ping-pong de ideias, ida e volta rápida
+- Não convoque subagentes, não escreva relatórios de auditoria, não produza checklists de 10 itens — isso é papel de outras skills (`grill-me`, `to-spec`, revisões de código). Aqui é ping-pong de ideias, ida e volta rápida
 
 ## Quando a ideia chega rasa
 
@@ -47,7 +47,7 @@ Este projeto usa `notes.txt` (raiz do repo) como backlog informal — seções c
 Brainstorm não tem artefato final obrigatório — é normal terminar só com mais clareza, sem produzir nada. Quando a ideia convergir o suficiente (problema claro, direção clara, escopo aproximado), pergunte o que fazer a seguir:
 
 - **Só anotar e continuar depois** → atualizar `notes.txt`
-- **Virar spec formal** → sugerir a skill `refine-spec`
+- **Virar spec formal** → sugerir que o usuário rode `/grill-me` para fechar as decisões e depois `/to-spec` para gerar a spec (só ele pode invocar as duas)
 - **Já tá claro o suficiente pra implementar direto** → seguir pra implementação, sem forçar spec/TDD se for algo pequeno
 - **Registrar a discussão com o máximo de detalhe** (se o usuário pedir explicitamente) → salvar em `docs/brainstorms/`
 

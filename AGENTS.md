@@ -154,12 +154,12 @@ Agentes disponíveis em `.claude/agents/`. Use o `tdd-orchestrator` para impleme
 
 ### Workflow completo
 
-> Se a spec ainda não está clara, use a skill `refine-spec` antes de iniciar.
+> Se a spec ainda não existe ou não está clara, rode `/grill-me` e depois `/to-spec` na mesma conversa antes de iniciar.
 
 ```
-1. Escreva a spec da feature (spec.md ou arquivo separado)
+1. Gere a spec da feature com /grill-me e /to-spec (salva em docs/specs/)
       ↓
-2. Invoque o tdd-orchestrator passando o caminho da spec: spec.md
+2. Invoque o tdd-orchestrator passando o caminho da spec: docs/specs/{index}-{title}.md
       ↓
 3. Orquestrador lê a spec e delega para tdd-red-agent
    → cria __tests__/, constants.ts, __mocks__/
@@ -205,5 +205,19 @@ Skills disponíveis em `.claude/skills/`. **Leia o `SKILL.md` correspondente ant
 | `create-form`              | [SKILL.md](.claude/skills/create-form/SKILL.md)              | Criar formulários (React Hook Form + Zod ou estado local)                                                  |
 | `tdd-red`                  | [SKILL.md](.claude/skills/tdd-red/SKILL.md)                  | Fase Red do TDD — escrever testes que falham                                                               |
 | `tdd-green`                | [SKILL.md](.claude/skills/tdd-green/SKILL.md)                | Fase Green do TDD — implementar o mínimo para os testes passarem                                           |
-| `refine-spec`              | [SKILL.md](.claude/skills/refine-spec/SKILL.md)              | Refinar spec inicial — entrevista estruturada para fechar requisitos, edge cases e decisões de arquitetura |
+| `grill-me`                 | [SKILL.md](.claude/skills/grill-me/SKILL.md)                 | Entrevista em rodadas para fechar as decisões de uma ideia — só o usuário invoca, com `/grill-me`          |
+| `grilling`                 | [SKILL.md](.claude/skills/grilling/SKILL.md)                 | Regras da entrevista, chamadas pela `grill-me`                                                             |
+| `to-spec`                  | [SKILL.md](.claude/skills/to-spec/SKILL.md)                  | Transformar a conversa atual em spec, sem nova entrevista — só o usuário invoca, com `/to-spec`            |
 | `brainstorm`               | [SKILL.md](.claude/skills/brainstorm/SKILL.md)               | Debater ideias ainda cruas como um colega, antes de virar spec — puxa contexto de `notes.txt`              |
+
+`grill-me`, `grilling` e `to-spec` são externas, do repositório [mattpocock/skills](https://github.com/mattpocock/skills). Não edite os arquivos delas: ajustes para este projeto ficam na seção abaixo.
+
+## Agent skills
+
+### Issue tracker
+
+Neste projeto, o "issue tracker" da `to-spec` é a pasta `docs/specs/`. Publicar uma spec significa criar o arquivo `docs/specs/{index}-{title}.md`, sem abrir issue no GitHub e sem aplicar label de triagem.
+
+- `{index}`: dois dígitos, sequencial. Verificar o maior índice já existente na pasta antes de escrever.
+- `{title}`: kebab-case, curto, identificando a feature (ex: `workout-session-dynamic`).
+- Em `Further Notes`, incluir o que o `tdd-orchestrator` extrai da spec: caminho da tela ou componente, entidades de domínio e caminho do arquivo de teste. É uma exceção à regra do template de não citar caminhos de arquivo.
