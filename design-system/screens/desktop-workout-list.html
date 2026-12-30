@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meus treinos · desktop</title>
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="../components.css">
+  <link rel="stylesheet" href="../desktop.css">
+</head>
+<body class="desktop" data-platform="desktop" data-nav="workout">
+<main class="page">
+  <div class="page-body"><div class="wrap">
+  <header class="page-head"><h1 class="heading">Meus treinos</h1><div class="field-box"><i data-icon="search" data-size="16" class="c-variant"></i><input placeholder="Buscar treino"></div><button class="btn add" data-state="default create delete loading no-results"><i data-icon="plus" data-size="20"></i>Adicionar treino</button></header>
+  <div class="grid cols-3" data-state="default create delete"><article class="tile">
+  <img class="cover" src="../assets/img/banner-1.jpg" alt="">
+  <div class="row between g12">
+    <a class="col g4 grow" href="desktop-workout-detail.html"><p class="title-small-bold">Treino A</p><p class="body-small-reg c-variant">5 exercícios · Força</p></a>
+    <div class="row g8"><a class="icon-btn dim" href="desktop-workout-detail.html" aria-label="Abrir Treino A"><i data-icon="arrow-right-top" data-size="20"></i></a><span class="icon-btn dim"><i data-icon="trash" data-size="20" class="c-error"></i></span></div>
+  </div>
+</article><article class="tile">
+  <img class="cover" src="../assets/img/banner-2.jpg" alt="">
+  <div class="row between g12">
+    <a class="col g4 grow" href="desktop-workout-detail.html"><p class="title-small-bold">Treino B</p><p class="body-small-reg c-variant">5 exercícios · Mobilidade</p></a>
+    <div class="row g8"><a class="icon-btn dim" href="desktop-workout-detail.html" aria-label="Abrir Treino B"><i data-icon="arrow-right-top" data-size="20"></i></a><span class="icon-btn dim"><i data-icon="trash" data-size="20" class="c-error"></i></span></div>
+  </div>
+</article><article class="tile">
+  <img class="cover" src="../assets/img/banner-3.jpg" alt="">
+  <div class="row between g12">
+    <a class="col g4 grow" href="desktop-workout-detail.html"><p class="title-small-bold">Treino C</p><p class="body-small-reg c-variant">5 exercícios · Resistência</p></a>
+    <div class="row g8"><a class="icon-btn dim" href="desktop-workout-detail.html" aria-label="Abrir Treino C"><i data-icon="arrow-right-top" data-size="20"></i></a><span class="icon-btn dim"><i data-icon="trash" data-size="20" class="c-error"></i></span></div>
+  </div>
+</article></div>
+  <div class="grid cols-3" data-state="loading"><div class="skeleton" style="height:240px"></div><div class="skeleton" style="height:240px"></div><div class="skeleton" style="height:240px"></div></div>
+  <p class="center" data-state="no-results">Não foi possível encontrar seus treinos.</p>
+  <div class="col g24 center grow" data-state="empty" style="justify-content:center;align-items:center">
+    <h2 class="title">Você ainda não tem treinos por aqui!</h2>
+    <p class="c-variant">Comece agora criando o seu primeiro treino personalizado!</p>
+  </div>
+  </div></div>
+  <footer class="page-foot" data-state="empty"><button class="btn btn-ghost" data-state="empty">Aproveitar sugestões</button><button class="btn" data-state="empty">Criar treino</button></footer>
+</main>
+<div class="overlay" data-state="create">
+  <div class="sheet">
+    <div class="sheet-header"><i data-icon="x" data-size="20"></i></div>
+    <h2 class="title-large-bold center">Criar treino</h2>
+    <div class="sheet-content">
+      
+      <div class="field"><label class="body-large-bold">Nome do treino</label>
+        <div class="field-box"><input placeholder="Treino X" value=""></div></div>
+      <div class="field"><label class="body-large-bold">Descrição do treino</label>
+        <div class="field-box"><input placeholder="Treino de costas" value=""></div></div>
+      <div class="col g8"><span class="body-small-bold">Tipo de treino</span><div class="hscroll g4"><span class="type-option">Força</span><span class="type-option">Mobilidade</span><span class="type-option">Resistência</span><span class="type-option">Flexibilidade</span></div></div>
+      <div class="col g8" style="margin-top:8px"><span class="body-small-bold">Dias da semana</span><div class="hscroll g4"><span class="day-option">D</span><span class="day-option">S</span><span class="day-option">T</span><span class="day-option">Q</span><span class="day-option">Q</span><span class="day-option">S</span><span class="day-option">S</span></div></div>
+      <div class="col g8" style="margin-top:8px"><button class="btn" disabled>Criar</button><button class="btn btn-ghost">Cancelar</button></div>
+    </div>
+  </div>
+</div>
+<div class="overlay" data-state="delete">
+  <div class="sheet">
+    <div class="sheet-header"><i data-icon="x" data-size="20"></i></div>
+    <h2 class="title-large-bold center">Deseja realmente remover o treino Treino A?</h2>
+    <div class="col g12"><button class="btn btn-danger">Remover</button><button class="btn btn-ghost">Cancelar</button></div>
+  </div>
+</div>
+  <script src="../icons.js"></script>
+  <script src="../app.js"></script>
+</body>
+</html>

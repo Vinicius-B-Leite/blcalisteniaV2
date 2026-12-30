@@ -1,0 +1,40 @@
+/* Versão desktop (1440×900): mesmos tokens e componentes do mobile, com outra disposição.
+   Só muda o layout; cores, raios, espaçamentos e textos vêm de tokens.css. */
+body.desktop { display: flex; height: 100vh; min-height: 0; overflow: hidden; }
+
+/* Menu lateral: substitui a TabBar */
+.sidenav { display: flex; flex: none; flex-direction: column; gap: 24px; width: 240px; padding: 24px 16px; background: var(--surface-container2); border-right: 1px solid var(--border-dim); }
+.sidenav > p { padding: 0 12px; }
+.sidenav nav { display: flex; flex-direction: column; gap: 4px; }
+.sidenav a { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--radius-12); color: var(--text-variant); }
+.sidenav a:hover { background: var(--surface-container); }
+.sidenav a.active { background: var(--surface-brand-20); color: var(--text-brand); }
+
+/* Área de conteúdo */
+.page { display: flex; flex: 1; flex-direction: column; min-width: 0; height: 100vh; }
+.page-body { flex: 1; min-height: 0; overflow-y: auto; padding: 24px; }
+/* Ações principais: sempre no rodapé, ao centro */
+.page-foot { display: flex; flex: none; justify-content: center; align-items: center; gap: 12px; height: 80px; padding: 0 24px; border-top: 1px solid var(--border-dim); }
+.desktop .page-foot .btn { width: 320px; }
+/* Ações que só abrem algo (adicionar, criar): "+ rótulo" no cabeçalho */
+.desktop .btn.add { width: auto; height: 48px; padding: 0 20px; }
+.wrap { display: flex; flex-direction: column; gap: 24px; width: 100%; max-width: 1120px; min-height: 100%; margin: 0 auto; }
+.page-head { display: flex; flex: none; align-items: center; gap: 16px; min-height: 48px; }
+.page-head .field-box { width: 320px; }
+.page-head > h1, .page-head > .crumbs { flex: 1; }
+/* Caminho (breadcrumb) no lugar do botão de voltar */
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.crumbs a:hover { color: var(--text-brand); }
+
+/* Grades e colunas */
+.grid { display: grid; flex: none; gap: 16px; }
+.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) 360px; align-items: start; gap: 24px; }
+.panel { display: flex; flex-direction: column; gap: 12px; padding: 20px; border: 1px solid var(--border-dim); border-radius: var(--radius-16); background: var(--surface-container); }
+.tile { display: flex; flex-direction: column; gap: 12px; padding: 12px; border: 1px solid var(--border-dim); border-radius: var(--radius-16); background: var(--surface-container); }
+.tile .cover { width: 100%; height: 160px; object-fit: cover; border-radius: var(--radius-12); }
+
+/* Modal: janela no centro em vez de folha no rodapé */
+.desktop .overlay { justify-content: center; align-items: center; }
+.desktop .sheet { width: 480px; max-height: calc(100vh - 48px); padding: 20px; border-radius: var(--radius-16); }

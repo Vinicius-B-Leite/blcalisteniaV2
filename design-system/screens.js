@@ -9,6 +9,16 @@ window.SCREENS = [
   ['choose-image', 'Escolha imagem', ['default'], 'implementada', 'src/ui/screens/ChooseImage'],
   ['search-exercises', 'Buscar exercícios', ['default', 'selected', 'loading', 'not-found', 'create', 'edit', 'delete'], 'implementada', 'src/ui/screens/SearchExercises'],
   ['workout-session', 'Sessão de treino', ['default', 'resting', 'loading', 'empty', 'exit'], 'implementada', 'src/ui/screens/WorkoutSession'],
+  ['workout-session-v2', 'Sessão de treino (nova)', ['default', 'resting', 'keyboard', 'swiping'], 'aprovada'],
   ['profile', 'Perfil', ['default'], 'implementada', 'src/app/(application)/(tabs)/profile.tsx'],
+  // versão desktop: arquivos "desktop-*", na alternância Desktop do index.html
+  ['desktop-onboarding', 'Onboarding · desktop', ['default'], 'rascunho'],
+  ['desktop-home', 'Home · desktop', ['default'], 'rascunho'],
+  ['desktop-workout-list', 'Meus treinos · desktop', ['default', 'empty', 'loading', 'no-results', 'create', 'delete'], 'rascunho'],
+  ['desktop-workout-detail', 'Detalhes do treino · desktop', ['default', 'empty', 'loading', 'add-exercise', 'edit-exercise', 'delete-exercise', 'edit-workout'], 'rascunho'],
+  ['desktop-choose-image', 'Escolha imagem · desktop', ['default'], 'rascunho'],
+  ['desktop-search-exercises', 'Buscar exercícios · desktop', ['default', 'selected', 'loading', 'not-found', 'create', 'edit', 'delete'], 'rascunho'],
+  ['desktop-workout-session', 'Sessão de treino · desktop', ['default', 'resting', 'loading', 'empty', 'exit'], 'rascunho'],
+  ['desktop-profile', 'Perfil · desktop', ['default'], 'rascunho'],
   ['_modelo', 'Modelo de tela nova', ['default', 'loading', 'empty', 'error'], 'modelo'],
 ];

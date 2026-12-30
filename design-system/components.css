@@ -1,6 +1,8 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { width: 100%; min-height: 100vh; background: var(--surface-background); color: var(--text-default); font: 400 14px/20px Inter, sans-serif; -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-decoration: none; }
+/* sem isso o navegador pinta o texto e os ícones de <button> de preto */
+button { color: inherit; }
 i[data-icon] { display: inline-flex; flex: none; }
 i[data-icon] svg { width: 100%; height: 100%; }
 .c-variant { color: var(--text-variant); } .c-brand { color: var(--text-brand); }

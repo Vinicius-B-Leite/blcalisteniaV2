@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Detalhes do treino · desktop</title>
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="../components.css">
+  <link rel="stylesheet" href="../desktop.css">
+</head>
+<body class="desktop" data-platform="desktop" data-nav="workout">
+<main class="page" data-state="default add-exercise edit-exercise delete-exercise edit-workout empty">
+  <div class="page-body"><div class="wrap">
+  <header class="page-head"><nav class="crumbs" aria-label="Caminho"><a class="body-large-regular c-variant" href="desktop-home.html">Início</a><span class="c-variant">/</span><a class="body-large-regular c-variant" href="desktop-workout-list.html">Treinos</a><span class="c-variant">/</span><h1 class="title-large-bold" aria-current="page">Treino A</h1></nav><button class="btn add" data-state="default add-exercise edit-exercise delete-exercise edit-workout"><i data-icon="plus" data-size="20"></i>Adicionar exercícios</button></header>
+  <div class="banner" style="margin:0;background-image:url(../assets/img/banner-1.jpg)"><div class="banner-overlay">
+    <div class="col g8"><div class="col g4"><p class="title-large-bold">Treino A</p><p class="body-small-reg">Treino de costas</p></div><div class="row g8"><span class="tag caption-reg">strength</span><span class="tag caption-reg">Seg</span><span class="tag caption-reg">Qua</span></div></div>
+    <a class="fab-edit" href="desktop-choose-image.html"><i data-icon="edit" data-size="24"></i></a>
+  </div></div>
+  <div class="col g8" data-state="default add-exercise edit-exercise delete-exercise edit-workout"><div class="card bordered" style="gap:16px">
+  <img class="thumb" src="../assets/img/exercise.jpg" alt="" style="width:128px;height:64px;border-radius:12px">
+  <div class="col g4 grow"><p class="body-large-bold">Barra fixa</p><p class="body-small-reg c-variant">back</p></div>
+  <div class="row g8"><span class="icon-btn"><i data-icon="edit" data-size="20"></i></span><span class="icon-btn"><i data-icon="trash" data-size="20" class="c-error"></i></span></div>
+</div><div class="card bordered" style="gap:16px">
+  <img class="thumb" src="../assets/img/exercise.jpg" alt="" style="width:128px;height:64px;border-radius:12px">
+  <div class="col g4 grow"><p class="body-large-bold">Flexão</p><p class="body-small-reg c-variant">chest</p></div>
+  <div class="row g8"><span class="icon-btn"><i data-icon="edit" data-size="20"></i></span><span class="icon-btn"><i data-icon="trash" data-size="20" class="c-error"></i></span></div>
+</div><div class="card bordered" style="gap:16px">
+  <img class="thumb" src="../assets/img/exercise.jpg" alt="" style="width:128px;height:64px;border-radius:12px">
+  <div class="col g4 grow"><p class="body-large-bold">Agachamento</p><p class="body-small-reg c-variant">legs</p></div>
+  <div class="row g8"><span class="icon-btn"><i data-icon="edit" data-size="20"></i></span><span class="icon-btn"><i data-icon="trash" data-size="20" class="c-error"></i></span></div>
+</div></div>
+  <div class="panel center" data-state="empty"><p class="body-large-bold">Você ainda não tem exercícios por aqui!</p><p class="body-small-reg">Comece agora criando o seu primeiro exercício personalizado!</p></div>
+  </div></div>
+  <footer class="page-foot "><a class="btn" href="desktop-workout-session.html" data-state="default add-exercise edit-exercise delete-exercise edit-workout">Começar treino</a><button class="btn" data-state="empty">Adicionar exercícios</button></footer>
+</main>
+<main class="page" data-state="loading">
+  <div class="page-body"><div class="wrap">
+  <header class="page-head"><nav class="crumbs" aria-label="Caminho"><a class="body-large-regular c-variant" href="desktop-home.html">Início</a><span class="c-variant">/</span><a class="body-large-regular c-variant" href="desktop-workout-list.html">Treinos</a><span class="c-variant">/</span><h1 class="title-large-bold" aria-current="page">Treino A</h1></nav></header>
+  <div class="skeleton" style="height:253px"></div>
+  <div class="col g8"><div class="skeleton" style="height:80px"></div><div class="skeleton" style="height:80px"></div><div class="skeleton" style="height:80px"></div></div>
+  </div></div>
+</main>
+<div class="overlay" data-state="add-exercise">
+  <div class="sheet">
+    <div class="sheet-header"><i data-icon="x" data-size="20"></i></div>
+    <h2 class="title-large-bold center">Adicionar exercício</h2>
+    <div class="sheet-content">
+      <a href="desktop-search-exercises.html" class="row between field-box" style="border-color:var(--border-dim)"><span class="c-variant">Buscar exercícios</span><i data-icon="arrow-right-top" data-size="20"></i></a>
+      <div class="field"><label class="body-large-bold">Exercício selecionado</label>
+        <div class="field-box"><input placeholder="Selecione um exercício" value=""></div></div>
+      <div class="row g8"><div class="col g8 grow" style="padding:12px;border-radius:16px;border:1px solid var(--border-dim);background:var(--surface-background)"><span class="body-small-bold center">Séries</span><div class="field-box"><input class="center" placeholder="0" value=""></div></div><div class="col g8 grow" style="padding:12px;border-radius:16px;border:1px solid var(--border-dim);background:var(--surface-background)"><span class="body-small-bold center">Repetições</span><div class="field-box"><input class="center" placeholder="0" value=""></div></div><div class="col g8 grow" style="padding:12px;border-radius:16px;border:1px solid var(--border-dim);background:var(--surface-background)"><span class="body-small-bold center">Descanso</span><div class="field-box"><input class="center" placeholder="0" value=""></div></div></div>
+      <div class="col g8"><button class="btn" disabled>Adicionar</button><button class="btn btn-ghost">Cancelar</button></div>
+    </div>
+  </div>
+</div>
+<div class="overlay" data-state="edit-exercise">
+  <div class="sheet">
+    <div class="sheet-header"><i data-icon="x" data-size="20"></i></div>
+    <h2 class="title-large-bold center">Editar exercício</h2>
+    <div class="sheet-content">
+      
+      <div class="field"><label class="body-large-bold">Exercício selecionado</label>
+        <div class="field-box"><input placeholder="Selecione um exercício" value="Barra fixa"></div></div>
+      <div class="row g8"><div class="col g8 grow" style="padding:12px;border-radius:16px;border:1px solid var(--border-dim);background:var(--surface-background)"><span class="body-small-bold center">Séries</span><div class="field-box"><input class="center" placeholder="0" value="3"></div></div><div class="col g8 grow" style="padding:12px;border-radius:16px;border:1px solid var(--border-dim);background:var(--surface-background)"><span class="body-small-bold center">Repetições</span><div class="field-box"><input class="center" placeholder="0" value="12"></div></div><div class="col g8 grow" style="padding:12px;border-radius:16px;border:1px solid var(--border-dim);background:var(--surface-background)"><span class="body-small-bold center">Descanso</span><div class="field-box"><input class="center" placeholder="0" value="60"></div></div></div>
+      <div class="col g8"><button class="btn" >Salvar</button><button class="btn btn-ghost">Cancelar</button></div>
+    </div>
+  </div>
+</div>
+<div class="overlay" data-state="delete-exercise">
+  <div class="sheet">
+    <div class="sheet-header"><i data-icon="x" data-size="20"></i></div>
+    <h2 class="title-large-bold center">Deseja remover Barra fixa do treino?</h2>
+    <div class="col g12"><button class="btn btn-danger">Remover</button><button class="btn btn-ghost">Cancelar</button></div>
+  </div>
+</div>
+<div class="overlay" data-state="edit-workout">
+  <div class="sheet">
+    <div class="sheet-header"><i data-icon="x" data-size="20"></i></div>
+    <h2 class="title-large-bold center">Editar treino</h2>
+    <div class="sheet-content">
+      <a class="btn btn-link" href="desktop-choose-image.html">Editar imagem</a>
+      <div class="field"><label class="body-large-bold">Nome do treino</label>
+        <div class="field-box"><input placeholder="Treino X" value="Treino A"></div></div>
+      <div class="field"><label class="body-large-bold">Descrição do treino</label>
+        <div class="field-box"><input placeholder="Treino de costas" value="Treino de costas"></div></div>
+      <div class="col g8"><span class="body-small-bold">Tipo de treino</span><div class="hscroll g4"><span class="type-option selected">Força</span><span class="type-option">Mobilidade</span><span class="type-option">Resistência</span><span class="type-option">Flexibilidade</span></div></div>
+      <div class="col g8" style="margin-top:8px"><span class="body-small-bold">Dias da semana</span><div class="hscroll g4"><span class="day-option">D</span><span class="day-option selected">S</span><span class="day-option">T</span><span class="day-option selected">Q</span><span class="day-option">Q</span><span class="day-option">S</span><span class="day-option">S</span></div></div>
+      <div class="col g8" style="margin-top:8px"><button class="btn" >Confirmar</button><button class="btn btn-ghost">Cancelar</button></div>
+    </div>
+  </div>
+</div>
+  <script src="../icons.js"></script>
+  <script src="../app.js"></script>
+</body>
+</html>

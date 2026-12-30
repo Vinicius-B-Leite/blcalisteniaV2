@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sessão de treino (nova)</title>
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="../components.css">
+  <style>
+    /* Ao implementar, a linha de série vira componente em components.css e components.js */
+    .pager { flex: 1; min-height: 0; align-items: stretch; margin: 0 -20px; scroll-snap-type: x mandatory; cursor: grab; user-select: none; }
+    .pager.free { scroll-snap-type: none; cursor: grabbing; }
+    .page { flex: none; width: 100%; padding: 0 20px; min-height: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+    .finger { position: fixed; top: 58%; left: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: var(--radius-full); border: 2px solid var(--always-white); background: rgba(255,255,255,.3); z-index: 10; pointer-events: none; transition: opacity .2s; }
+    .ex { flex: none; margin-bottom: 16px; gap: 12px; padding: 16px; border: 1px solid var(--border-dim); border-radius: var(--radius-16); background: var(--surface-container); }
+    /* troca de exercício no rodapé, ao alcance do polegar; some no descanso e ao digitar (aí só o deslize) */
+    .switch { flex: none; justify-content: space-between; margin-top: 12px; padding: 4px; border: 1px solid var(--border-dim); border-radius: var(--radius-full); background: var(--surface-container); }
+    .switch button { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px; border: 0; background: none; font: 700 14px/24px Inter; cursor: pointer; }
+    .switch button:disabled { opacity: .3; cursor: default; }
+    #next i { transform: rotate(180deg); }
+    .labels, .set { display: grid; grid-template-columns: 32px 1fr 72px 48px; align-items: center; gap: 12px; padding: 0 12px; }
+    .labels { flex: none; margin-bottom: 8px; color: var(--text-variant); text-align: center; }
+    .set { flex: none; padding-top: 8px; padding-bottom: 8px; border: 1px solid var(--border-dim); border-radius: var(--radius-16); background: var(--surface-container); }
+    .set.current { border-color: var(--surface-brand); }
+    .set.done { background: var(--surface-brand-10); }
+    .set-n { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: var(--radius-full); border: 1px solid var(--border-default); }
+    .set input { width: 100%; height: 48px; text-align: center; border: 1px solid var(--border-default); border-radius: var(--radius-8); background: var(--surface-background); color: var(--text-default); font: 700 16px Inter; outline: 0; }
+    .set input::placeholder { color: var(--text-variant); font-weight: 400; }
+    .set input:focus { border-color: var(--surface-brand); }
+    .set button { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: var(--radius-full); border: 1px solid var(--border-default); background: var(--surface-background); color: var(--text-variant); cursor: pointer; }
+    .set.done button { border-color: var(--surface-brand); background: var(--surface-brand); color: var(--always-white); }
+    /* descanso: painel inferior com o cronômetro em destaque; as ações são neutras */
+    .rest { flex: none; align-items: center; gap: 4px; margin: 12px -20px calc(-1 * var(--safe-bottom)); padding: 16px 20px calc(var(--safe-bottom) + 4px); border-top: 1px solid var(--border-default); border-radius: var(--radius-16) var(--radius-16) 0 0; background: var(--surface-container); }
+    .rest-time { font: 700 72px/80px Inter; color: var(--text-brand); font-variant-numeric: tabular-nums; }
+    .rest .row { width: 100%; gap: 12px; margin-top: 8px; }
+    .rest .icon-btn { width: 48px; height: 48px; font: 700 12px Inter; }
+    .rest .btn { flex: 1; width: auto; height: 48px; border: 1px solid var(--border-default); background: var(--surface-background); }
+    .screen .icon-btn { width: 48px; height: 48px; justify-content: center; }
+
+    /* teclado: no celular é o do sistema; aqui é desenhado para conferir o espaço que ele ocupa */
+    .kb { flex: none; margin: 8px -20px calc(-1 * var(--safe-bottom)); background: var(--surface-container2); }
+    .kb-bar { justify-content: space-between; padding: 0 8px 0 20px; min-height: 48px; border-top: 1px solid var(--border-default); background: var(--surface-container); }
+    .kb-bar .btn { width: auto; min-height: 48px; padding: 8px 16px; color: var(--text-brand); }
+    .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 6px 6px var(--safe-bottom); }
+    .keys button { height: 48px; border: 0; border-radius: var(--radius-8); background: var(--surface-container); font: 400 22px/28px Inter; cursor: pointer; }
+    @media (pointer: coarse) { .keys { display: none; } .kb { margin-bottom: 0; } }
+
+    /* desfazer o "Pular descanso" */
+    .undo { flex: none; justify-content: space-between; margin-top: 8px; padding: 4px 4px 4px 16px; border: 1px solid var(--border-default); border-radius: var(--radius-12); background: var(--surface-container); }
+    .undo .btn { width: auto; min-height: 48px; padding: 8px 16px; color: var(--text-brand); }
+
+    /* telas baixas (ex.: 375×667): sobra mais espaço para as séries */
+    @media (max-height: 700px) {
+      .rest { padding-top: 8px; gap: 0; }
+      .rest > span:first-child { display: none; }
+      .rest-time { font-size: 48px; line-height: 56px; }
+      .rest .row { margin-top: 4px; }
+      .ex { padding: 8px 16px; margin-bottom: 8px; }
+      .ex .col { gap: 0; }
+      .labels { margin-bottom: 4px; }
+      .resting .labels { display: none; }
+      .keys { gap: 4px; padding-top: 4px; }
+      .keys button { height: 40px; }
+    }
+    /* com o teclado aberto em tela baixa, o que não ajuda a digitar sai do caminho */
+    @media (max-height: 700px) { .typing .total, .typing .ex { display: none; } }
+  </style>
+</head>
+<body>
+<main class="screen">
+  <header class="header">
+    <a href="workout-detail.html"><i data-icon="left-arrow" data-size="24"></i></a>
+    <span class="header-title title-large-bold">Treino A</span>
+  </header>
+  <div class="row between total" style="margin-bottom:12px"><span class="title-small-bold">Tempo total de treino:</span><span class="body-small-reg c-brand">00:48</span></div>
+  <div class="hscroll pager" id="pager"></div>
+  <div class="col rest" id="rest" hidden>
+    <span class="body-small-reg c-variant">Descanso</span>
+    <span class="rest-time" id="clock">00:00</span>
+    <div class="row">
+      <button class="icon-btn pressable" id="more" aria-label="Somar 10 segundos">+10</button>
+      <button class="btn pressable" id="skip">Pular descanso</button>
+    </div>
+  </div>
+  <div class="row undo" id="undo" hidden role="status">
+    <span class="body-large-regular">Descanso pulado</span>
+    <button class="btn btn-ghost" id="restore">Desfazer</button>
+  </div>
+  <div class="kb" id="kb" hidden>
+    <div class="row kb-bar">
+      <span class="body-large-bold c-brand" id="kb-rest"></span>
+      <button class="btn btn-ghost" id="done">Concluir</button>
+    </div>
+    <div class="keys" id="keys"></div>
+  </div>
+  <nav class="row switch" id="switch">
+    <button class="pressable" id="prev" aria-label="Exercício anterior"><i data-icon="left-arrow" data-size="20"></i>Anterior</button>
+    <span class="body-small-bold c-variant" id="count" aria-live="polite"></span>
+    <button class="pressable" id="next" aria-label="Próximo exercício">Próximo<i data-icon="left-arrow" data-size="20"></i></button>
+  </nav>
+</main>
+<script>
+(function () {
+  const state = new URLSearchParams(location.search).get('state') || 'default';
+  const set = (reps, rest, done) => ({ reps, rest, done, value: '' });
+  const exercises = [
+    { name: 'Barra fixa', muscles: 'Costas, Bíceps', sets: [set(12, 60, true), set(12, 60), set(10, 60), set(8, 90)] },
+    { name: 'Remada australiana', muscles: 'Costas', sets: [set(15, 60), set(15, 60), set(12, 60)] },
+    { name: 'Chin-up', muscles: 'Bíceps, Costas', sets: [set(8, 90), set(8, 90), set(6, 90)] },
+  ];
+  exercises[0].sets[0].value = '11';
+  if (state === 'resting') Object.assign(exercises[0].sets[1], { done: true, value: '12' });
+
+  const $ = id => document.getElementById(id);
+  let active = 0, left = 0, timer = null, resting = null;
+  let typing = null, skipped = null, undoTimer = null;
+
+  // Cada página é um exercício inteiro: cartão e séries deslizam juntos
+  $('pager').innerHTML = exercises.map((ex, e) => `<section class="col page">
+    <div class="row between ex">
+      <div class="col g8 grow"><p class="title-large-bold">${ex.name}</p><span class="body-small-reg c-variant">${ex.muscles}</span></div>
+      <button class="icon-btn pressable" aria-label="Editar exercício ${ex.name}"><i data-icon="edit" data-size="20"></i></button>
+    </div>
+    <div class="labels body-small-reg"><span>Série</span><span style="text-align:left">Meta</span><span>Feito</span><span>OK</span></div>
+    <div class="scroll-area col g8">${ex.sets.map((s, i) => `<div class="set" data-e="${e}" data-i="${i}">
+      <span class="set-n body-small-bold">${i + 1}</span>
+      <div class="col"><span class="body-large-bold">${s.reps} reps</span><span class="body-small-reg c-variant">${s.rest}s de descanso</span></div>
+      <input inputmode="numeric" maxlength="3" placeholder="${s.reps}" value="${s.value}" aria-label="Repetições feitas na série ${i + 1}">
+      <button aria-label="Série ${i + 1} concluída"><i data-icon="check" data-size="20"></i></button>
+    </div>`).join('')}</div>
+  </section>`).join('');
+
+  function render() {
+    document.querySelectorAll('.set').forEach(row => {
+      const e = +row.dataset.e, i = +row.dataset.i, s = exercises[e].sets[i];
+      row.classList.toggle('done', !!s.done);
+      row.classList.toggle('current', i === exercises[e].sets.findIndex(x => !x.done));
+      row.querySelector('button').setAttribute('aria-pressed', !!s.done);
+    });
+    $('count').textContent = `${active + 1} de ${exercises.length}`;
+    $('switch').hidden = !!resting || !!typing;
+    $('prev').disabled = active === 0;
+    $('next').disabled = active === exercises.length - 1;
+    const time = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+    $('rest').hidden = !resting || !!typing; // digitando, o descanso vai para a barra do teclado
+    $('clock').textContent = time;
+    $('kb').hidden = !typing;
+    $('kb-rest').textContent = resting ? `Descanso ${time}` : '';
+    $('undo').hidden = !skipped || !!typing;
+    document.querySelector('.screen').classList.toggle('typing', !!typing);
+    document.querySelector('.screen').classList.toggle('resting', !!resting);
+  }
+
+  const pager = $('pager');
+  const step = () => pager.firstElementChild.offsetWidth;
+  function goTo(e) { pager.scrollTo({ left: Math.max(0, Math.min(e, exercises.length - 1)) * step(), behavior: 'smooth' }); }
+
+  function stopRest(advance) {
+    clearInterval(timer);
+    const e = resting.e;
+    resting = null;
+    // como hoje no app: ao terminar o descanso da última série, passa para o próximo exercício
+    if (advance && active === e && exercises[e].sets.every(s => s.done) && e < exercises.length - 1) goTo(e + 1);
+    render();
+  }
+
+  function startRest(e, i, seconds) {
+    clearInterval(timer);
+    forgetSkip();
+    resting = { e, i };
+    left = seconds;
+    timer = setInterval(() => { left -= 1; if (left <= 0) stopRest(true); else render(); }, 1000);
+    requestAnimationFrame(() => showRow(pager.children[e].querySelector('.set.current')));
+  }
+
+  // o painel de descanso e o teclado encolhem a lista: rola até a série ficar visível
+  function showRow(row) {
+    if (!row) return;
+    const area = row.parentElement;
+    const r = row.getBoundingClientRect(), box = area.getBoundingClientRect();
+    if (r.bottom > box.bottom) area.scrollTop += r.bottom - box.bottom;
+    else if (r.top < box.top) area.scrollTop -= box.top - r.top;
+  }
+
+  // Pular pode ser um toque sem querer: dá 5 segundos para desfazer
+  function forgetSkip() {
+    clearTimeout(undoTimer);
+    skipped = null;
+  }
+  function skip() {
+    const saved = { ...resting, left, at: Date.now() };
+    stopRest(true);
+    skipped = saved;
+    undoTimer = setTimeout(() => { skipped = null; render(); }, 5000);
+    render();
+  }
+  function restore() {
+    const { e, i, left: before, at } = skipped;
+    const seconds = before - Math.floor((Date.now() - at) / 1000); // o tempo pulado continua contando
+    forgetSkip();
+    if (seconds > 0) { goTo(e); startRest(e, i, seconds); left = seconds; }
+    render();
+  }
+
+  // Teclado
+  $('keys').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => k === '' ? '<span></span>' : `<button type="button">${k}</button>`).join('');
+  $('kb').addEventListener('mousedown', ev => ev.preventDefault()); // tocar no teclado não tira o foco do campo
+  $('keys').addEventListener('click', ev => {
+    const key = ev.target.closest('button')?.textContent;
+    if (!key || !typing) return;
+    typing.value = key === '⌫' ? typing.value.slice(0, -1) : (typing.value + key).slice(0, 3);
+  });
+  $('done').onclick = () => typing?.blur();
+  pager.addEventListener('focusin', ev => {
+    if (!ev.target.matches('input')) return;
+    typing = ev.target;
+    render();
+    requestAnimationFrame(() => showRow(typing?.closest('.set')));
+  });
+  pager.addEventListener('focusout', ev => {
+    if (ev.relatedTarget?.matches('input')) return;
+    typing = null;
+    render();
+  });
+  pager.addEventListener('keydown', ev => { if (ev.key === 'Enter') ev.target.blur(); });
+  // o ✓ responde com o teclado aberto, sem a lista se mexer no meio do toque
+  pager.addEventListener('mousedown', ev => { if (typing && ev.target.closest('.set button')) ev.preventDefault(); });
+
+  pager.addEventListener('click', ev => {
+    const button = ev.target.closest('.set button');
+    if (!button) return;
+    const row = button.closest('.set');
+    const e = +row.dataset.e, i = +row.dataset.i, s = exercises[e].sets[i];
+    typing?.blur();
+    s.done = !s.done;
+    if (s.done) {
+      const input = row.querySelector('input');
+      if (!input.value) input.value = s.reps; // sem digitar, assume que fez a meta
+      startRest(e, i, s.rest);
+      render();
+    } else if (resting && resting.e === e && resting.i === i) stopRest(false);
+    else render();
+  });
+  pager.addEventListener('input', ev => { ev.target.value = ev.target.value.replace(/\D/g, ''); });
+  $('more').onclick = () => { left += 10; render(); };
+  $('skip').onclick = skip;
+  $('restore').onclick = restore;
+  pager.addEventListener('scroll', () => {
+    const e = Math.round(pager.scrollLeft / step());
+    if (e !== active && exercises[e]) { active = e; render(); }
+  });
+  $('prev').onclick = () => goTo(active - 1);
+  $('next').onclick = () => goTo(active + 1);
+
+  // No computador: arrastar com o mouse imita o dedo (no celular o deslize é nativo)
+  let drag = null, dragged = false;
+  pager.addEventListener('pointerdown', ev => {
+    dragged = false;
+    if (ev.pointerType !== 'mouse' || ev.button !== 0 || ev.target.closest('input')) return;
+    drag = { x: ev.clientX, left: pager.scrollLeft, from: active };
+  });
+  addEventListener('pointermove', ev => {
+    if (!drag) return;
+    const dx = ev.clientX - drag.x;
+    if (Math.abs(dx) > 6) dragged = true;
+    if (!dragged) return;
+    pager.classList.add('free');
+    pager.scrollLeft = drag.left - dx;
+  });
+  addEventListener('pointerup', ev => {
+    if (!drag) return;
+    const dx = ev.clientX - drag.x, from = drag.from;
+    drag = null;
+    if (!dragged) return;
+    goTo(Math.abs(dx) > 50 ? from - Math.sign(dx) : from);
+    setTimeout(() => pager.classList.remove('free'), 450);
+  });
+  // um arrasto que termina sobre o ✓ não deve marcar a série
+  pager.addEventListener('click', ev => { if (dragged) { ev.stopPropagation(); ev.preventDefault(); dragged = false; } }, true);
+
+  // Demonstração: um "dedo" desliza para o próximo exercício e volta, até você tocar na tela
+  function demo() {
+    const finger = document.createElement('div');
+    finger.className = 'finger';
+    finger.style.opacity = 0;
+    document.body.appendChild(finger);
+    const ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+    let start = null, running = true;
+    addEventListener('pointerdown', () => { running = false; finger.remove(); pager.classList.remove('free'); }, { once: true });
+    function frame(now) {
+      if (!running) return;
+      start ??= now;
+      const cycle = (now - start) % 4400;
+      const back = cycle >= 2200;
+      const t = cycle % 2200;
+      const p = ease(Math.min(Math.max((t - 500) / 900, 0), 1));
+      const from = back ? 1 : 0, to = back ? 0 : 1;
+      pager.classList.add('free');
+      pager.scrollLeft = (from + (to - from) * p) * step();
+      const width = innerWidth;
+      finger.style.left = (back ? width * .2 + width * .6 * p : width * .8 - width * .6 * p) + 'px';
+      finger.style.opacity = t > 200 && t < 1600 ? 1 : 0;
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  if (state === 'resting') { startRest(0, 1, 60); left = 42; }
+  render();
+  if (state === 'swiping') demo();
+  // a fonte chega depois e muda as alturas: confere de novo se a série atual está visível
+  document.fonts.ready.then(() => requestAnimationFrame(() => showRow(typing?.closest('.set') || (resting && pager.children[resting.e].querySelector('.set.current')))));
+  if (state === 'keyboard') pager.querySelectorAll('.set input')[2].focus({ preventScroll: true });
+})();
+</script>
+  <script src="../icons.js"></script>
+  <script src="../app.js"></script>
+</body>
+</html>

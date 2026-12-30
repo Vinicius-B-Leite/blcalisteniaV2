@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sessão de treino · desktop</title>
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="../components.css">
+  <link rel="stylesheet" href="../desktop.css">
+  <style>
+    .session { height: 100%; min-height: 0; }
+    .cols { display: grid; flex: 1; grid-template-columns: 300px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 24px; min-height: 0; }
+    .ex-list { min-height: 0; overflow-y: auto; }
+    .item { display: flex; flex: none; align-items: center; gap: 12px; padding: 16px; text-align: left; border: 1px solid var(--border-dim); border-radius: var(--radius-16); background: var(--surface-container); font-family: Inter; cursor: pointer; }
+    .item.active { border-color: var(--surface-brand); background: var(--surface-brand-10); }
+    .ok { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: var(--radius-full); background: var(--surface-brand); color: var(--always-white); }
+    .view, .ex-page { min-height: 0; }
+    .ex-page { flex: 1; }
+    .ex { flex: none; margin-bottom: 16px; gap: 12px; padding: 16px; border: 1px solid var(--border-dim); border-radius: var(--radius-16); background: var(--surface-container); }
+    .labels, .set { display: grid; grid-template-columns: 32px 1fr 96px 48px; align-items: center; gap: 16px; padding: 0 16px; }
+    .labels { flex: none; margin-bottom: 8px; color: var(--text-variant); text-align: center; }
+    .set { flex: none; padding-top: 8px; padding-bottom: 8px; border: 1px solid var(--border-dim); border-radius: var(--radius-16); background: var(--surface-container); }
+    .set.current { border-color: var(--surface-brand); }
+    .set.done { background: var(--surface-brand-10); }
+    .set-n { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: var(--radius-full); border: 1px solid var(--border-default); }
+    .set input { width: 100%; height: 48px; text-align: center; border: 1px solid var(--border-default); border-radius: var(--radius-8); background: var(--surface-background); color: var(--text-default); font: 700 16px Inter; outline: 0; }
+    .set input::placeholder { color: var(--text-variant); font-weight: 400; }
+    .set input:focus { border-color: var(--surface-brand); }
+    .set button { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: var(--radius-full); border: 1px solid var(--border-default); background: var(--surface-background); color: var(--text-variant); cursor: pointer; }
+    .set.done button { border-color: var(--surface-brand); background: var(--surface-brand); color: var(--always-white); }
+    .desktop .rest-foot { position: relative; height: 128px; gap: 32px; }
+    .rest-time { font: 700 72px/80px Inter; color: var(--text-brand); font-variant-numeric: tabular-nums; }
+    .timer { align-items: center; min-width: 240px; }
+    .rest-foot .icon-btn { width: 48px; height: 48px; justify-content: center; font: 700 12px Inter; }
+    .desktop .rest-foot .skip { width: 200px; height: 48px; border: 1px solid var(--border-default); background: var(--surface-background); }
+    .undo { position: absolute; left: 24px; }
+    .desktop .rest-foot .undo .btn { width: auto; padding: 8px; background: none; color: var(--text-brand); }
+  </style>
+</head>
+<body class="desktop" data-platform="desktop">
+<main class="page" data-state="default resting exit">
+  <div class="page-body"><div class="wrap session">
+  <header class="page-head"><nav class="crumbs" aria-label="Caminho"><a class="body-large-regular c-variant" href="desktop-home.html">Início</a><span class="c-variant">/</span><a class="body-large-regular c-variant" href="desktop-workout-list.html">Treinos</a><span class="c-variant">/</span><a class="body-large-regular c-variant" href="desktop-workout-detail.html">Treino A</a><span class="c-variant">/</span><h1 class="title-large-bold" aria-current="page">Sessão</h1></nav><span class="title-small-bold">Tempo total de treino:</span><span class="title-small-reg c-brand">00:48</span></header>
+  <div class="cols">
+    <nav class="col g8 ex-list" id="list" aria-label="Exercícios do treino"></nav>
+    <section class="col view" id="view"></section>
+  </div>
+  </div></div>
+  <footer class="page-foot rest-foot">
+    <div class="row g12 undo" id="undo" hidden role="status"><span class="body-large-regular">Descanso pulado</span><button class="btn" id="restore">Desfazer</button></div>
+    <button class="btn" id="action" hidden>Finalizar treino</button>
+    <button class="icon-btn pressable" id="more" aria-label="Somar 10 segundos" hidden>+10</button>
+    <div class="col timer" id="timer" hidden><span class="body-small-reg c-variant">Descanso</span><span class="rest-time" id="clock"></span></div>
+    <button class="btn skip pressable" id="skip" hidden>Pular descanso</button>
+  </footer>
+</main>
+<main class="page" data-state="loading">
+  <div class="page-body"><div class="wrap session">
+  <header class="page-head"><nav class="crumbs" aria-label="Caminho"><a class="body-large-regular c-variant" href="desktop-home.html">Início</a><span class="c-variant">/</span><a class="body-large-regular c-variant" href="desktop-workout-list.html">Treinos</a><span class="c-variant">/</span><a class="body-large-regular c-variant" href="desktop-workout-detail.html">Treino A</a><span class="c-variant">/</span><h1 class="title-large-bold" aria-current="page">Sessão</h1></nav><span class="title-small-bold">Tempo total de treino:</span><span class="title-small-reg c-brand">00:48</span></header>
+  <div class="cols"><div class="col g8"><div class="skeleton" style="height:80px"></div><div class="skeleton" style="height:80px"></div><div class="skeleton" style="height:80px"></div></div><div class="col g8"><div class="skeleton" style="height:64px"></div><div class="skeleton" style="height:64px"></div><div class="skeleton" style="height:64px"></div><div class="skeleton" style="height:64px"></div></div></div>
+  </div></div>
+</main>
+<main class="page" data-state="empty">
+  <div class="page-body"><div class="wrap session">
+  <header class="page-head"><nav class="crumbs" aria-label="Caminho"><a class="body-large-regular c-variant" href="desktop-home.html">Início</a><span class="c-variant">/</span><a class="body-large-regular c-variant" href="desktop-workout-list.html">Treinos</a><span class="c-variant">/</span><a class="body-large-regular c-variant" href="desktop-workout-detail.html">Treino A</a><span class="c-variant">/</span><h1 class="title-large-bold" aria-current="page">Sessão</h1></nav><span class="title-small-bold">Tempo total de treino:</span><span class="title-small-reg c-brand">00:48</span></header>
+  <div class="col g8 center grow" style="justify-content:center"><p class="body-large-bold">Este treino ainda não tem exercícios</p><p class="body-small-reg c-variant">Adicione exercícios ao treino para começar a sessão.</p></div>
+  </div></div>
+</main>
+<div class="overlay" data-state="exit">
+  <div class="sheet">
+    <div class="sheet-header"><i data-icon="x" data-size="20"></i></div>
+    <h2 class="title-large-bold center">Sair do treino?</h2>
+    <p class="body-small-reg center">Seu progresso nessa sessão será perdido.</p>
+    <div class="col g12"><button class="btn btn-danger">Sair</button><button class="btn btn-ghost">Cancelar</button></div>
+  </div>
+</div>
+  <script>
+(function () {
+  const state = new URLSearchParams(location.search).get('state') || 'default';
+  if (state === 'loading' || state === 'empty') return;
+  const set = (reps, rest, done) => ({ reps, rest, done, value: '' });
+  const exercises = [
+    { name: 'Barra fixa', muscles: 'Costas, Bíceps', sets: [set(12, 60, true), set(12, 60), set(10, 60), set(8, 90)] },
+    { name: 'Remada australiana', muscles: 'Costas', sets: [set(15, 60), set(15, 60), set(12, 60)] },
+    { name: 'Chin-up', muscles: 'Bíceps, Costas', sets: [set(8, 90), set(8, 90), set(6, 90)] },
+  ];
+  exercises[0].sets[0].value = '11';
+  if (state === 'resting') Object.assign(exercises[0].sets[1], { done: true, value: '12' });
+
+  const $ = id => document.getElementById(id);
+  const view = $('view'), list = $('list');
+  let active = 0, left = 0, timer = null, resting = null, skipped = null, undoTimer = null;
+
+  list.innerHTML = exercises.map((ex, e) => `<button class="item" data-e="${e}">
+    <span class="col g4 grow"><span class="body-large-bold">${ex.name}</span><span class="body-small-reg c-variant">${ex.muscles}</span></span>
+    <span class="count body-small-bold c-variant"></span>
+    <span class="ok" hidden><i data-icon="check" data-size="14"></i></span>
+  </button>`).join('');
+
+  view.innerHTML = exercises.map((ex, e) => `<div class="col ex-page">
+    <div class="row between ex">
+      <div class="col g8 grow"><p class="title-large-bold">${ex.name}</p><span class="body-small-reg c-variant">${ex.muscles}</span></div>
+      <button class="icon-btn pressable" aria-label="Editar exercício ${ex.name}"><i data-icon="edit" data-size="20"></i></button>
+    </div>
+    <div class="labels body-small-reg"><span>Série</span><span style="text-align:left">Meta</span><span>Feito</span><span>OK</span></div>
+    <div class="scroll-area col g8">${ex.sets.map((s, i) => `<div class="set" data-e="${e}" data-i="${i}">
+      <span class="set-n body-small-bold">${i + 1}</span>
+      <div class="col"><span class="body-large-bold">${s.reps} reps</span><span class="body-small-reg c-variant">${s.rest}s de descanso</span></div>
+      <input inputmode="numeric" maxlength="3" placeholder="${s.reps}" value="${s.value}" aria-label="Repetições feitas na série ${i + 1}">
+      <button aria-label="Série ${i + 1} concluída"><i data-icon="check" data-size="20"></i></button>
+    </div>`).join('')}</div>
+  </div>`).join('');
+
+  const time = seconds => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+  const pending = e => exercises[e].sets.findIndex(s => !s.done);
+  const allDone = () => exercises.every((ex, e) => pending(e) === -1);
+
+  function render() {
+    view.querySelectorAll('.set').forEach(row => {
+      const e = +row.dataset.e, i = +row.dataset.i, s = exercises[e].sets[i];
+      row.classList.toggle('done', !!s.done);
+      row.classList.toggle('current', i === pending(e));
+      row.querySelector('button').setAttribute('aria-pressed', !!s.done);
+    });
+    [...view.children].forEach((page, e) => { page.hidden = e !== active; });
+    [...list.children].forEach((item, e) => {
+      const done = exercises[e].sets.filter(s => s.done).length, total = exercises[e].sets.length;
+      item.classList.toggle('active', e === active);
+      item.setAttribute('aria-current', e === active);
+      item.querySelector('.count').textContent = `${done}/${total}`;
+      item.querySelector('.count').hidden = done === total;
+      item.querySelector('.ok').hidden = done !== total;
+    });
+    // rodapé: só existe no descanso, no "Desfazer" e quando dá para finalizar (a série já tem o check)
+    $('action').hidden = !!resting || !allDone();
+    document.querySelector('.rest-foot').hidden = !resting && !skipped && !allDone();
+    $('more').hidden = $('timer').hidden = $('skip').hidden = !resting;
+    $('clock').textContent = time(left);
+    $('undo').hidden = !skipped;
+  }
+
+  const goTo = e => { active = e; render(); };
+  const forgetSkip = () => { clearTimeout(undoTimer); skipped = null; };
+  function stopRest(advance) {
+    clearInterval(timer);
+    const e = resting.e;
+    resting = null;
+    if (advance && active === e && pending(e) === -1 && e < exercises.length - 1) active = e + 1;
+    render();
+  }
+  function startRest(e, i, seconds) {
+    clearInterval(timer);
+    forgetSkip();
+    resting = { e, i };
+    left = seconds;
+    timer = setInterval(() => { left -= 1; if (left <= 0) stopRest(true); else render(); }, 1000);
+  }
+  $('skip').onclick = () => {
+    const saved = { ...resting, left, at: Date.now() };
+    stopRest(true);
+    skipped = saved;
+    undoTimer = setTimeout(() => { skipped = null; render(); }, 5000);
+    render();
+  };
+  $('restore').onclick = () => {
+    const { e, i, left: before, at } = skipped;
+    const seconds = before - Math.floor((Date.now() - at) / 1000);
+    forgetSkip();
+    if (seconds > 0) { active = e; startRest(e, i, seconds); }
+    render();
+  };
+  $('more').onclick = () => { left += 10; render(); };
+  $('action').onclick = () => { location.href = 'desktop-workout-detail.html'; };
+  list.addEventListener('click', ev => { const item = ev.target.closest('.item'); if (item) goTo(+item.dataset.e); });
+
+  function toggle(row) {
+    const e = +row.dataset.e, i = +row.dataset.i, s = exercises[e].sets[i];
+    s.done = !s.done;
+    if (s.done) {
+      const input = row.querySelector('input');
+      if (!input.value) input.value = s.reps;
+      s.value = input.value;
+      startRest(e, i, s.rest);
+    } else if (resting && resting.e === e && resting.i === i) return stopRest(false);
+    render();
+  }
+  view.addEventListener('click', ev => { const button = ev.target.closest('.set button'); if (button) toggle(button.closest('.set')); });
+  view.addEventListener('input', ev => { ev.target.value = ev.target.value.replace(/\D/g, ''); });
+  // sair pelo caminho pede confirmação, porque o progresso da sessão é perdido
+  const exit = document.querySelector('.overlay');
+  let leaveTo = 'desktop-workout-detail.html';
+  document.querySelectorAll('.crumbs a').forEach(link => link.addEventListener('click', ev => {
+    ev.preventDefault();
+    leaveTo = link.getAttribute('href');
+    exit.hidden = false;
+  }));
+  exit.querySelector('.btn-danger').onclick = () => { location.href = leaveTo; };
+  exit.querySelector('.btn-ghost').onclick = exit.querySelector('.sheet-header').onclick = () => { exit.hidden = true; };
+
+  // Enter no campo conclui a série
+  view.addEventListener('keydown', ev => {
+    const row = ev.key === 'Enter' && ev.target.matches('input') && ev.target.closest('.set');
+    if (row && !row.classList.contains('done')) { ev.target.blur(); toggle(row); }
+  });
+
+  if (state === 'resting') { startRest(0, 1, 60); left = 42; }
+  render();
+})();
+</script>
+  <script src="../icons.js"></script>
+  <script src="../app.js"></script>
+</body>
+</html>
