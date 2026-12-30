@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manutenção · desktop</title>
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="../components.css">
+  <link rel="stylesheet" href="../desktop.css">
+  <style>
+    /* Mesma cena de maintenance.html, em escala maior */
+    .scene { position: relative; overflow: hidden; height: 100vh; background: var(--surface-container2); }
+    .post { position: absolute; top: 200px; bottom: 0; width: 32px; background: var(--surface-container); border: 1px solid var(--border-default); }
+    .post.left { left: 112px; } .post.right { right: 112px; }
+    .bar { position: absolute; top: 248px; left: 0; right: 0; height: 16px; background: var(--surface-brand); }
+    .clamp { position: absolute; top: 236px; width: 56px; height: 40px; border-radius: var(--radius-8); background: var(--surface-brand); }
+    .clamp.left { left: 100px; } .clamp.right { right: 100px; }
+    .hanger { position: absolute; top: 244px; left: 50%; width: 264px; margin-left: -132px; transform-origin: 50% 12px; animation: swing 3s ease-in-out infinite alternate; }
+    .strap { position: absolute; top: 0; width: 8px; height: 136px; border-radius: var(--radius-8); background: var(--text-variant); }
+    .strap.left { left: 48px; } .strap.right { right: 48px; }
+    .sign { position: relative; margin-top: 128px; padding: 32px 24px; border: 1px solid var(--border-default); border-radius: var(--radius-16); background: var(--surface-container); text-align: center; }
+    @keyframes swing { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+    @media (prefers-reduced-motion: reduce) { .hanger { animation: none; } }
+  </style>
+</head>
+<!-- Tela de bloqueio: aparece no lugar do app inteiro, por isso não tem menu lateral. -->
+<body class="desktop" data-platform="desktop">
+<main class="grid cols-2" style="flex:1;gap:0">
+  <div class="scene" aria-hidden="true">
+    <span class="post left"></span><span class="post right"></span>
+    <span class="bar"></span>
+    <span class="clamp left"></span><span class="clamp right"></span>
+    <div class="hanger">
+      <span class="strap left"></span><span class="strap right"></span>
+      <p class="sign heading">Em descanso</p>
+    </div>
+  </div>
+  <div class="page">
+    <div class="page-body"><div class="wrap" style="justify-content:center;max-width:400px">
+      <div class="col g12 center">
+        <h1 class="heading">Estamos em manutenção</h1>
+        <p class="title-small-reg c-variant">O app está parado para receber melhorias. Seus treinos continuam salvos.</p>
+      </div>
+      <div class="card" style="padding:12px">
+        <span class="icon-btn dim"><i data-icon="clock" data-size="20" class="c-brand"></i></span>
+        <div class="col g4 grow"><p class="body-small-reg c-variant">Previsão de volta</p><p class="body-large-bold">Em 5 minutos</p></div>
+      </div>
+    </div></div>
+  </div>
+</main>
+  <script src="../icons.js"></script>
+  <script src="../app.js"></script>
+</body>
+</html>

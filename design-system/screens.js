@@ -10,6 +10,7 @@ window.SCREENS = [
   ['search-exercises', 'Buscar exercícios', ['default', 'selected', 'loading', 'not-found', 'create', 'edit', 'delete'], 'implementada', 'src/ui/screens/SearchExercises'],
   ['workout-session-v2', 'Sessão de treino', ['default', 'resting', 'keyboard', 'swiping', 'pending-sets', 'loading', 'empty', 'exit'], 'implementada', 'src/ui/screens/WorkoutSession'],
   ['profile', 'Perfil', ['default'], 'implementada', 'src/app/(application)/(tabs)/profile.tsx'],
+  ['maintenance', 'Manutenção', ['default'], 'aprovada'],
   // versão desktop: arquivos "desktop-*", na alternância Desktop do index.html
   ['desktop-onboarding', 'Onboarding · desktop', ['default'], 'rascunho'],
   ['desktop-home', 'Home · desktop', ['default'], 'rascunho'],
@@ -19,5 +20,6 @@ window.SCREENS = [
   ['desktop-search-exercises', 'Buscar exercícios · desktop', ['default', 'selected', 'loading', 'not-found', 'create', 'edit', 'delete'], 'rascunho'],
   ['desktop-workout-session', 'Sessão de treino · desktop', ['default', 'resting', 'loading', 'empty', 'exit'], 'rascunho'],
   ['desktop-profile', 'Perfil · desktop', ['default'], 'rascunho'],
+  ['desktop-maintenance', 'Manutenção · desktop', ['default'], 'aprovada'],
   ['_modelo', 'Modelo de tela nova', ['default', 'loading', 'empty', 'error'], 'modelo'],
 ];
