@@ -15,6 +15,10 @@ export interface IImageStorage {
 
 	getImagePath: (imageUrl: string) => string | undefined
 
+	// O nome do arquivo de uma imagem salva pelo app; as outras voltam como vieram.
+	// É o que deve ser guardado: no iOS, a pasta do app muda quando ele é atualizado.
+	getImageFileName: (imageUrl: string) => string
+
 	deleteImage: (imageUrl: string) => Promise<void>
 
 	isAppDirectoryImage: (imageUrl: string) => boolean

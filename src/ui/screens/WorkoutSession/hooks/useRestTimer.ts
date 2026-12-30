@@ -1,12 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-
-const formatRestTime = (totalSeconds: number) => {
-	const safeSeconds = Math.max(totalSeconds, 0)
-	const minutes = Math.floor(safeSeconds / 60)
-	const seconds = safeSeconds % 60
-
-	return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`
-}
+import { timeUtils } from "@/utils"
 
 export const useRestTimer = (onFinish: () => void) => {
 	const [restSecondsLeft, setRestSecondsLeft] = useState(0)
@@ -55,7 +48,7 @@ export const useRestTimer = (onFinish: () => void) => {
 
 	return {
 		restSecondsLeft,
-		restTime: formatRestTime(restSecondsLeft),
+		restTime: timeUtils.formatMinutes(restSecondsLeft),
 		isResting,
 		start,
 		stop,

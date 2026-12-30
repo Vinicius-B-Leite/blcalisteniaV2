@@ -8,6 +8,9 @@ import WorkoutsModel from "./models/WorkoutsModel"
 import ExercisesModel from "./models/ExercisesModel"
 import WorkoutExercisesModel from "./models/WorkoutExercisesModel"
 import WorkoutExerciseSetsModel from "./models/WorkoutExerciseSetsModel"
+import WorkoutSessionsModel from "./models/WorkoutSessionsModel"
+import WorkoutSessionExercisesModel from "./models/WorkoutSessionExercisesModel"
+import WorkoutSessionSetsModel from "./models/WorkoutSessionSetsModel"
 
 const adapter = new SQLiteAdapter({
 	schema,
@@ -24,5 +27,8 @@ export const database = new Database({
 		ExercisesModel,
 		WorkoutExercisesModel,
 		WorkoutExerciseSetsModel,
+		WorkoutSessionsModel,
+		WorkoutSessionExercisesModel,
+		WorkoutSessionSetsModel,
 	],
 })

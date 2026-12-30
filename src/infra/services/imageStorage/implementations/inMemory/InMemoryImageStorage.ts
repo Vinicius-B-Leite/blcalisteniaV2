@@ -5,6 +5,9 @@ import { AppError } from "@/errors"
 
 const BASE_IMAGES_DIR = `${InMemoryFileSystemService.documentDirectory}images/`
 
+// Aceita também a pasta de uma instalação anterior do app
+const SAVED_IMAGE_REGEX = /^memory:\/\/.+\/images\/([^/]+)$/
+
 let imageCounter = 1
 
 export const InMemoryImageStorage: IImageStorage = {
@@ -42,6 +45,10 @@ export const InMemoryImageStorage: IImageStorage = {
 		}
 
 		return imageUrl
+	},
+
+	getImageFileName: (imageUrl: string): string => {
+		return imageUrl.match(SAVED_IMAGE_REGEX)?.[1] ?? imageUrl
 	},
 
 	deleteImage: async (imageUrl: string) => {

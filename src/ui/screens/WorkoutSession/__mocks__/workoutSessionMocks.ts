@@ -1,6 +1,7 @@
 import { WorkoutModel } from "@/domains/Workout"
 import { ExerciseModel } from "@/domains/Exercise"
 import { WorkoutExerciseSetModel } from "@/domains/WorkoutExerciseSet"
+import { WorkoutSessionModel } from "@/domains/WorkoutSession"
 
 const workout: WorkoutModel = {
 	id: "workout-1",
@@ -94,9 +95,49 @@ const singleSetExercise: SeededExerciseWithSets = {
 	sets: [{ id: "set-single-1", workoutExerciseId: "we-single", reps: 30, rest: 20 }],
 }
 
+// A pasta é a de uma instalação anterior: no iOS, ela muda quando o app é atualizado
+const workoutWithPhoto: WorkoutModel = {
+	...workout,
+	imageUrl: "memory://previous-install/images/workout-1_1735689600000.jpg",
+}
+
+const workoutWithDefaultBanner: WorkoutModel = {
+	...workout,
+	imageUrl: "@/assets/imgs/workout-banner-2.png",
+}
+
+// Sessões de dias anteriores, da mais antiga para a mais recente. O `userId` vem do login.
+const pastSessions: Omit<WorkoutSessionModel, "userId">[] = [
+	{
+		id: "past-session-1",
+		workoutId: "workout-1",
+		workoutTitle: "Treino antigo",
+		workoutDescription: "Treino para ganho de força",
+		workoutCategory: "strength",
+		workoutImageUrl: null,
+		startDate: new Date("2025-01-10T10:00:00Z"),
+		endDate: new Date("2025-01-10T11:00:00Z"),
+		exercises: [],
+	},
+	{
+		id: "past-session-2",
+		workoutId: "workout-1",
+		workoutTitle: "Treino recente",
+		workoutDescription: "Treino para ganho de força",
+		workoutCategory: "strength",
+		workoutImageUrl: null,
+		startDate: new Date("2025-01-20T10:00:00Z"),
+		endDate: new Date("2025-01-20T11:00:00Z"),
+		exercises: [],
+	},
+]
+
 export const workoutSessionMocks = {
 	workout,
 	exercisesWithSets,
 	multiMuscleExercise,
 	singleSetExercise,
+	pastSessions,
+	workoutWithPhoto,
+	workoutWithDefaultBanner,
 }

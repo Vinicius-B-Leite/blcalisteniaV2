@@ -76,7 +76,7 @@ borderRadius: radius.full,` },
         { title: 'disabled', html: btn('Confirmar', '', ' disabled') },
         { title: 'isLoading', html: btn('<span class="spinner"></span>', '', ' disabled') },
       ],
-      props: [['variant', '"primary" | "ghost" | "disabled" | "danger" | "link"', '"primary"'], ['isLoading', 'boolean', '—'], ['...TouchableOpacityProps', 'onPress, disabled, style…', 'activeOpacity 0.8']],
+      props: [['variant', '"primary" | "ghost" | "disabled" | "danger" | "link"', '"primary"'], ['isLoading', 'boolean', '—'], ['...TouchableOpacityProps', 'onPress, disabled, style…', 'activeOpacity 0.8'], ['Content', 'Text.Props', 'title-small-bold']],
       rn: `<Button.Root variant="primary" isLoading={isPending} onPress={onConfirm}>
   <Button.Content>Confirmar</Button.Content>
 </Button.Root>` },
@@ -137,7 +137,7 @@ borderRadius: radius.full,` },
       ${btn('Cancelar', ' btn-ghost', ' data-close')}
     </div>`) },
       ],
-      props: [['visible', 'boolean', 'obrigatório'], ['onClose', '() => void', 'obrigatório'], ['animationType', 'ModalProps["animationType"]', '—']],
+      props: [['visible', 'boolean', 'obrigatório'], ['onClose', '() => void', 'obrigatório'], ['isCloseDisabled', 'boolean', 'false'], ['animationType', 'ModalProps["animationType"]', '—'], ['Title maxFontSizeMultiplier', 'number', '—']],
       rn: `<Modal.Root visible={visible} onClose={onClose}>
   <Modal.Header />
   <Modal.Title>Excluir treino</Modal.Title>

@@ -224,7 +224,7 @@ describe("Workout Detail Screen (Integration)", () => {
 			})
 		})
 
-		it("should add exercise to workout and close modal on valid form submission", async () => {
+		it("should add exercise to workout, show it in the list and close modal on valid form submission", async () => {
 			function WorkoutDetailWithExercise({
 				exercise,
 			}: {
@@ -278,6 +278,10 @@ describe("Workout Detail Screen (Integration)", () => {
 					),
 				).toBeFalsy()
 			})
+			expect(
+				(await screen.findAllByTestId(WORKOUT_DETAIL_SCREEN_TEST_IDS.EXERCISE_ITEM))
+					.length,
+			).toBe(1)
 		})
 	})
 

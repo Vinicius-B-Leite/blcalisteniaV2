@@ -1,5 +1,6 @@
 import { SetRow } from "../SetRow"
 import { ExercisePager } from "./types"
+import { useSetItem } from "./useSetItem"
 import { WORKOUT_SESSION_SCREEN_TEST_IDS } from "../../constants"
 
 const MAX_REPS_DIGITS = 3
@@ -20,6 +21,8 @@ export const SetItem = ({
 	onRepsBlur,
 	onRepsSubmit,
 }: ExercisePager.SetItemProps) => {
+	const { actions, refs } = useSetItem({ progress, onToggle })
+
 	return (
 		<SetRow.Root
 			variant={getVariant(!!progress?.isDone, isCurrent)}
@@ -32,6 +35,7 @@ export const SetItem = ({
 				<SetRow.Subtitle>{set.rest}s de descanso</SetRow.Subtitle>
 			</SetRow.TextContainer>
 			<SetRow.Input
+				ref={refs.repsInputRef}
 				value={progress?.reps ?? ""}
 				placeholder={String(set.reps)}
 				maxLength={MAX_REPS_DIGITS}
@@ -44,7 +48,7 @@ export const SetItem = ({
 			/>
 			<SetRow.CheckButton
 				accessibilityLabel={`Série ${order} concluída`}
-				onPress={onToggle}
+				onPress={actions.handleCheckPress}
 				testID={WORKOUT_SESSION_SCREEN_TEST_IDS.SET_ITEM_CHECK_BUTTON({
 					id: set.id,
 				})}

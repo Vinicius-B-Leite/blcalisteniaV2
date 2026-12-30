@@ -42,7 +42,7 @@ Durante o treino nada vai para o banco. O tempo total passa a contar de verdade.
 14. Como praticante, quero que o modal abra seja qual for a posição da última série pendente, para poder fazer as séries em qualquer ordem.
 15. Como praticante, quero que um descanso em andamento pare quando concluo a última série, para que nada continue contando atrás do modal.
 16. Como praticante, quero que "Finalizar treino" salve e me leve de volta aos detalhes do treino, para encerrar com um toque.
-17. Como praticante, quero ver o aviso "Treino salvo", para ter certeza de que o registro foi feito.
+17. Como praticante, quero ver o aviso "Treino finalizado!", para ter certeza de que o registro foi feito.
 18. Como praticante, quero poder fechar o modal pelo X, tocando fora ou pelo voltar do Android, para corrigir uma série marcada sem querer.
 19. Como praticante, quero que desmarcar e marcar de novo qualquer série reabra o modal, para finalizar depois de corrigir algo.
 20. Como praticante que fechou o modal, quero finalizar também pelo botão voltar, para não ficar sem saída.
@@ -111,7 +111,7 @@ Versão do schema de 4 para 5, só com criação de tabelas. Nenhuma tabela exis
 - `workout_id` e `exercise_id` são só referência para estatísticas futuras. São texto simples, não relação, porque o original pode não existir mais. Nada que for exibido pode depender deles.
 - `position` começa em 1 e segue a ordem do plano, não a ordem em que as séries foram concluídas. É refeita só com o que entrou na sessão, tanto para séries quanto para exercícios.
 - `rest` e `planned_rest` são em segundos.
-- As imagens guardam só o caminho. A foto da galeria não é duplicada: se o arquivo for apagado, o histórico mostrará a imagem padrão.
+- As imagens não são duplicadas. Da foto da galeria fica só o nome do arquivo, porque no iOS a pasta do app muda quando ele é atualizado; o caminho é montado na leitura. Se o arquivo for apagado, o histórico mostrará a imagem padrão.
 
 ### Repetições obrigatórias
 
@@ -143,11 +143,11 @@ Versão do schema de 4 para 5, só com criação de tabelas. Nenhuma tabela exis
 | Fechou o modal de finalizar | Volta para a tela com tudo marcado. Finaliza pelo botão voltar, ou desmarcando e marcando qualquer série |
 | Voltar com ao menos uma série feita | Abre o modal de saída |
 | Voltar sem nenhuma série feita | Sai direto, sem modal e sem gravar |
-| Gravou com sucesso, pelos dois modais | Volta aos detalhes do treino com o toast de sucesso "Treino salvo" |
+| Gravou com sucesso, pelos dois modais | Volta aos detalhes do treino com o toast de sucesso "Treino finalizado!" |
 | Falhou no modal de saída | O modal fecha, a pessoa sai da tela e vê o toast "Erro ao salvar". O treino se perde |
 | Falhou no modal de finalizar | O modal continua aberto, mostra "Erro ao salvar. Tente de novo." e passa a oferecer "Finalizar sem salvar" |
 
-- A gravação roda uma vez por toque: durante ela, o botão mostra o carregamento e fica desabilitado.
+- A gravação roda uma vez por toque: durante ela, o botão mostra o carregamento e fica desabilitado, e o modal não fecha (nem pelo X, nem tocando fora, nem pelo voltar do Android).
 - "Finalizar sem salvar" volta aos detalhes do treino sem gravar e sem toast.
 - O modal de finalizar substitui o alerta "Treino finalizado!".
 - O modal "Ainda falta treino" não muda.

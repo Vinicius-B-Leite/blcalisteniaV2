@@ -22,9 +22,10 @@ export const useAddWorkoutExercise = () => {
 		mutationFn: ({ exerciseId, workoutId, sets }) =>
 			workoutExerciseRepo.addExercise({ exerciseId, workoutId }, sets),
 		onSuccess: async (res) => {
-			await queryCacheService.invalidateCacheSingle([
-				workoutExerciseQueryKeys.byWorkoutId,
-				{ workoutId: res.workoutId },
+			const { workoutId } = res
+			await queryCacheService.invalidateCacheMultiple([
+				[workoutExerciseQueryKeys.byWorkoutId, { workoutId }],
+				[workoutExerciseQueryKeys.byWorkoutIdWithSets, { workoutId }],
 			])
 		},
 		onError: (err) => {

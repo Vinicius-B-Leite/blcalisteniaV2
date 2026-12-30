@@ -1,4 +1,5 @@
 export * from "./string"
+export * from "./time"
 export * from "./workout"
 export * from "./select"
 export * from "./workoutBanner"

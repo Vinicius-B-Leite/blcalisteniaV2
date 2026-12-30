@@ -14,6 +14,7 @@ export const WORKOUT_SESSION_SCREEN_TEST_IDS = {
 	WORKOUT_TITLE: `${prefix}-workout-title`,
 	GO_BACK_BUTTON: `${prefix}-go-back-button`,
 	SESSION_TIMER: `${prefix}-session-timer`,
+	SESSION_TIMER_VALUE: `${prefix}-session-timer-value`, // exibe "MM:SS" ou "H:MM:SS" — checar .props.children
 
 	EXERCISE_PAGER: `${prefix}-exercise-pager`,
 	EXERCISE_PAGE: ({ id }: { id: string }) => `${prefix}-exercise-page-${id}`, // uma por exercício — usar com within()
@@ -49,6 +50,12 @@ export const WORKOUT_SESSION_SCREEN_TEST_IDS = {
 	PENDING_SETS_GO_BUTTON: `${prefix}-pending-sets-go-button`,
 
 	EXIT_CONFIRMATION_MODAL: `${prefix}-exit-confirmation-modal`,
+	EXIT_CONFIRMATION_MESSAGE: `${prefix}-exit-confirmation-message`, // checar .props.children
 	EXIT_CONFIRMATION_CANCEL_BUTTON: `${prefix}-exit-confirmation-cancel-button`,
 	EXIT_CONFIRMATION_CONFIRM_BUTTON: `${prefix}-exit-confirmation-confirm-button`,
+
+	FINISH_MODAL: `${prefix}-finish-modal`,
+	FINISH_ERROR: `${prefix}-finish-error`,
+	FINISH_BUTTON: `${prefix}-finish-button`,
+	FINISH_WITHOUT_SAVING_BUTTON: `${prefix}-finish-without-saving-button`,
 }

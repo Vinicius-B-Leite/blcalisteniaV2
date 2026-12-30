@@ -10,6 +10,9 @@ const BASE_IMAGES_DIR = `${fileSystemService.documentDirectory}images/`
 
 console.log(BASE_IMAGES_DIR)
 
+// Aceita também a pasta de uma instalação anterior do app
+const SAVED_IMAGE_REGEX = /^file:\/\/.+\/images\/([^/]+)$/
+
 export const ExpoImageService: IImageStorage = {
 	pickImageFromGallery: async (): Promise<ImagePickerResult> => {
 		const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync()
@@ -75,6 +78,10 @@ export const ExpoImageService: IImageStorage = {
 		}
 
 		return imageUrl
+	},
+
+	getImageFileName: (imageUrl: string): string => {
+		return imageUrl.match(SAVED_IMAGE_REGEX)?.[1] ?? imageUrl
 	},
 
 	deleteImage: async (imageUrl: string): Promise<void> => {

@@ -3,17 +3,21 @@ import { useRouter } from "expo-router"
 import { usePreventRemove } from "@react-navigation/native"
 
 type UseAppPreventGoBackParams = {
+	isActive: boolean
 	onPrevented: () => void
 }
 
 // Intercepta a remoção da tela por qualquer via nativa (gesto de swipe no iOS,
 // hardware back button no Android, back do header). Chame `confirmGoBack` para
-// liberar a navegação de volta.
-export const useAppPreventGoBack = ({ onPrevented }: UseAppPreventGoBackParams) => {
+// liberar a navegação de volta. Com `isActive` falso, a volta não é interceptada.
+export const useAppPreventGoBack = ({
+	isActive,
+	onPrevented,
+}: UseAppPreventGoBackParams) => {
 	const router = useRouter()
 	const [hasConfirmed, setHasConfirmed] = useState(false)
 
-	usePreventRemove(!hasConfirmed, () => {
+	usePreventRemove(isActive && !hasConfirmed, () => {
 		onPrevented()
 	})
 
@@ -23,5 +27,5 @@ export const useAppPreventGoBack = ({ onPrevented }: UseAppPreventGoBackParams) 
 
 	const confirmGoBack = () => setHasConfirmed(true)
 
-	return { confirmGoBack }
+	return { confirmGoBack, isGoingBack: hasConfirmed }
 }

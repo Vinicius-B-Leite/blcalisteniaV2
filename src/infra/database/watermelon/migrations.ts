@@ -63,5 +63,51 @@ export default schemaMigrations({
 				}),
 			],
 		},
+		{
+			toVersion: 5,
+			steps: [
+				createTable({
+					name: "workout_sessions",
+					columns: [
+						{ name: "user_id", type: "string", isIndexed: true },
+						{ name: "workout_id", type: "string" },
+						{ name: "workout_title", type: "string" },
+						{ name: "workout_description", type: "string" },
+						{ name: "workout_category", type: "string" },
+						{ name: "workout_image_url", type: "string", isOptional: true },
+						{ name: "start_date", type: "number" },
+						{ name: "end_date", type: "number" },
+						{ name: "created_at", type: "number" },
+						{ name: "updated_at", type: "number" },
+					],
+				}),
+				createTable({
+					name: "workout_session_exercises",
+					columns: [
+						{ name: "workout_session_id", type: "string", isIndexed: true },
+						{ name: "exercise_id", type: "string" },
+						{ name: "name", type: "string" },
+						{ name: "muscles_groups", type: "string" },
+						{ name: "banner_url", type: "string", isOptional: true },
+						{ name: "position", type: "number" },
+						{ name: "created_at", type: "number" },
+						{ name: "updated_at", type: "number" },
+					],
+				}),
+				createTable({
+					name: "workout_session_sets",
+					columns: [
+						{ name: "workout_session_exercise_id", type: "string", isIndexed: true },
+						{ name: "position", type: "number" },
+						{ name: "planned_reps", type: "number" },
+						{ name: "planned_rest", type: "number" },
+						{ name: "reps", type: "number" },
+						{ name: "rest", type: "number" },
+						{ name: "created_at", type: "number" },
+						{ name: "updated_at", type: "number" },
+					],
+				}),
+			],
+		},
 	],
 })

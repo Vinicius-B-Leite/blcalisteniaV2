@@ -10,16 +10,21 @@ import {
 import { WorkoutSession } from "../WorkoutSession"
 import { WORKOUT_SESSION_SCREEN_TEST_IDS } from "../constants"
 import { WorkoutRepo } from "@/repos/Workout"
+import { WorkoutModel } from "@/domains/Workout"
 import { WorkoutExerciseRepo } from "@/repos/WorkoutExercise"
+import { WorkoutSessionRepo } from "@/repos/WorkoutSession"
+import { AuthRepo } from "@/repos/Auth"
+import { AuthModel } from "@/domains/Auth"
+import { AppError } from "@/errors"
 import { workoutSessionMocks } from "../__mocks__/workoutSessionMocks"
 import { queryClient } from "@/infra/services/queryCache/implementations/reactQuery/ReactQueryProvider"
 import { Router, useLocalSearchParams, useRouter } from "expo-router"
 import { usePreventRemove } from "@react-navigation/native"
 import { TOAST_ROOT_TEST_ID, TOAST_MESSAGE_TEST_ID } from "@/components/core/Toast"
 import {
-	Alert,
 	Dimensions,
 	Keyboard,
+	TextInput,
 	TextProps,
 	TouchableWithoutFeedback,
 } from "react-native"
@@ -45,7 +50,16 @@ jest.mock("@react-navigation/native", () => ({
 
 const IDS = WORKOUT_SESSION_SCREEN_TEST_IDS
 const [pushUp, benchPress, squat] = workoutSessionMocks.exercisesWithSets
-const { singleSetExercise, multiMuscleExercise } = workoutSessionMocks
+const {
+	workout,
+	workoutWithPhoto,
+	workoutWithDefaultBanner,
+	singleSetExercise,
+	multiMuscleExercise,
+	pastSessions,
+} = workoutSessionMocks
+
+let user: AuthModel
 
 const mockPush = jest.fn()
 const mockBack = jest.fn()
@@ -63,6 +77,8 @@ describe("Workout Session Screen (Integration)", () => {
 	beforeEach(async () => {
 		await asTestableRepository(WorkoutRepo).clear()
 		await asTestableRepository(WorkoutExerciseRepo).clear()
+		await asTestableRepository(WorkoutSessionRepo).clear()
+		await AuthRepo.logout()
 		queryClient.clear()
 		jest.clearAllMocks()
 		jest.mocked(useRouter).mockReturnValue({
@@ -73,6 +89,7 @@ describe("Workout Session Screen (Integration)", () => {
 			workoutId: workoutSessionMocks.workout.id,
 		})
 		await asTestableRepository(WorkoutRepo).seed([workoutSessionMocks.workout])
+		user = await AuthRepo.signInAnonymous({ name: "Test User" })
 	})
 
 	// 1 — Loading state ao iniciar
@@ -253,12 +270,19 @@ describe("Workout Session Screen (Integration)", () => {
 			expect(getInput("set-1").props.value).toBe("10")
 		})
 
-		it("should assume the planned reps when completing a set without typing", async () => {
+		it("should ask for the reps instead of completing a set without them", async () => {
+			const focus = jest.spyOn(TextInput.prototype, "focus")
 			await seedAndRender([pushUp])
 
-			toggleSet("set-1")
+			press(IDS.SET_ITEM_CHECK_BUTTON({ id: "set-2" }))
 
-			expect(getInput("set-1").props.value).toBe("12")
+			expectSetDone("set-2", false)
+			expect(getInput("set-2").props.value).toBe("")
+			expect(screen.queryByTestId(IDS.REST_PANEL)).toBeFalsy()
+			expect(focus).toHaveBeenCalledTimes(1)
+			expect(focus.mock.contexts[0].props.testID).toBe(
+				IDS.SET_ITEM_INPUT({ id: "set-2" }),
+			)
 		})
 
 		it("should keep the typed reps when completing the set", async () => {
@@ -332,6 +356,7 @@ describe("Workout Session Screen (Integration)", () => {
 
 		it("should close the keyboard when opening the exit confirmation", async () => {
 			await seedAndRender([pushUp])
+			toggleSet("set-2")
 			focusInput("set-1")
 
 			press(IDS.GO_BACK_BUTTON)
@@ -342,12 +367,10 @@ describe("Workout Session Screen (Integration)", () => {
 
 		it("should close the keyboard when the native back opens the exit confirmation", async () => {
 			await seedAndRender([pushUp])
+			toggleSet("set-2")
 			focusInput("set-1")
 
-			const onPreventedRemove = jest.mocked(usePreventRemove).mock.calls.at(-1)?.[1]
-			act(() => {
-				onPreventedRemove?.({ data: { action: { type: "GO_BACK" } } })
-			})
+			goBackNatively()
 
 			expect(screen.getByTestId(IDS.EXIT_CONFIRMATION_MODAL)).toBeTruthy()
 			expect(screen.queryByTestId(IDS.KEYBOARD_BAR)).toBeFalsy()
@@ -573,25 +596,6 @@ describe("Workout Session Screen (Integration)", () => {
 
 			expectPosition("3 de 3")
 		})
-
-		it("should show a finished-workout alert only after every set is done", async () => {
-			const alertSpy = jest.spyOn(Alert, "alert").mockImplementation(() => {})
-			await seedAndRender([benchPress, singleSetExercise])
-
-			toggleSet("set-single-1")
-			press(IDS.SKIP_REST_BUTTON)
-			toggleSet("set-4")
-			press(IDS.SKIP_REST_BUTTON)
-			expect(alertSpy).not.toHaveBeenCalled()
-
-			toggleSet("set-5")
-			press(IDS.SKIP_REST_BUTTON)
-
-			expect(alertSpy).toHaveBeenCalledTimes(1)
-			expect(alertSpy).toHaveBeenCalledWith(
-				expect.stringMatching(/treino finalizado/i),
-			)
-		})
 	})
 
 	describe("pending sets modal", () => {
@@ -670,6 +674,19 @@ describe("Workout Session Screen (Integration)", () => {
 			expect(screen.getByTestId(IDS.PENDING_SETS_MODAL)).toBeTruthy()
 		})
 
+		it("should not warn while leaving, when the rest ended behind the exit confirmation", async () => {
+			await seedAndRender([pushUp, singleSetExercise]) // rest: 20
+			swipeToPage(1)
+			toggleSet("set-single-1")
+			press(IDS.GO_BACK_BUTTON)
+			await advanceSeconds(20)
+
+			press(IDS.EXIT_CONFIRMATION_CONFIRM_BUTTON)
+			await waitForGoBack()
+
+			expect(screen.queryByTestId(IDS.PENDING_SETS_MODAL)).toBeFalsy()
+		})
+
 		it("should not warn while the last exercise itself has pending sets", async () => {
 			await seedAndRender([pushUp, benchPress])
 			swipeToPage(1)
@@ -682,7 +699,6 @@ describe("Workout Session Screen (Integration)", () => {
 		})
 
 		it("should not warn when every set is done", async () => {
-			jest.spyOn(Alert, "alert").mockImplementation(() => {})
 			await seedAndRender([singleSetExercise])
 			toggleSet("set-single-1")
 
@@ -783,128 +799,684 @@ describe("Workout Session Screen (Integration)", () => {
 	})
 
 	describe("exit confirmation", () => {
-		beforeEach(async () => {
-			await asTestableRepository(WorkoutExerciseRepo).seed([
-				pushUp,
-			])
-		})
+		it("should open the exit confirmation when pressing back with a set done", async () => {
+			await seedAndRender([pushUp])
+			toggleSet("set-1")
 
-		it("should open the exit confirmation modal when pressing header go back", async () => {
-			render(<WorkoutSession />)
-			await screen.findByTestId(WORKOUT_SESSION_SCREEN_TEST_IDS.EXERCISE_PAGER)
+			press(IDS.GO_BACK_BUTTON)
 
-			fireEvent.press(
-				screen.getByTestId(WORKOUT_SESSION_SCREEN_TEST_IDS.GO_BACK_BUTTON),
+			expect(screen.getByTestId(IDS.EXIT_CONFIRMATION_MODAL)).toBeTruthy()
+			expect(screen.getByTestId(IDS.EXIT_CONFIRMATION_MESSAGE).props.children).toBe(
+				"A série que você fez será salva.",
 			)
-
-			expect(
-				await screen.findByTestId(
-					WORKOUT_SESSION_SCREEN_TEST_IDS.EXIT_CONFIRMATION_MODAL,
-				),
-			).toBeTruthy()
 			expect(mockBack).not.toHaveBeenCalled()
 		})
 
-		it("should open the exit confirmation modal on native back navigation and prevent it", async () => {
-			render(<WorkoutSession />)
-			await screen.findByTestId(WORKOUT_SESSION_SCREEN_TEST_IDS.EXERCISE_PAGER)
+		it("should tell how many sets will be saved", async () => {
+			await seedAndRender([pushUp])
+			toggleSet("set-1")
+			toggleSet("set-2")
 
-			const lastCall = jest.mocked(usePreventRemove).mock.calls.at(-1)
-			expect(lastCall?.[0]).toBe(true) // preventRemove ligado enquanto não confirmou saída
+			press(IDS.GO_BACK_BUTTON)
 
-			const onPreventedRemove = lastCall?.[1]
-			act(() => {
-				onPreventedRemove?.({ data: { action: { type: "GO_BACK" } } })
-			})
+			expect(screen.getByTestId(IDS.EXIT_CONFIRMATION_MESSAGE).props.children).toBe(
+				"As 2 séries que você fez serão salvas.",
+			)
+		})
 
-			expect(
-				await screen.findByTestId(
-					WORKOUT_SESSION_SCREEN_TEST_IDS.EXIT_CONFIRMATION_MODAL,
-				),
-			).toBeTruthy()
+		it("should limit its texts, so a large system font does not fill the screen", async () => {
+			await seedAndRender([pushUp])
+			toggleSet("set-1")
+
+			press(IDS.GO_BACK_BUTTON)
+
+			expectFontScaleLimit(IDS.EXIT_CONFIRMATION_MODAL, 2)
+		})
+
+		it("should open the exit confirmation on native back navigation and prevent it", async () => {
+			await seedAndRender([pushUp])
+			toggleSet("set-1")
+
+			goBackNatively()
+
+			expect(screen.getByTestId(IDS.EXIT_CONFIRMATION_MODAL)).toBeTruthy()
+			expect(mockBack).not.toHaveBeenCalled()
+		})
+
+		it("should leave without confirmation nor saving when no set is done", async () => {
+			await seedAndRender([pushUp])
+			typeReps("set-1", "9") // preenchida, mas não marcada
+			expectNativeBackAllowed()
+
+			press(IDS.GO_BACK_BUTTON)
+
+			expect(screen.queryByTestId(IDS.EXIT_CONFIRMATION_MODAL)).toBeFalsy()
+			expect(mockBack).toHaveBeenCalledTimes(1)
+			expect(await getSavedSessions()).toEqual([])
+		})
+
+		it("should leave without confirmation nor saving when the only done set is unmarked", async () => {
+			await seedAndRender([pushUp])
+			toggleSet("set-1")
+			toggleSet("set-1")
+			expectNativeBackAllowed()
+
+			press(IDS.GO_BACK_BUTTON)
+
+			expect(screen.queryByTestId(IDS.EXIT_CONFIRMATION_MODAL)).toBeFalsy()
+			expect(mockBack).toHaveBeenCalledTimes(1)
+			expect(await getSavedSessions()).toEqual([])
 		})
 
 		it("should close the modal and stay on screen when tapping outside", async () => {
-			render(<WorkoutSession />)
-			await screen.findByTestId(WORKOUT_SESSION_SCREEN_TEST_IDS.EXERCISE_PAGER)
+			await seedAndRender([pushUp])
+			toggleSet("set-1")
+			press(IDS.GO_BACK_BUTTON)
 
-			fireEvent.press(
-				screen.getByTestId(WORKOUT_SESSION_SCREEN_TEST_IDS.GO_BACK_BUTTON),
-			)
-			await screen.findByTestId(
-				WORKOUT_SESSION_SCREEN_TEST_IDS.EXIT_CONFIRMATION_MODAL,
-			)
+			pressOutsideModal()
 
-			const overlay = screen.UNSAFE_getAllByType(TouchableWithoutFeedback)[0]
-			await act(async () => {
-				fireEvent.press(overlay)
-			})
-
-			// Conta os elementos: imprimir o elemento na falha é lento e esgotaria o waitFor
-			await waitFor(() => {
-				expect(
-					screen.queryAllByTestId(
-						WORKOUT_SESSION_SCREEN_TEST_IDS.EXIT_CONFIRMATION_MODAL,
-					).length,
-				).toBe(0)
-			})
-			expect(
-				screen.getByTestId(WORKOUT_SESSION_SCREEN_TEST_IDS.EXERCISE_PAGER),
-			).toBeTruthy()
+			await waitForModalToClose(IDS.EXIT_CONFIRMATION_MODAL)
+			expect(screen.getByTestId(IDS.EXERCISE_PAGER)).toBeTruthy()
 			expect(mockBack).not.toHaveBeenCalled()
+			expect(await getSavedSessions()).toEqual([])
 		})
 
 		it("should close the modal and stay on screen when pressing cancel", async () => {
-			render(<WorkoutSession />)
-			await screen.findByTestId(WORKOUT_SESSION_SCREEN_TEST_IDS.EXERCISE_PAGER)
+			await seedAndRender([pushUp])
+			toggleSet("set-1")
+			press(IDS.GO_BACK_BUTTON)
 
-			fireEvent.press(
-				screen.getByTestId(WORKOUT_SESSION_SCREEN_TEST_IDS.GO_BACK_BUTTON),
+			press(IDS.EXIT_CONFIRMATION_CANCEL_BUTTON)
+
+			expect(screen.queryByTestId(IDS.EXIT_CONFIRMATION_MODAL)).toBeFalsy()
+			expectSetDone("set-1", true)
+			expect(mockBack).not.toHaveBeenCalled()
+			expect(await getSavedSessions()).toEqual([])
+		})
+
+		it("should save the session, leave and show a toast when confirming", async () => {
+			await seedAndRender([pushUp])
+			toggleSet("set-1")
+
+			await saveAndExit()
+
+			expect(screen.queryByTestId(IDS.EXIT_CONFIRMATION_MODAL)).toBeFalsy()
+			expectToast("Treino finalizado!")
+			expect((await getSavedSessions()).length).toBe(1)
+		})
+
+		it("should save only once when confirming twice", async () => {
+			await seedAndRender([pushUp])
+			toggleSet("set-1")
+			press(IDS.GO_BACK_BUTTON)
+
+			pressTwice(IDS.EXIT_CONFIRMATION_CONFIRM_BUTTON)
+			await waitForGoBack()
+
+			expect((await getSavedSessions()).length).toBe(1)
+		})
+
+		it("should disable the buttons while saving", async () => {
+			const finishSaving = holdSave()
+			await seedAndRender([pushUp])
+			toggleSet("set-1")
+			press(IDS.GO_BACK_BUTTON)
+
+			press(IDS.EXIT_CONFIRMATION_CONFIRM_BUTTON)
+
+			await waitFor(() => expectDisabled(IDS.EXIT_CONFIRMATION_CONFIRM_BUTTON, true))
+			expectDisabled(IDS.EXIT_CONFIRMATION_CANCEL_BUTTON, true)
+
+			finishSaving()
+			await waitForGoBack()
+		})
+
+		it("should stay open while saving, even when tapping outside", async () => {
+			const finishSaving = holdSave()
+			await seedAndRender([pushUp])
+			toggleSet("set-1")
+			press(IDS.GO_BACK_BUTTON)
+			press(IDS.EXIT_CONFIRMATION_CONFIRM_BUTTON)
+			await waitFor(() => expectDisabled(IDS.EXIT_CONFIRMATION_CONFIRM_BUTTON, true))
+
+			pressOutsideModal()
+			await waitForCloseAnimation()
+
+			expect(screen.getByTestId(IDS.EXIT_CONFIRMATION_MODAL)).toBeTruthy()
+			finishSaving()
+			await waitForGoBack()
+		})
+
+		it("should leave with an error toast when saving fails", async () => {
+			mockSaveFailure()
+			await seedAndRender([pushUp])
+			toggleSet("set-1")
+
+			await saveAndExit()
+
+			expect(screen.queryByTestId(IDS.EXIT_CONFIRMATION_MODAL)).toBeFalsy()
+			expectToast("Erro ao salvar")
+			expect(await getSavedSessions()).toEqual([])
+		})
+	})
+
+	describe("finish modal", () => {
+		beforeEach(() => {
+			useFakeCountdownTimers()
+		})
+
+		afterEach(() => {
+			jest.useRealTimers()
+		})
+
+		it("should open when the last pending set is done, whatever its position", async () => {
+			await seedAndRender([benchPress, singleSetExercise])
+			toggleSet("set-single-1")
+			toggleSet("set-5")
+			expect(screen.queryByTestId(IDS.FINISH_MODAL)).toBeFalsy()
+
+			toggleSet("set-4")
+
+			expect(screen.getByTestId(IDS.FINISH_MODAL)).toBeTruthy()
+			expect(screen.queryByTestId(IDS.FINISH_ERROR)).toBeFalsy()
+			expect(screen.queryByTestId(IDS.FINISH_WITHOUT_SAVING_BUTTON)).toBeFalsy()
+		})
+
+		it("should open when the last pending set is done from the keyboard", async () => {
+			await seedAndRender([singleSetExercise])
+			fireEvent(getInput("set-single-1"), "focus")
+			typeReps("set-single-1", "30")
+
+			press(IDS.KEYBOARD_BAR_DONE_BUTTON)
+
+			expect(screen.getByTestId(IDS.FINISH_MODAL)).toBeTruthy()
+		})
+
+		it("should stop the current rest and not start another", async () => {
+			await seedAndRender([benchPress]) // rest: 90
+			toggleSet("set-4")
+			expect(screen.getByTestId(IDS.REST_PANEL)).toBeTruthy()
+
+			toggleSet("set-5")
+
+			expect(screen.queryByTestId(IDS.REST_PANEL)).toBeFalsy()
+			await advanceSeconds(90)
+			expect(screen.getByTestId(IDS.FINISH_MODAL)).toBeTruthy()
+		})
+
+		it("should not offer to undo a rest skipped before the last set", async () => {
+			await seedAndRender([benchPress])
+			toggleSet("set-4")
+			press(IDS.SKIP_REST_BUTTON)
+
+			toggleSet("set-5")
+
+			expect(screen.queryByTestId(IDS.UNDO_SKIP_BAR)).toBeFalsy()
+		})
+
+		it("should limit its texts, so a large system font does not fill the screen", async () => {
+			mockSaveFailure()
+			await seedAndRender([singleSetExercise])
+			toggleSet("set-single-1")
+			press(IDS.FINISH_BUTTON)
+			await screen.findByTestId(IDS.FINISH_ERROR)
+
+			expectFontScaleLimit(IDS.FINISH_MODAL, 2)
+		})
+
+		it("should close without saving and reopen when a set is unmarked and marked again", async () => {
+			await seedAndRender([benchPress])
+			toggleSet("set-4")
+			toggleSet("set-5")
+
+			pressOutsideModal()
+			await waitForModalToClose(IDS.FINISH_MODAL)
+			expectSetDone("set-4", true)
+			expectSetDone("set-5", true)
+			expect(mockBack).not.toHaveBeenCalled()
+			expect(await getSavedSessions()).toEqual([])
+
+			toggleSet("set-4")
+			expect(screen.queryByTestId(IDS.FINISH_MODAL)).toBeFalsy()
+			toggleSet("set-4")
+			expect(screen.getByTestId(IDS.FINISH_MODAL)).toBeTruthy()
+		})
+
+		it("should let the workout be saved from the back button after being closed", async () => {
+			await seedAndRender([singleSetExercise])
+			toggleSet("set-single-1")
+			pressOutsideModal()
+			await waitForModalToClose(IDS.FINISH_MODAL)
+
+			await saveAndExit()
+
+			expect((await getSavedSessions()).length).toBe(1)
+		})
+
+		it("should save the session, leave and show a toast when finishing", async () => {
+			await seedAndRender([singleSetExercise])
+			toggleSet("set-single-1")
+
+			await finish()
+
+			expect(screen.queryByTestId(IDS.FINISH_MODAL)).toBeFalsy()
+			expectToast("Treino finalizado!")
+			expect((await getSavedSessions()).length).toBe(1)
+		})
+
+		it("should save only once when finishing twice", async () => {
+			await seedAndRender([singleSetExercise])
+			toggleSet("set-single-1")
+
+			pressTwice(IDS.FINISH_BUTTON)
+			await waitForGoBack()
+
+			expect((await getSavedSessions()).length).toBe(1)
+		})
+
+		it("should stay open with the error, and without a toast, when saving fails", async () => {
+			mockSaveFailure()
+			await seedAndRender([singleSetExercise])
+			toggleSet("set-single-1")
+
+			press(IDS.FINISH_BUTTON)
+
+			expect((await screen.findByTestId(IDS.FINISH_ERROR)).props.children).toBe(
+				"Erro ao salvar. Tente de novo.",
 			)
-			await screen.findByTestId(
-				WORKOUT_SESSION_SCREEN_TEST_IDS.EXIT_CONFIRMATION_MODAL,
-			)
-
-			await act(async () => {
-				fireEvent.press(
-					screen.getByTestId(
-						WORKOUT_SESSION_SCREEN_TEST_IDS.EXIT_CONFIRMATION_CANCEL_BUTTON,
-					),
-				)
-			})
-
-			await waitFor(() => {
-				expect(
-					screen.queryAllByTestId(
-						WORKOUT_SESSION_SCREEN_TEST_IDS.EXIT_CONFIRMATION_MODAL,
-					).length,
-				).toBe(0)
-			})
+			expect(screen.getByTestId(IDS.FINISH_WITHOUT_SAVING_BUTTON)).toBeTruthy()
+			expect(screen.queryByTestId(TOAST_ROOT_TEST_ID)).toBeFalsy()
 			expect(mockBack).not.toHaveBeenCalled()
 		})
 
-		it("should navigate back when confirming exit", async () => {
-			render(<WorkoutSession />)
-			await screen.findByTestId(WORKOUT_SESSION_SCREEN_TEST_IDS.EXERCISE_PAGER)
+		it("should stay open while saving, so the error is not missed", async () => {
+			const failSaving = holdSave({ shouldFail: true })
+			await seedAndRender([singleSetExercise])
+			toggleSet("set-single-1")
+			press(IDS.FINISH_BUTTON)
+			await waitFor(() => expectDisabled(IDS.FINISH_BUTTON, true))
 
-			fireEvent.press(
-				screen.getByTestId(WORKOUT_SESSION_SCREEN_TEST_IDS.GO_BACK_BUTTON),
-			)
-			await screen.findByTestId(
-				WORKOUT_SESSION_SCREEN_TEST_IDS.EXIT_CONFIRMATION_MODAL,
-			)
+			pressOutsideModal()
 
-			await act(async () => {
-				fireEvent.press(
-					screen.getByTestId(
-						WORKOUT_SESSION_SCREEN_TEST_IDS.EXIT_CONFIRMATION_CONFIRM_BUTTON,
-					),
-				)
-			})
+			expect(screen.getByTestId(IDS.FINISH_MODAL)).toBeTruthy()
+			failSaving()
+			expect(await screen.findByTestId(IDS.FINISH_ERROR)).toBeTruthy()
+			expect(mockBack).not.toHaveBeenCalled()
+		})
 
-			await waitFor(() => {
-				expect(mockBack).toHaveBeenCalled()
-			})
+		it("should save with the end of the press that worked when trying again", async () => {
+			mockSaveFailure()
+			await seedAndRender([singleSetExercise])
+			toggleSet("set-single-1")
+			press(IDS.FINISH_BUTTON)
+			await screen.findByTestId(IDS.FINISH_ERROR)
+			await advanceSeconds(30)
+
+			const finishedAt = Date.now()
+			await finish()
+
+			const sessions = await getSavedSessions()
+			expect(sessions.length).toBe(1)
+			expect(sessions[0].endDate.getTime()).toBe(finishedAt)
+			expectToast("Treino finalizado!")
+		})
+
+		it("should leave without saving nor toast when finishing without saving", async () => {
+			mockSaveFailure()
+			await seedAndRender([singleSetExercise])
+			toggleSet("set-single-1")
+			press(IDS.FINISH_BUTTON)
+
+			fireEvent.press(await screen.findByTestId(IDS.FINISH_WITHOUT_SAVING_BUTTON))
+
+			expect(mockBack).toHaveBeenCalledTimes(1)
+			expect(screen.queryByTestId(IDS.FINISH_MODAL)).toBeFalsy()
+			expect(screen.queryByTestId(TOAST_ROOT_TEST_ID)).toBeFalsy()
+			expect(await getSavedSessions()).toEqual([])
+		})
+
+		it("should not show an old error when it opens again", async () => {
+			mockSaveFailure()
+			await seedAndRender([singleSetExercise])
+			toggleSet("set-single-1")
+			press(IDS.FINISH_BUTTON)
+			await screen.findByTestId(IDS.FINISH_ERROR)
+			pressOutsideModal()
+			await waitForModalToClose(IDS.FINISH_MODAL)
+
+			toggleSet("set-single-1")
+			toggleSet("set-single-1")
+
+			expect(screen.getByTestId(IDS.FINISH_MODAL)).toBeTruthy()
+			expect(screen.queryByTestId(IDS.FINISH_ERROR)).toBeFalsy()
+		})
+	})
+
+	describe("saved session", () => {
+		beforeEach(() => {
+			useFakeCountdownTimers()
+		})
+
+		afterEach(() => {
+			jest.useRealTimers()
+		})
+
+		it("should save a full copy of the workout when everything is done", async () => {
+			const openedAt = Date.now()
+			await seedAndRender([benchPress, singleSetExercise])
+			typeReps("set-4", "9")
+			toggleSet("set-4")
+			typeReps("set-5", "7")
+			toggleSet("set-5")
+			await advanceSeconds(45)
+			toggleSet("set-single-1")
+
+			const finishedAt = Date.now()
+			await finish()
+
+			expect(await getSavedSessions()).toEqual([
+				{
+					id: expect.any(String),
+					userId: user.id,
+					workoutId: workout.id,
+					workoutTitle: "Treino de Força",
+					workoutDescription: "Treino para ganho de força",
+					workoutCategory: "strength",
+					workoutImageUrl: workout.imageUrl,
+					startDate: new Date(openedAt),
+					endDate: new Date(finishedAt),
+					exercises: [
+						{
+							id: expect.any(String),
+							exerciseId: expect.any(String),
+							name: "Supino",
+							musclesGroups: ["chest"],
+							bannerUrl: null,
+							position: 1,
+							sets: [
+								{
+									id: expect.any(String),
+									position: 1,
+									plannedReps: 10,
+									plannedRest: 90,
+									reps: 9,
+									rest: 90,
+								},
+								{
+									id: expect.any(String),
+									position: 2,
+									plannedReps: 10,
+									plannedRest: 90,
+									reps: 7,
+									rest: 90,
+								},
+							],
+						},
+						{
+							id: expect.any(String),
+							exerciseId: expect.any(String),
+							name: "Prancha",
+							musclesGroups: ["core"],
+							bannerUrl: null,
+							position: 2,
+							sets: [
+								{
+									id: expect.any(String),
+									position: 1,
+									plannedReps: 30,
+									plannedRest: 20,
+									reps: 30,
+									rest: 0,
+								},
+							],
+						},
+					],
+				},
+			])
+		})
+
+		it("should save only the file name of a photo from the gallery", async () => {
+			await seedWorkout(workoutWithPhoto)
+			await seedAndRender([pushUp])
+			toggleSet("set-1")
+
+			await saveAndExit()
+
+			const [session] = await getSavedSessions()
+			expect(session.workoutImageUrl).toBe("workout-1_1735689600000.jpg")
+		})
+
+		it("should save the default banner of the workout as it is", async () => {
+			await seedWorkout(workoutWithDefaultBanner)
+			await seedAndRender([pushUp])
+			toggleSet("set-1")
+
+			await saveAndExit()
+
+			const [session] = await getSavedSessions()
+			expect(session.workoutImageUrl).toBe(workoutWithDefaultBanner.imageUrl)
+		})
+
+		it("should save only the done sets, renumbered in the order of the plan", async () => {
+			await seedAndRender([pushUp, benchPress, squat])
+			toggleSet("set-7") // segunda série do agachamento
+			toggleSet("set-3")
+			toggleSet("set-1")
+			typeReps("set-2", "8") // preenchida, mas não marcada
+
+			await saveAndExit()
+
+			const [session] = await getSavedSessions()
+			expect(
+				session.exercises.map(({ name, position, sets }) => ({
+					name,
+					position,
+					sets: sets.map((set) => [set.position, set.reps]),
+				})),
+			).toEqual([
+				{
+					name: "Flexão de braço",
+					position: 1,
+					sets: [
+						[1, 12],
+						[2, 15],
+					],
+				},
+				{ name: "Agachamento", position: 2, sets: [[1, 15]] },
+			])
+		})
+
+		it("should not save a set whose check was pressed without the reps", async () => {
+			await seedAndRender([pushUp])
+			toggleSet("set-1")
+			press(IDS.SET_ITEM_CHECK_BUTTON({ id: "set-2" }))
+
+			await saveAndExit()
+
+			const [session] = await getSavedSessions()
+			expect(session.exercises[0].sets.length).toBe(1)
+		})
+
+		it("should save the reps corrected after the set was done", async () => {
+			await seedAndRender([pushUp])
+			toggleSet("set-1")
+			typeReps("set-1", "7")
+
+			await saveAndExit()
+
+			const [session] = await getSavedSessions()
+			expect(session.exercises[0].sets[0].reps).toBe(7)
+		})
+
+		it("should not change when the original workout is edited or deleted", async () => {
+			await seedAndRender([pushUp, benchPress])
+			toggleSet("set-1")
+			toggleSet("set-4")
+			await saveAndExit()
+			const savedBefore = JSON.stringify(await getSavedSessions())
+
+			await WorkoutRepo.updateWorkout({ ...workout, title: "Outro nome" })
+			await WorkoutExerciseRepo.updateExerciseSets(pushUp.id, [{ reps: 1, rest: 1 }])
+			await WorkoutExerciseRepo.removeExercise(benchPress.id)
+			await WorkoutRepo.deleteWorkout(workout.id)
+
+			expect(JSON.stringify(await getSavedSessions())).toBe(savedBefore)
+		})
+
+		it("should be listed with the other sessions of the user, from newest to oldest", async () => {
+			await asTestableRepository(WorkoutSessionRepo).seed([
+				{ ...pastSessions[0], userId: user.id },
+				{ ...pastSessions[1], userId: user.id },
+				{ ...pastSessions[1], id: "other-user-session", userId: "other-user" },
+			])
+			await seedAndRender([singleSetExercise])
+			toggleSet("set-single-1")
+
+			await finish()
+
+			const titles = (await getSavedSessions()).map((s) => s.workoutTitle)
+			expect(titles).toEqual(["Treino de Força", "Treino recente", "Treino antigo"])
+		})
+	})
+
+	describe("saved rest", () => {
+		beforeEach(() => {
+			useFakeCountdownTimers()
+		})
+
+		afterEach(() => {
+			jest.useRealTimers()
+		})
+
+		it("should save the planned rest plus the added seconds", async () => {
+			await seedAndRender([pushUp]) // rest: 60
+			toggleSet("set-1")
+			press(IDS.ADD_REST_SECONDS_BUTTON)
+			press(IDS.ADD_REST_SECONDS_BUTTON)
+			await advanceSeconds(80)
+			toggleSet("set-2")
+			await advanceSeconds(60)
+
+			await saveAndExit()
+
+			expect(await getSavedRests()).toEqual([80, 60])
+		})
+
+		it("should save zero when the rest is skipped, even after part of it", async () => {
+			await seedAndRender([pushUp])
+			toggleSet("set-1")
+			press(IDS.ADD_REST_SECONDS_BUTTON)
+			await advanceSeconds(30)
+			press(IDS.SKIP_REST_BUTTON)
+
+			await saveAndExit()
+
+			expect(await getSavedRests()).toEqual([0])
+		})
+
+		it("should save the total again when the skip is undone", async () => {
+			await seedAndRender([pushUp])
+			toggleSet("set-1")
+			press(IDS.ADD_REST_SECONDS_BUTTON)
+			await advanceSeconds(30)
+			press(IDS.SKIP_REST_BUTTON)
+			await advanceSeconds(2)
+			press(IDS.UNDO_SKIP_BUTTON)
+
+			await saveAndExit()
+
+			expect(await getSavedRests()).toEqual([70])
+		})
+
+		it("should save the total when the skip is undone after the rest would have ended", async () => {
+			await seedAndRender([pushUp])
+			toggleSet("set-1")
+			await advanceSeconds(58)
+			press(IDS.SKIP_REST_BUTTON)
+			await advanceSeconds(3)
+			press(IDS.UNDO_SKIP_BUTTON)
+			expect(screen.queryByTestId(IDS.REST_PANEL)).toBeFalsy()
+
+			await saveAndExit()
+
+			expect(await getSavedRests()).toEqual([60])
+		})
+
+		it("should save the total when the rest is interrupted by another set or by leaving", async () => {
+			await seedAndRender([pushUp])
+			toggleSet("set-1")
+			await advanceSeconds(10)
+			toggleSet("set-2")
+			await advanceSeconds(10)
+
+			await saveAndExit()
+
+			expect(await getSavedRests()).toEqual([60, 60])
+		})
+
+		it("should save zero for the last pending set, without changing the interrupted rest", async () => {
+			await seedAndRender([benchPress]) // rest: 90
+			toggleSet("set-4")
+			toggleSet("set-5")
+
+			await finish()
+
+			expect(await getSavedRests()).toEqual([90, 0])
+		})
+
+		it("should drop the rest of an unmarked set and use the new one", async () => {
+			await seedAndRender([pushUp])
+			toggleSet("set-1")
+			press(IDS.ADD_REST_SECONDS_BUTTON)
+			press(IDS.SKIP_REST_BUTTON)
+			toggleSet("set-1")
+			toggleSet("set-1")
+
+			await saveAndExit()
+
+			expect(await getSavedRests()).toEqual([60])
+		})
+	})
+
+	describe("session timer", () => {
+		beforeEach(() => {
+			useFakeCountdownTimers()
+		})
+
+		afterEach(() => {
+			jest.useRealTimers()
+		})
+
+		it("should count from the moment the screen was opened", async () => {
+			await seedAndRender([pushUp])
+			expectSessionTime("00:00")
+
+			await advanceSeconds(75)
+
+			expectSessionTime("01:15")
+		})
+
+		it("should include the time spent in background", async () => {
+			await seedAndRender([pushUp])
+
+			// Em segundo plano o relógio anda, mas o contador do JS não
+			jest.setSystemTime(Date.now() + 10 * 60 * 1000)
+			await advanceSeconds(1)
+
+			expectSessionTime("10:01")
+		})
+
+		it("should show the hours from one hour on", async () => {
+			await seedAndRender([pushUp])
+
+			await advanceSeconds(59 * 60 + 59)
+			expectSessionTime("59:59")
+
+			await advanceSeconds(1)
+			expectSessionTime("1:00:00")
+
+			await advanceSeconds(3 * 60 + 9)
+			expectSessionTime("1:03:09")
 		})
 	})
 })
@@ -931,8 +1503,117 @@ function press(testID: string) {
 	fireEvent.press(screen.getByTestId(testID))
 }
 
+// Sem reps a série não é marcada: com o campo vazio, preenche com a meta
 function toggleSet(setId: string) {
+	const { value, placeholder } = getInput(setId).props
+	if (!value) typeReps(setId, placeholder)
 	press(IDS.SET_ITEM_CHECK_BUTTON({ id: setId }))
+}
+
+function typeReps(setId: string, reps: string) {
+	fireEvent.changeText(getInput(setId), reps)
+}
+
+// O gesto do iOS ou o botão físico do Android
+function goBackNatively() {
+	const [isPrevented, onPrevented] =
+		jest.mocked(usePreventRemove).mock.calls.at(-1) ?? []
+	expect(isPrevented).toBe(true)
+	act(() => {
+		onPrevented?.({ data: { action: { type: "GO_BACK" } } })
+	})
+}
+
+function expectNativeBackAllowed() {
+	expect(jest.mocked(usePreventRemove).mock.calls.at(-1)?.[0]).toBe(false)
+}
+
+// Os dois toques no mesmo act, antes de o botão renderizar desabilitado
+function pressTwice(testID: string) {
+	act(() => {
+		press(testID)
+		press(testID)
+	})
+}
+
+// Segura a gravação até a função devolvida ser chamada
+function holdSave({ shouldFail = false } = {}) {
+	const createSession = WorkoutSessionRepo.createSession
+	let release = () => {}
+	const released = new Promise<void>((resolve) => {
+		release = resolve
+	})
+	jest.spyOn(WorkoutSessionRepo, "createSession").mockImplementationOnce(
+		async (params) => {
+			await released
+			if (shouldFail) throw new Error("Falha simulada")
+			return createSession(params)
+		},
+	)
+	return release
+}
+
+function pressOutsideModal() {
+	fireEvent.press(screen.UNSAFE_getAllByType(TouchableWithoutFeedback)[0])
+}
+
+// Conta os elementos: imprimir o elemento na falha é lento e esgotaria o waitFor
+async function waitForModalToClose(testID: string) {
+	await waitFor(() => expect(screen.queryAllByTestId(testID).length).toBe(0))
+}
+
+// Para conferir que o modal não fechou: espera o tempo que ele levaria
+async function waitForCloseAnimation() {
+	await act(async () => {
+		await new Promise((resolve) => setTimeout(resolve, 300))
+	})
+}
+
+async function waitForGoBack() {
+	await waitFor(() => expect(mockBack).toHaveBeenCalledTimes(1))
+}
+
+async function saveAndExit() {
+	press(IDS.GO_BACK_BUTTON)
+	press(IDS.EXIT_CONFIRMATION_CONFIRM_BUTTON)
+	await waitForGoBack()
+}
+
+async function finish() {
+	press(IDS.FINISH_BUTTON)
+	await waitForGoBack()
+}
+
+async function seedWorkout(newWorkout: WorkoutModel) {
+	await asTestableRepository(WorkoutRepo).clear()
+	await asTestableRepository(WorkoutRepo).seed([newWorkout])
+}
+
+function getSavedSessions() {
+	return WorkoutSessionRepo.getSessionsByUser(user.id)
+}
+
+async function getSavedRests() {
+	const [session] = await getSavedSessions()
+	return session.exercises.flatMap(({ sets }) => sets.map(({ rest }) => rest))
+}
+
+function mockSaveFailure() {
+	jest.spyOn(WorkoutSessionRepo, "createSession").mockRejectedValueOnce(
+		new AppError({
+			message: "Mensagem do repositório",
+			property: "workoutSession",
+			statusCode: 500,
+		}),
+	)
+}
+
+function expectToast(message: string) {
+	expect(screen.getByTestId(TOAST_MESSAGE_TEST_ID).props.children).toBe(message)
+}
+
+function expectSessionTime(time: string) {
+	expect(screen.getByTestId(IDS.SESSION_TIMER_VALUE).props.children).toBe(time)
 }
 
 function getPagerScrollEvent(page: number) {

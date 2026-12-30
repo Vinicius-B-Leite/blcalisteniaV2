@@ -4,7 +4,7 @@ import { ThemeType, spacings } from "@/themes"
 export const stylesTheme = (theme: ThemeType) => {
 	return StyleSheet.create({
 		content: {
-			gap: spacings.gap[24],
+			gap: spacings.gap[16],
 		},
 		message: {
 			textAlign: "center",
@@ -12,7 +12,9 @@ export const stylesTheme = (theme: ThemeType) => {
 		},
 		buttonsContainer: {
 			gap: spacings.gap[12],
-			marginTop: spacings.margin[12],
+		},
+		buttonText: {
+			textAlign: "center",
 		},
 	})
 }

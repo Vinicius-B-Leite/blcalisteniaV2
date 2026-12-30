@@ -8,6 +8,8 @@ import { WorkoutExerciseRepo } from "./WorkoutExercise"
 import { WorkoutExerciseRepoProvider } from "./WorkoutExercise/WorkoutExerciseRepoProvider"
 import { WorkoutExerciseSetRepo } from "./WorkoutExerciseSet"
 import { WorkoutExerciseSetRepoProvider } from "./WorkoutExerciseSet/WorkoutExerciseSetRepoProvider"
+import { WorkoutSessionRepo } from "./WorkoutSession"
+import { WorkoutSessionRepoProvider } from "./WorkoutSession/WorkoutSessionRepoProvider"
 
 export const ReposProviders = ({ children }: { children: React.ReactNode }) => {
 	return (
@@ -16,7 +18,9 @@ export const ReposProviders = ({ children }: { children: React.ReactNode }) => {
 				<ExerciseRepoProvider value={ExerciseRepo}>
 					<WorkoutExerciseRepoProvider value={WorkoutExerciseRepo}>
 						<WorkoutExerciseSetRepoProvider value={WorkoutExerciseSetRepo}>
-							{children}
+							<WorkoutSessionRepoProvider value={WorkoutSessionRepo}>
+								{children}
+							</WorkoutSessionRepoProvider>
 						</WorkoutExerciseSetRepoProvider>
 					</WorkoutExerciseRepoProvider>
 				</ExerciseRepoProvider>

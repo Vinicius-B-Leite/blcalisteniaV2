@@ -1,5 +1,6 @@
 import { useAppMutation } from "@/hooks"
 import { useExerciseRepo, exerciseQueryKeys } from "@/repos/Exercise"
+import { workoutExerciseQueryKeys } from "@/repos/WorkoutExercise"
 import { ExerciseModel } from "../ExerciseModel"
 
 import { useQueryCache } from "@/infra/services"
@@ -21,8 +22,13 @@ export const useUpdateExercise = () => {
 				bannerUrl: variables.bannerUrl,
 				userId: variables.userId,
 			}),
-		onSuccess: () => {
-			queryCacheService.invalidateCacheSingle([exerciseQueryKeys.all])
+		onSuccess: async () => {
+			// Os exercícios dos treinos trazem o nome e os músculos do exercício
+			await queryCacheService.invalidateCacheMultiple([
+				[exerciseQueryKeys.all],
+				[workoutExerciseQueryKeys.byWorkoutId],
+				[workoutExerciseQueryKeys.byWorkoutIdWithSets],
+			])
 		},
 		onError: (err) => {
 			handleError(err, "Ocorreu um erro ao atualizar o exercício")

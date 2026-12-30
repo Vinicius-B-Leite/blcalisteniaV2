@@ -1,6 +1,6 @@
 # Modelo de banco de dados (WatermelonDB)
 
-Snapshot do schema atual em `src/infra/database/watermelon/schema.ts` (`version: 4`). Este arquivo é um retrato do estado do banco — **atualizar manualmente** sempre que uma migration mudar o schema (ver skill `create-watermelon-migration`).
+Snapshot do schema atual em `src/infra/database/watermelon/schema.ts` (`version: 5`). Este arquivo é um retrato do estado do banco — **atualizar manualmente** sempre que uma migration mudar o schema (ver skill `create-watermelon-migration`).
 
 ## Diagrama
 
@@ -10,6 +10,9 @@ erDiagram
     WORKOUTS ||--o{ WORKOUT_EXERCISES : contém
     EXERCISES ||--o{ WORKOUT_EXERCISES : "é usado em"
     WORKOUT_EXERCISES ||--o{ WORKOUT_EXERCISE_SETS : possui
+    USERS ||--o{ WORKOUT_SESSIONS : realiza
+    WORKOUT_SESSIONS ||--o{ WORKOUT_SESSION_EXERCISES : contém
+    WORKOUT_SESSION_EXERCISES ||--o{ WORKOUT_SESSION_SETS : possui
 
     USERS {
         string id PK
@@ -57,6 +60,44 @@ erDiagram
         number created_at
         number updated_at
     }
+
+    WORKOUT_SESSIONS {
+        string id PK
+        string user_id FK "indexada"
+        string workout_id "referência em texto, sem relação"
+        string workout_title
+        string workout_description
+        string workout_category
+        string workout_image_url "opcional; da galeria, só o nome do arquivo"
+        number start_date
+        number end_date
+        number created_at
+        number updated_at
+    }
+
+    WORKOUT_SESSION_EXERCISES {
+        string id PK
+        string workout_session_id FK "indexada"
+        string exercise_id "referência em texto, sem relação"
+        string name
+        string muscles_groups "JSON string"
+        string banner_url "opcional"
+        number position
+        number created_at
+        number updated_at
+    }
+
+    WORKOUT_SESSION_SETS {
+        string id PK
+        string workout_session_exercise_id FK "indexada"
+        number position
+        number planned_reps
+        number planned_rest "segundos"
+        number reps
+        number rest "segundos"
+        number created_at
+        number updated_at
+    }
 ```
 
 ## Tabelas
@@ -93,6 +134,22 @@ Model: `src/infra/database/watermelon/models/WorkoutExerciseSetsModel.ts`
 
 Séries planejadas (`reps`, `rest`) para um exercício dentro de um treino — filho de `workout_exercises`. Mesma observação de `deleted_at` não populado.
 
-## Fora do schema atual (planejado, não implementado)
+### `workout_sessions`
 
-O brainstorm em [docs/brainstorms/01-workout-session-persistence.md](../brainstorms/01-workout-session-persistence.md) desenhou duas tabelas novas para registrar a execução real de um treino (`workout_sessions` e `workout_session_sets`), separadas do modelo/template acima. Ainda não existem no `schema.ts` — não incluídas no diagrama para não confundir estado atual com estado planejado.
+Model: `src/infra/database/watermelon/models/WorkoutSessionsModel.ts`
+
+Registro de um treino feito, gravado uma única vez, ao finalizar. É uma **cópia** do treino naquele momento: editar ou excluir o original não altera a sessão. Por isso `workout_id` é só uma referência em texto, sem relação, e nada exibido pode depender dele. Não existe status: toda sessão gravada é uma sessão finalizada.
+
+### `workout_session_exercises`
+
+Model: `src/infra/database/watermelon/models/WorkoutSessionExercisesModel.ts`
+
+Exercícios da sessão, também copiados (`exercise_id` segue a mesma regra de `workout_id`). Só entram os que tiveram ao menos uma série feita. `position` começa em 1 e segue a ordem do plano.
+
+### `workout_session_sets`
+
+Model: `src/infra/database/watermelon/models/WorkoutSessionSetsModel.ts`
+
+Séries feitas, com a meta (`planned_reps`, `planned_rest`) e o realizado (`reps`, `rest`). `position` é refeita só com o que entrou: fazer a 1 e a 3 vira 1 e 2. `rest` é o descanso total da série, com os "+10"; vale `0` quando a pessoa pulou o descanso e na última série do treino.
+
+As decisões estão em [docs/specs/04-workout-session-persistence.md](../specs/04-workout-session-persistence.md).

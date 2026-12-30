@@ -1,17 +1,17 @@
-import { useState } from "react"
-import { Keyboard, KeyboardAvoidingView, View } from "react-native"
-import { Header, Icon, Pressable, Screen, Text } from "@/components/core"
-import { useAppPreventGoBack } from "@/hooks"
+import { KeyboardAvoidingView } from "react-native"
+import { Header, Icon, Pressable, Screen } from "@/components/core"
 import { useStyles } from "@/themes"
 import {
 	EmptyState,
 	ExercisePager,
 	ExerciseSwitcher,
 	ExitConfirmationModal,
+	FinishSessionModal,
 	KeyboardBar,
 	LoadingState,
 	PendingSetsModal,
 	RestPanel,
+	SessionTimer,
 	UndoSkipBar,
 } from "./components"
 import { MAX_FONT_SCALE, WORKOUT_SESSION_SCREEN_TEST_IDS } from "./constants"
@@ -21,16 +21,6 @@ import { useWorkoutSession } from "./useWorkoutSession"
 export const WorkoutSession = () => {
 	const styles = useStyles(stylesTheme)
 	const { state, actions, refs } = useWorkoutSession()
-
-	const [isExitModalVisible, setIsExitModalVisible] = useState(false)
-
-	const openExitModal = () => {
-		// O modal abre no rodapé, onde o teclado cobriria os botões
-		Keyboard.dismiss()
-		setIsExitModalVisible(true)
-	}
-
-	const { confirmGoBack } = useAppPreventGoBack({ onPrevented: openExitModal })
 
 	if (state.isLoading) return <LoadingState />
 	if (!state.workout) return null
@@ -43,7 +33,7 @@ export const WorkoutSession = () => {
 					<Pressable.Root
 						testID={WORKOUT_SESSION_SCREEN_TEST_IDS.GO_BACK_BUTTON}
 						hitSlop={12}
-						onPress={openExitModal}>
+						onPress={actions.handleGoBack}>
 						<Icon name="leftArrow" size={24} />
 					</Pressable.Root>
 				</Header.GoBack>
@@ -56,22 +46,7 @@ export const WorkoutSession = () => {
 
 			<KeyboardAvoidingView behavior="padding" style={styles.content}>
 				{!(state.isCompact && state.isTyping) && (
-					<View
-						style={styles.sessionTimer}
-						testID={WORKOUT_SESSION_SCREEN_TEST_IDS.SESSION_TIMER}>
-						<Text
-							maxFontSizeMultiplier={MAX_FONT_SCALE.controls}
-							style={styles.sessionTimerLabel}
-							variant="title-small-bold">
-							Tempo total de treino:
-						</Text>
-						<Text
-							maxFontSizeMultiplier={MAX_FONT_SCALE.controls}
-							style={styles.sessionTimerValue}
-							variant="body-small-reg">
-							00:48
-						</Text>
-					</View>
+					<SessionTimer startDate={state.startDate} />
 				)}
 
 				<ExercisePager
@@ -123,14 +98,24 @@ export const WorkoutSession = () => {
 			</KeyboardAvoidingView>
 
 			<ExitConfirmationModal
-				visible={isExitModalVisible}
-				onClose={() => setIsExitModalVisible(false)}
-				onConfirm={confirmGoBack}
+				visible={state.isExitModalVisible}
+				doneSetsCount={state.doneSetsCount}
+				isSaving={state.isSaving}
+				onClose={actions.handleCloseModal}
+				onConfirm={actions.handleSaveAndExit}
 			/>
 
-			{/* O iOS não abre dois modais ao mesmo tempo: espera o de saída fechar */}
+			<FinishSessionModal
+				visible={state.isFinishModalVisible}
+				isSaving={state.isSaving}
+				hasSaveFailed={state.hasSaveFailed}
+				onClose={actions.handleCloseModal}
+				onFinish={actions.handleFinish}
+				onFinishWithoutSaving={actions.handleFinishWithoutSaving}
+			/>
+
 			<PendingSetsModal
-				visible={state.isPendingSetsModalVisible && !isExitModalVisible}
+				visible={state.isPendingSetsModalVisible}
 				pendingSetsCount={state.pendingSetsCount}
 				onClose={actions.handleClosePendingSetsModal}
 				onGoToPendingSet={actions.handleGoToPendingSet}

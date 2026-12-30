@@ -3,45 +3,64 @@ import { Modal, Button, Text } from "@/components/core"
 import { useStyles } from "@/themes"
 import { stylesTheme } from "./styles"
 import { ExitConfirmationModalProps } from "./types"
-import { WORKOUT_SESSION_SCREEN_TEST_IDS } from "../../constants"
+import { MAX_FONT_SCALE, WORKOUT_SESSION_SCREEN_TEST_IDS } from "../../constants"
 
 export const ExitConfirmationModal = ({
 	visible,
+	doneSetsCount,
+	isSaving,
 	onClose,
 	onConfirm,
 }: ExitConfirmationModalProps) => {
 	const styles = useStyles(stylesTheme)
 
 	return (
-		<Modal.Root visible={visible} onClose={onClose}>
+		<Modal.Root visible={visible} isCloseDisabled={isSaving} onClose={onClose}>
 			<Modal.Header />
 
-			<Modal.Title>Sair do treino?</Modal.Title>
+			<Modal.Title maxFontSizeMultiplier={MAX_FONT_SCALE.content}>
+				Sair do treino?
+			</Modal.Title>
 
 			<View
 				style={styles.content}
 				testID={WORKOUT_SESSION_SCREEN_TEST_IDS.EXIT_CONFIRMATION_MODAL}>
-				<Text style={styles.message} variant="body-small-reg">
-					Seu progresso nessa sessão será perdido.
+				<Text
+					style={styles.message}
+					variant="body-small-reg"
+					maxFontSizeMultiplier={MAX_FONT_SCALE.content}
+					testID={WORKOUT_SESSION_SCREEN_TEST_IDS.EXIT_CONFIRMATION_MESSAGE}>
+					{doneSetsCount > 1
+						? `As ${doneSetsCount} séries que você fez serão salvas.`
+						: "A série que você fez será salva."}
 				</Text>
 
 				<View style={styles.buttonsContainer}>
 					<Button.Root
-						variant="danger"
+						isLoading={isSaving}
 						onPress={onConfirm}
 						testID={
 							WORKOUT_SESSION_SCREEN_TEST_IDS.EXIT_CONFIRMATION_CONFIRM_BUTTON
 						}>
-						<Button.Content>Sair</Button.Content>
+						<Button.Content
+							style={styles.buttonText}
+							maxFontSizeMultiplier={MAX_FONT_SCALE.content}>
+							Sair e finalizar treino
+						</Button.Content>
 					</Button.Root>
 
 					<Button.Root
 						variant="ghost"
+						disabled={isSaving}
 						onPress={onClose}
 						testID={
 							WORKOUT_SESSION_SCREEN_TEST_IDS.EXIT_CONFIRMATION_CANCEL_BUTTON
 						}>
-						<Button.Content>Cancelar</Button.Content>
+						<Button.Content
+							style={styles.buttonText}
+							maxFontSizeMultiplier={MAX_FONT_SCALE.content}>
+							Cancelar
+						</Button.Content>
 					</Button.Root>
 				</View>
 			</View>

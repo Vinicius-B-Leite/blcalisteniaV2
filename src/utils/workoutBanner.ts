@@ -27,7 +27,8 @@ const resolveWorkoutBanner = (path?: string): ImageSourcePropType => {
 		return WORKOUT_BANNER_MAP[path]
 	}
 
-	return { uri: path }
+	const fileName = ImageStorageService.getImageFileName(path)
+	return { uri: ImageStorageService.getImagePath(fileName) }
 }
 
 export const workoutBannerUtils = {

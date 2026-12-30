@@ -11,7 +11,8 @@
 		"prepare": "husky",
 		"push-check": "tsc --noEmit",
 		"git-diff": "git diffsave > diff.txt",
-		"open-db": "open -a \"Beekeeper Studio\" ~/Library/Developer/CoreSimulator/Devices/8E5858A4-176F-445D-935B-CEA036B19EFB/data/Containers/Data/Application/0EC4342D-D5AC-4730-988B-5F90F583C5C4/Documents/watermelon.db"
+		"open-db": "DB=\"$(xcrun simctl get_app_container booted com.viniciusbl21.blcalistenia data)/Documents/watermelon.db\" && open -a \"Beekeeper Studio\" \"$DB\" --args \"$DB\"",
+		"open-design": "open design-system/index.html"
 	},
 	"dependencies": {
 		"@hookform/resolvers": "^5.2.2",

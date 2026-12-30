@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Alert, Keyboard, Platform, useWindowDimensions } from "react-native"
+import { Keyboard, Platform, useWindowDimensions } from "react-native"
 import { useLocalSearchParams, useRouter } from "expo-router"
 import { useGetWorkoutById } from "@/domains/Workout"
 import {
@@ -7,12 +7,22 @@ import {
 	useGetExercisesWithSetsByWorkout,
 } from "@/domains/WorkoutExercise"
 import { WorkoutExerciseSetModel } from "@/domains/WorkoutExerciseSet"
-import { useExercisePager, useRestTimer, useSkippedRest } from "./hooks"
+import {
+	useExercisePager,
+	useFinishSession,
+	useRestTimer,
+	useSkippedRest,
+} from "./hooks"
 import { RestTarget, SetProgress, SetsProgress } from "./types"
 
 const COMPACT_SCREEN_MAX_HEIGHT = 700
 const EXTRA_REST_SECONDS = 10
-const PENDING_SET: SetProgress = { isDone: false, reps: "" }
+const PENDING_SET: SetProgress = {
+	isDone: false,
+	reps: "",
+	rest: 0,
+	isRestSkipped: false,
+}
 
 export const useWorkoutSession = () => {
 	const router = useRouter()
@@ -27,6 +37,7 @@ export const useWorkoutSession = () => {
 	const { exercisesWithSets, isLoading: isExercisesLoading } =
 		useGetExercisesWithSetsByWorkout(workoutId)
 
+	const [startDate] = useState(() => new Date())
 	const [setsProgress, setSetsProgress] = useState<SetsProgress>({})
 	const [restTarget, setRestTarget] = useState<RestTarget | null>(null)
 	const [typingSetId, setTypingSetId] = useState<string | null>(null)
@@ -34,6 +45,12 @@ export const useWorkoutSession = () => {
 
 	const pager = useExercisePager(exercisesWithSets.length)
 	const { skippedRest, remember, forget } = useSkippedRest()
+	const finishSession = useFinishSession({
+		workout,
+		exercises: exercisesWithSets,
+		setsProgress,
+		startDate,
+	})
 
 	const isSetPending = (set: WorkoutExerciseSetModel) => !setsProgress[set.id]?.isDone
 	const hasPendingSets = (exercise: ExerciseWithWorkoutSetsModel) =>
@@ -47,11 +64,6 @@ export const useWorkoutSession = () => {
 	const handleRestFinished = () => {
 		if (!restTarget) return
 		setRestTarget(null)
-
-		if (pendingSetsCount === 0) {
-			Alert.alert("Treino finalizado!")
-			return
-		}
 
 		const { exerciseIndex } = restTarget
 		const isStillOnExercise = pager.states.activeIndex === exerciseIndex
@@ -85,20 +97,33 @@ export const useWorkoutSession = () => {
 		}))
 	}
 
+	const stopRest = () => {
+		restTimer.stop()
+		setRestTarget(null)
+	}
+
 	const completeSet = (exerciseIndex: number, set: WorkoutExerciseSetModel) => {
-		// Sem digitar, assume que fez a meta
-		const reps = setsProgress[set.id]?.reps || String(set.reps)
-		updateSetProgress(set.id, { isDone: true, reps })
+		const isLastPendingSet = pendingSetsCount === 1
+		updateSetProgress(set.id, {
+			isDone: true,
+			rest: isLastPendingSet ? 0 : set.rest,
+			isRestSkipped: false,
+		})
+
+		if (isLastPendingSet) {
+			forget()
+			stopRest()
+			finishSession.actions.openFinishModal()
+			return
+		}
+
 		startRest({ exerciseIndex, setId: set.id }, set.rest)
 	}
 
 	const returnSetToPending = (setId: string) => {
 		updateSetProgress(setId, { isDone: false })
 		if (skippedRest?.setId === setId) forget()
-		if (restTarget?.setId === setId) {
-			restTimer.stop()
-			setRestTarget(null)
-		}
+		if (restTarget?.setId === setId) stopRest()
 	}
 
 	const handleToggleSet = (exerciseIndex: number, set: WorkoutExerciseSetModel) => {
@@ -139,8 +164,19 @@ export const useWorkoutSession = () => {
 		pager.actions.goToExercise(firstPendingExerciseIndex)
 	}
 
+	const handleAddRestSeconds = () => {
+		if (!restTarget) return
+		const { setId } = restTarget
+		restTimer.addSeconds(EXTRA_REST_SECONDS)
+		setSetsProgress((prev) => ({
+			...prev,
+			[setId]: { ...prev[setId], rest: prev[setId].rest + EXTRA_REST_SECONDS },
+		}))
+	}
+
 	const handleSkipRest = () => {
 		if (!restTarget) return
+		updateSetProgress(restTarget.setId, { isRestSkipped: true })
 		remember({ ...restTarget, secondsLeft: restTimer.restSecondsLeft })
 		restTimer.stop()
 		handleRestFinished()
@@ -149,6 +185,7 @@ export const useWorkoutSession = () => {
 	const handleUndoSkipRest = () => {
 		if (!skippedRest) return
 		const { exerciseIndex, setId, secondsLeft, skippedAt } = skippedRest
+		updateSetProgress(setId, { isRestSkipped: false })
 		forget()
 
 		// O tempo entre pular e desfazer também conta como descanso
@@ -174,6 +211,10 @@ export const useWorkoutSession = () => {
 		return () => subscription.remove()
 	}, [])
 
+	// O iOS não abre dois modais ao mesmo tempo: espera o de saída fechar
+	const canShowPendingSetsModal =
+		!finishSession.states.isExitModalVisible && !finishSession.states.isLeaving
+
 	return {
 		state: {
 			workout,
@@ -189,8 +230,14 @@ export const useWorkoutSession = () => {
 			isResting: restTimer.isResting,
 			restTime: restTimer.restTime,
 			canUndoSkip: skippedRest !== null,
-			isPendingSetsModalVisible,
+			isPendingSetsModalVisible: canShowPendingSetsModal && isPendingSetsModalVisible,
 			pendingSetsCount,
+			startDate,
+			isExitModalVisible: finishSession.states.isExitModalVisible,
+			isFinishModalVisible: finishSession.states.isFinishModalVisible,
+			isSaving: finishSession.states.isSaving,
+			hasSaveFailed: finishSession.states.hasSaveFailed,
+			doneSetsCount: finishSession.states.doneSetsCount,
 		},
 		actions: {
 			handleToggleSet,
@@ -198,7 +245,7 @@ export const useWorkoutSession = () => {
 			handleRepsFocus: setTypingSetId,
 			handleRepsBlur,
 			handleConfirmReps,
-			handleAddRestSeconds: () => restTimer.addSeconds(EXTRA_REST_SECONDS),
+			handleAddRestSeconds,
 			handleSkipRest,
 			handleUndoSkipRest,
 			handleGoToPendingSet,
@@ -210,6 +257,11 @@ export const useWorkoutSession = () => {
 			handlePagerScroll: pager.actions.handlePagerScroll,
 			handlePagerScrollBeginDrag: pager.actions.handlePagerScrollBeginDrag,
 			handlePagerScrollEnd: pager.actions.handlePagerScrollEnd,
+			handleGoBack: finishSession.actions.handleGoBack,
+			handleCloseModal: finishSession.actions.handleCloseModal,
+			handleSaveAndExit: finishSession.actions.handleSaveAndExit,
+			handleFinish: finishSession.actions.handleFinish,
+			handleFinishWithoutSaving: finishSession.actions.handleFinishWithoutSaving,
 		},
 		refs: {
 			pagerRef: pager.refs.pagerRef,

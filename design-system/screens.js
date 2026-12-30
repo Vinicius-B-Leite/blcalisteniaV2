@@ -8,7 +8,7 @@ window.SCREENS = [
   ['workout-detail', 'Detalhes do treino', ['default', 'empty', 'loading', 'add-exercise', 'edit-exercise', 'delete-exercise', 'edit-workout'], 'implementada', 'src/ui/screens/WorkoutDetail'],
   ['choose-image', 'Escolha imagem', ['default'], 'implementada', 'src/ui/screens/ChooseImage'],
   ['search-exercises', 'Buscar exercícios', ['default', 'selected', 'loading', 'not-found', 'create', 'edit', 'delete'], 'implementada', 'src/ui/screens/SearchExercises'],
-  ['workout-session-v2', 'Sessão de treino', ['default', 'resting', 'keyboard', 'swiping', 'pending-sets', 'loading', 'empty', 'exit', 'finish', 'finish-error'], 'aprovada', 'src/ui/screens/WorkoutSession'],
+  ['workout-session-v2', 'Sessão de treino', ['default', 'resting', 'keyboard', 'swiping', 'pending-sets', 'loading', 'empty', 'exit', 'finish', 'finish-error'], 'implementada', 'src/ui/screens/WorkoutSession'],
   ['profile', 'Perfil', ['default'], 'implementada', 'src/app/(application)/(tabs)/profile.tsx'],
   ['maintenance', 'Manutenção', ['default'], 'aprovada'],
   // versão desktop: arquivos "desktop-*", na alternância Desktop do index.html

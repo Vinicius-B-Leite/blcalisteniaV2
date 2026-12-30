@@ -4,6 +4,7 @@ import { SearchExercises } from "../SearchExercises"
 import { SEARCH_EXERCISES_SCREEN_TEST_IDS } from "../constants"
 import { CREATE_EXERCISE_MODAL_TEST_IDS } from "../components/CreateExerciseModal/constants"
 import { ExerciseRepo } from "@/repos/Exercise"
+import { workoutExerciseQueryKeys } from "@/repos/WorkoutExercise"
 import { AuthRepo } from "@/repos/Auth"
 import { searchExercisesMocks } from "../__mocks__/searchExercisesMocks"
 import { queryClient } from "@/infra/services/queryCache/implementations/reactQuery/ReactQueryProvider"
@@ -176,6 +177,33 @@ describe("Create Exercise Modal (Integration)", () => {
 						}),
 					).props.children,
 				).toContain("costas")
+			})
+		})
+
+		it("should refresh the exercises of the workouts, which show the exercise name", async () => {
+			const workoutQueries = [
+				[workoutExerciseQueryKeys.byWorkoutId, { workoutId: "workout-1" }],
+				[workoutExerciseQueryKeys.byWorkoutIdWithSets, { workoutId: "workout-1" }],
+			]
+			workoutQueries.forEach((queryKey) => queryClient.setQueryData(queryKey, []))
+			const created = await createUserExercise()
+			render(<SearchExercises />)
+			await screen.findAllByTestId(SEARCH_EXERCISES_SCREEN_TEST_IDS.EXERCISE_ITEM)
+			await openEditModal(created.id)
+			fireEvent.changeText(
+				screen.getByTestId(CREATE_EXERCISE_MODAL_TEST_IDS.NAME_INPUT),
+				"Nome Atualizado",
+			)
+			await expectSubmitEnabled()
+
+			await act(async () => {
+				pressSubmit()
+			})
+
+			await waitFor(() => {
+				workoutQueries.forEach((queryKey) =>
+					expect(queryClient.getQueryState(queryKey)?.isInvalidated).toBe(true),
+				)
 			})
 		})
 
