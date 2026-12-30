@@ -1,47 +1,27 @@
 import { StyleSheet } from "react-native"
-import { ThemeType, radius, spacings } from "@/themes"
+import { radius, spacings } from "@/themes"
 
-export const stylesTheme = (theme: ThemeType) => {
+export const stylesTheme = () => {
 	return StyleSheet.create({
-		container: {
-			flex: 1,
-			gap: spacings.gap[24],
-		},
 		timerRow: {
 			flexDirection: "row",
 			justifyContent: "space-between",
 			alignItems: "center",
+			marginBottom: spacings.margin[16],
 		},
-		summaryCard: {
-			backgroundColor: theme.surface.container,
-			gap: spacings.gap[16],
-			padding: spacings.padding[16],
+		textSkeleton: {
 			borderRadius: radius[8],
 		},
-		muscleRow: {
-			flexDirection: "row",
-			justifyContent: "space-between",
-			alignItems: "center",
-		},
-		roundedSkeleton: {
-			borderRadius: radius[8],
-		},
-		indicatorsContainer: {
-			flexDirection: "row",
-			gap: spacings.gap[4],
-			justifyContent: "center",
-			alignItems: "center",
-		},
-		indicatorSkeleton: {
+		exerciseSkeleton: {
 			borderRadius: radius[16],
+			marginBottom: spacings.margin[16],
 		},
-		setsContainer: {
-			flexDirection: "row",
-			gap: spacings.gap[16],
-			justifyContent: "space-between",
+		sets: {
+			flex: 1,
+			gap: spacings.gap[8],
 		},
 		setSkeleton: {
-			borderRadius: radius.full,
+			borderRadius: radius[16],
 		},
 	})
 }

@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 
+const formatRestTime = (totalSeconds: number) => {
+	const safeSeconds = Math.max(totalSeconds, 0)
+	const minutes = Math.floor(safeSeconds / 60)
+	const seconds = safeSeconds % 60
+
+	return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`
+}
+
 export const useRestTimer = (onFinish: () => void) => {
 	const [restSecondsLeft, setRestSecondsLeft] = useState(0)
 	const [isResting, setIsResting] = useState(false)
@@ -16,17 +24,14 @@ export const useRestTimer = (onFinish: () => void) => {
 
 	useEffect(() => clearTimer, [clearTimer])
 
-	const finish = useCallback(() => {
+	const stop = useCallback(() => {
 		clearTimer()
 		setIsResting(false)
 		setRestSecondsLeft(0)
-		onFinishRef.current()
 	}, [clearTimer])
 
 	const start = useCallback(
 		(seconds: number) => {
-			if (isResting) return
-
 			clearTimer()
 			setRestSecondsLeft(seconds)
 			setIsResting(true)
@@ -34,23 +39,26 @@ export const useRestTimer = (onFinish: () => void) => {
 				setRestSecondsLeft((prev) => prev - 1)
 			}, 1000)
 		},
-		[clearTimer, isResting],
+		[clearTimer],
 	)
 
 	const addSeconds = useCallback((seconds: number) => {
 		setRestSecondsLeft((prev) => prev + seconds)
 	}, [])
 
-	const skip = useCallback(() => {
-		if (!isResting) return
-		finish()
-	}, [finish, isResting])
-
 	useEffect(() => {
 		if (isResting && restSecondsLeft <= 0) {
-			finish()
+			stop()
+			onFinishRef.current()
 		}
-	}, [isResting, restSecondsLeft, finish])
+	}, [isResting, restSecondsLeft, stop])
 
-	return { restSecondsLeft, isResting, start, addSeconds, skip }
+	return {
+		restSecondsLeft,
+		restTime: formatRestTime(restSecondsLeft),
+		isResting,
+		start,
+		stop,
+		addSeconds,
+	}
 }

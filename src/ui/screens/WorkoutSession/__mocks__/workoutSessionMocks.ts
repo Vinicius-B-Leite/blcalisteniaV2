@@ -50,8 +50,6 @@ const exercisesWithSets: SeededExerciseWithSets[] = [
 		],
 	},
 	{
-		// Exercise with more than 3 sets — exercises the horizontal ScrollView
-		// path (setsCount > 3) from the corrected bug in the spec.
 		id: "we-3",
 		name: "Agachamento",
 		musclesGroups: ["legs"],

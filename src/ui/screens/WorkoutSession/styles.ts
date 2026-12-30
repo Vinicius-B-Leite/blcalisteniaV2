@@ -4,15 +4,18 @@ import { StyleSheet } from "react-native"
 
 export const stylesTheme = (theme: ThemeType) =>
 	StyleSheet.create({
+		content: {
+			flex: 1,
+		},
 		sessionTimer: {
 			flexDirection: "row",
 			alignItems: "center",
 			justifyContent: "space-between",
 			gap: spacings.gap[12],
-			marginBottom: spacings.margin[16],
+			marginBottom: spacings.margin[12],
 		},
-
 		sessionTimerLabel: {
+			flexShrink: 1,
 			textAlign: "left",
 		},
 		sessionTimerValue: {

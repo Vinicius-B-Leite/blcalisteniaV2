@@ -36,7 +36,8 @@ Detalhes da camada Infra: [.agent/docs/infra.md](.agent/docs/infra.md)
 ```
 ScreenName/
 ├── ScreenName.tsx           # Componente fino — apenas JSX
-├── useScreenName.ts         # Hook com toda lógica e estado
+├── useScreenName.ts         # Hook principal, com a lógica e o estado da tela
+├── hooks/                   # Hooks auxiliares usados pelo hook principal (com index.ts)
 ├── constants.ts             # TEST_IDS (prefixo kebab-case da tela)
 ├── styles.ts                # stylesTheme(theme) → StyleSheet
 ├── components/              # Sub-componentes específicos da tela

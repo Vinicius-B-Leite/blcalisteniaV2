@@ -8,6 +8,8 @@ const fontSize = {
 	18: 18,
 	22: 22,
 	24: 24,
+	48: 48,
+	72: 72,
 }
 
 const lineHeight = {
@@ -17,6 +19,8 @@ const lineHeight = {
 	24: 24,
 	28: 28,
 	16: 16,
+	56: 56,
+	80: 80,
 }
 
 const fontWeight: Record<string, TextStyle["fontWeight"]> = {

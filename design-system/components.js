@@ -174,9 +174,9 @@ borderRadius: radius.full,` },
       props: [['rounded', 'boolean', '—'], ['width', 'number | string', '"100%"'], ['height', 'number | string', '"100%"'], ['style', 'ViewStyle', '—']],
       rn: `<Skeleton height={64} />` },
 
-    { id: 'text', group: 'Core', name: 'Text', path: BASE + 'core/Text', match: '.heading, .title, .title-large-bold, .title-small-bold, .title-small-reg, .body-large-bold, .body-large-regular, .body-small-bold, .body-small-reg, .caption-reg', detail: el => [...el.classList].find(c => /^(heading|title|body|caption)/.test(c)), desc: 'Todo texto do app usa uma destas variantes. A cor padrão é text-default.',
-      demos: [['heading', '24/32 bold'], ['title', '22/28 bold'], ['title-large-bold', '18/24 bold'], ['title-small-bold', '14/24 bold'], ['title-small-reg', '16/24'], ['body-large-bold', '14/20 bold'], ['body-large-regular', '14/20'], ['body-small-bold', '12/16 bold'], ['body-small-reg', '12/16'], ['caption-reg', '10/14']]
-        .map(([v, spec]) => ({ title: `${v} · ${spec}`, html: `<p class="${v}">Treine com o peso do corpo</p>` })),
+    { id: 'text', group: 'Core', name: 'Text', path: BASE + 'core/Text', match: '.heading, .title, .title-large-bold, .title-small-bold, .title-small-reg, .body-large-bold, .body-large-regular, .body-small-bold, .body-small-reg, .caption-reg, .display-large-bold, .display-small-bold', detail: el => [...el.classList].find(c => /^(heading|title|body|caption|display)/.test(c)), desc: 'Todo texto do app usa uma destas variantes. A cor padrão é text-default.',
+      demos: [['heading', '24/32 bold'], ['title', '22/28 bold'], ['title-large-bold', '18/24 bold'], ['title-small-bold', '14/24 bold'], ['title-small-reg', '16/24'], ['body-large-bold', '14/20 bold'], ['body-large-regular', '14/20'], ['body-small-bold', '12/16 bold'], ['body-small-reg', '12/16'], ['caption-reg', '10/14'], ['display-large-bold', '72/80 bold'], ['display-small-bold', '48/56 bold']]
+        .map(([v, spec]) => ({ title: `${v} · ${spec}`, html: `<p class="${v}">${v.startsWith('display') ? '00:42' : 'Treine com o peso do corpo'}</p>` })),
       props: [['variant', 'Text.VariantsKeys', 'obrigatório'], ['...RNTextProps', 'style, numberOfLines…', '—']],
       rn: `<Text variant="title-large-bold">Meus treinos</Text>` },
 

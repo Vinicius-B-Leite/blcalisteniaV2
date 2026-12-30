@@ -18,7 +18,14 @@
 		},
 		"ios": {
 			"supportsTablet": true,
-			"bundleIdentifier": "com.viniciusbl21.blcalistenia"
+			"requireFullScreen": true,
+			"bundleIdentifier": "com.viniciusbl21.blcalistenia",
+			"infoPlist": {
+				"UISupportedInterfaceOrientations~ipad": [
+					"UIInterfaceOrientationPortrait",
+					"UIInterfaceOrientationPortraitUpsideDown"
+				]
+			}
 		},
 		"android": {
 			"adaptiveIcon": {

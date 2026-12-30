@@ -10,7 +10,7 @@
     'brand-background': 'action["brand-background"]', 'disabled-background': 'action["disabled-background"]',
     error: 'accent.error', success: 'accent.success', caution: 'accent.caution',
   };
-  const TYPES = ['heading', 'title', 'title-large-bold', 'title-small-bold', 'title-small-reg', 'body-large-bold', 'body-large-regular', 'body-small-bold', 'body-small-reg', 'caption-reg'];
+  const TYPES = ['heading', 'title', 'title-large-bold', 'title-small-bold', 'title-small-reg', 'body-large-bold', 'body-large-regular', 'body-small-bold', 'body-small-reg', 'caption-reg', 'display-large-bold', 'display-small-bold'];
   const SIDES = ['Top', 'Right', 'Bottom', 'Left'];
   const SCALE = window.COMPONENTS.find(c => c.id === 'espacamentos').groups;
   const root = document.documentElement;

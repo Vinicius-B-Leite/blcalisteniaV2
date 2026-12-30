@@ -1,25 +1,36 @@
 import { useState } from "react"
+import { Keyboard, KeyboardAvoidingView, View } from "react-native"
 import { Header, Icon, Pressable, Screen, Text } from "@/components/core"
-import { useAppTheme } from "@/themes/hooks/useAppTheme"
 import { useAppPreventGoBack } from "@/hooks"
-import { View } from "react-native"
+import { useStyles } from "@/themes"
+import {
+	EmptyState,
+	ExercisePager,
+	ExerciseSwitcher,
+	ExitConfirmationModal,
+	KeyboardBar,
+	LoadingState,
+	PendingSetsModal,
+	RestPanel,
+	UndoSkipBar,
+} from "./components"
+import { MAX_FONT_SCALE, WORKOUT_SESSION_SCREEN_TEST_IDS } from "./constants"
 import { stylesTheme } from "./styles"
-import { FocusedExercise } from "./components/FocusedExercise/FocusedExercise"
-import { Actions, EmptyState, ExitConfirmationModal, LoadingState } from "./components"
 import { useWorkoutSession } from "./useWorkoutSession"
-import { WORKOUT_SESSION_SCREEN_TEST_IDS } from "./constants"
-import { MUSCLES_GROUP_LABELS } from "@/constants"
 
 export const WorkoutSession = () => {
-	const { theme } = useAppTheme()
-	const styles = stylesTheme(theme)
-	const { state, actions } = useWorkoutSession()
+	const styles = useStyles(stylesTheme)
+	const { state, actions, refs } = useWorkoutSession()
 
 	const [isExitModalVisible, setIsExitModalVisible] = useState(false)
 
-	const { confirmGoBack } = useAppPreventGoBack({
-		onPrevented: () => setIsExitModalVisible(true),
-	})
+	const openExitModal = () => {
+		// O modal abre no rodapé, onde o teclado cobriria os botões
+		Keyboard.dismiss()
+		setIsExitModalVisible(true)
+	}
+
+	const { confirmGoBack } = useAppPreventGoBack({ onPrevented: openExitModal })
 
 	if (state.isLoading) return <LoadingState />
 	if (!state.workout) return null
@@ -32,44 +43,97 @@ export const WorkoutSession = () => {
 					<Pressable.Root
 						testID={WORKOUT_SESSION_SCREEN_TEST_IDS.GO_BACK_BUTTON}
 						hitSlop={12}
-						onPress={() => setIsExitModalVisible(true)}>
+						onPress={openExitModal}>
 						<Icon name="leftArrow" size={24} />
 					</Pressable.Root>
 				</Header.GoBack>
 				<Header.HorizontalCenterTitle
+					maxFontSizeMultiplier={MAX_FONT_SCALE.controls}
 					testID={WORKOUT_SESSION_SCREEN_TEST_IDS.WORKOUT_TITLE}>
 					{state.workout.title}
 				</Header.HorizontalCenterTitle>
 			</Header.Root>
 
-			<View style={styles.sessionTimer}>
-				<Text style={styles.sessionTimerLabel} variant="title-small-bold">
-					Tempo total de treino:
-				</Text>
-				<Text style={styles.sessionTimerValue} variant="body-small-reg">
-					00:48
-				</Text>
-			</View>
+			<KeyboardAvoidingView behavior="padding" style={styles.content}>
+				{!(state.isCompact && state.isTyping) && (
+					<View
+						style={styles.sessionTimer}
+						testID={WORKOUT_SESSION_SCREEN_TEST_IDS.SESSION_TIMER}>
+						<Text
+							maxFontSizeMultiplier={MAX_FONT_SCALE.controls}
+							style={styles.sessionTimerLabel}
+							variant="title-small-bold">
+							Tempo total de treino:
+						</Text>
+						<Text
+							maxFontSizeMultiplier={MAX_FONT_SCALE.controls}
+							style={styles.sessionTimerValue}
+							variant="body-small-reg">
+							00:48
+						</Text>
+					</View>
+				)}
 
-			<FocusedExercise
-				exerciseName={state.focusedExercise.name}
-				muscleGroupLabel={state.focusedExercise.musclesGroups
-					.map((g) => MUSCLES_GROUP_LABELS[g])
-					.join(", ")}
-				sets={state.focusedExercise.sets}
-				exerciseCount={state.exerciseCount}
-				completedSets={state.completedSets}
-			/>
-			<Actions
-				completeSet={actions.completeSet}
-				advanceAfterRest={actions.advanceAfterRest}
-				plannedRestSeconds={state.plannedRestSeconds}
-			/>
+				<ExercisePager
+					pagerRef={refs.pagerRef}
+					exercises={state.exercises}
+					pageWidth={state.pageWidth}
+					setsProgress={state.setsProgress}
+					typingSetId={state.typingSetId}
+					isResting={state.isResting}
+					isCompact={state.isCompact}
+					onToggleSet={actions.handleToggleSet}
+					onChangeReps={actions.handleChangeReps}
+					onRepsFocus={actions.handleRepsFocus}
+					onRepsBlur={actions.handleRepsBlur}
+					onRepsSubmit={actions.handleConfirmReps}
+					onScroll={actions.handlePagerScroll}
+					onScrollBeginDrag={actions.handlePagerScrollBeginDrag}
+					onScrollEnd={actions.handlePagerScrollEnd}
+				/>
+
+				{state.isTyping ? (
+					<KeyboardBar
+						restTime={state.isResting ? state.restTime : undefined}
+						onDone={actions.handleConfirmReps}
+					/>
+				) : (
+					<>
+						{state.isResting && (
+							<RestPanel
+								restTime={state.restTime}
+								isCompact={state.isCompact}
+								onAddSeconds={actions.handleAddRestSeconds}
+								onSkip={actions.handleSkipRest}
+							/>
+						)}
+						{state.canUndoSkip && (
+							<UndoSkipBar onUndo={actions.handleUndoSkipRest} />
+						)}
+						{!state.isResting && (
+							<ExerciseSwitcher
+								activeIndex={state.activeExerciseIndex}
+								exerciseCount={state.exercises.length}
+								onPrevious={actions.handlePreviousExercise}
+								onNext={actions.handleNextExercise}
+							/>
+						)}
+					</>
+				)}
+			</KeyboardAvoidingView>
 
 			<ExitConfirmationModal
 				visible={isExitModalVisible}
 				onClose={() => setIsExitModalVisible(false)}
 				onConfirm={confirmGoBack}
+			/>
+
+			{/* O iOS não abre dois modais ao mesmo tempo: espera o de saída fechar */}
+			<PendingSetsModal
+				visible={state.isPendingSetsModalVisible && !isExitModalVisible}
+				pendingSetsCount={state.pendingSetsCount}
+				onClose={actions.handleClosePendingSetsModal}
+				onGoToPendingSet={actions.handleGoToPendingSet}
 			/>
 		</Screen>
 	)

@@ -13,6 +13,8 @@ export const textVariantsKeys = {
 	["body-small-reg"]: "body-small-reg",
 	["body-small-bold"]: "body-small-bold",
 	["caption-reg"]: "caption-reg",
+	["display-large-bold"]: "display-large-bold",
+	["display-small-bold"]: "display-small-bold",
 }
 
 export const textVariants = (
@@ -93,6 +95,20 @@ export const textVariants = (
 			fontSize: font.size[10],
 			lineHeight: font.lineHeight[14],
 			letterSpacing: font.letterSpacing["0.05"],
+		},
+		"display-large-bold": {
+			...defaultVariant,
+			fontFamily: resolveFontWeight("700"),
+			fontSize: font.size[72],
+			lineHeight: font.lineHeight[80],
+			letterSpacing: font.letterSpacing["0"],
+		},
+		"display-small-bold": {
+			...defaultVariant,
+			fontFamily: resolveFontWeight("700"),
+			fontSize: font.size[48],
+			lineHeight: font.lineHeight[56],
+			letterSpacing: font.letterSpacing["0"],
 		},
 	}
 }
