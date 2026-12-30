@@ -48,7 +48,7 @@ Brainstorm não tem artefato final obrigatório — é normal terminar só com m
 
 - **Só anotar e continuar depois** → atualizar `notes.txt`
 - **Virar spec formal** → sugerir que o usuário rode `/grill-me` para fechar as decisões e depois `/to-spec` para gerar a spec (só ele pode invocar as duas)
-- **Já tá claro o suficiente pra implementar direto** → seguir pra implementação, sem forçar spec/TDD se for algo pequeno
+- **Já tá claro o suficiente pra implementar direto** → seguir pra implementação, sem forçar spec se for algo pequeno
 - **Registrar a discussão com o máximo de detalhe** (se o usuário pedir explicitamente) → salvar em `docs/brainstorms/`
 
 Não empurre pra nenhuma dessas opções — quem decide quando a conversa "tá boa" é o usuário.

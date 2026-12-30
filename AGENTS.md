@@ -139,45 +139,23 @@ export const WORKOUT_LIST_SCREEN_TEST_IDS = {
 - **Violação de camadas** — Use cases acessam repos via `useEntityRepo()` hooks; telas só acessam domain hooks
 - **Fixture shape** — Fixtures de mock devem corresponder ao shape do domain model; use `Omit<...>` para campos dinâmicos como `userId`
 
-## Agentes
-
-Agentes disponíveis em `.claude/agents/`. Use o `tdd-orchestrator` para implementar uma feature completa a partir de uma spec.
-
-| Agente               | Arquivo                                            | Quando usar                                                                      |
-| -------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `tdd-orchestrator`   | [agent](.claude/agents/tdd-orchestrator.agent.md)   | Implementar uma feature do zero via TDD (Red → Green)                            |
-| `tdd-red-agent`      | [agent](.claude/agents/tdd-red-agent.agent.md)      | Subagente interno — escreve apenas os testes (não invocar diretamente)           |
-| `tdd-green-agent`    | [agent](.claude/agents/tdd-green-agent.agent.md)    | Subagente interno — implementa para os testes passarem (não invocar diretamente) |
-| `tdd-refactor-agent` | [agent](.claude/agents/tdd-refactor-agent.agent.md) | Invocar após a fase Green para limpar o código sem quebrar testes                |
-
-**Uso:** invoque o `tdd-orchestrator` passando o caminho da spec.
-
-### Workflow completo
+## Workflow de features
 
 > Se a spec ainda não existe ou não está clara, rode `/grill-me` e depois `/to-spec` na mesma conversa antes de iniciar.
 
 ```
 1. Gere a spec da feature com /grill-me e /to-spec (salva em docs/specs/)
       ↓
-2. Invoque o tdd-orchestrator passando o caminho da spec: docs/specs/{index}-{title}.md
+2. Implemente a partir da spec, na ordem Domain → Infra → UI
+   → use a skill de cada camada (ver Skills)
       ↓
-3. Orquestrador lê a spec e delega para tdd-red-agent
-   → cria __tests__/, constants.ts, __mocks__/
-   → executa yarn test (gate: testes devem FALHAR)
+3. Escreva os testes de integração da tela (skill create-integration-tests)
+   → cubra os comportamentos descritos na spec
       ↓
-4. Orquestrador apresenta resumo e pergunta explicitamente se pode avançar
-   → você revisa os testes e confirma
-      ↓
-5. Após sua confirmação, orquestrador invoca tdd-green-agent
-   → tdd-green-agent implementa Domain → Infra → UI
-   → executa yarn test (gate: testes devem PASSAR)
-      ↓
-6. Relatório final: arquivos criados por camada + contagem de testes
-      ↓
-7. Orquestrador pergunta explicitamente se deseja rodar a fase Refactor
-   → (se sim) invoca `tdd-refactor-agent` para limpar o código
-   → refatora sem alterar comportamento
-   → executa yarn test (gate: todos devem continuar verdes)
+4. Confira antes de concluir
+   → yarn test <dir-da-tela>/ --no-coverage
+   → yarn push-check
+   → node design-system/check.mjs
 ```
 
 ## Design System (protótipo HTML)
@@ -203,8 +181,6 @@ Skills disponíveis em `.claude/skills/`. **Leia o `SKILL.md` correspondente ant
 | `create-watermelon-migration` | [SKILL.md](.claude/skills/create-watermelon-migration/SKILL.md) | Alterar schema do WatermelonDB (coluna/tabela nova) e migration — usar antes de `create-repos`             |
 | `create-use-cases`         | [SKILL.md](.claude/skills/create-use-cases/SKILL.md)         | Criar use cases com React Query                                                                            |
 | `create-form`              | [SKILL.md](.claude/skills/create-form/SKILL.md)              | Criar formulários (React Hook Form + Zod ou estado local)                                                  |
-| `tdd-red`                  | [SKILL.md](.claude/skills/tdd-red/SKILL.md)                  | Fase Red do TDD — escrever testes que falham                                                               |
-| `tdd-green`                | [SKILL.md](.claude/skills/tdd-green/SKILL.md)                | Fase Green do TDD — implementar o mínimo para os testes passarem                                           |
 | `grill-me`                 | [SKILL.md](.claude/skills/grill-me/SKILL.md)                 | Entrevista em rodadas para fechar as decisões de uma ideia — só o usuário invoca, com `/grill-me`          |
 | `grilling`                 | [SKILL.md](.claude/skills/grilling/SKILL.md)                 | Regras da entrevista, chamadas pela `grill-me`                                                             |
 | `to-spec`                  | [SKILL.md](.claude/skills/to-spec/SKILL.md)                  | Transformar a conversa atual em spec, sem nova entrevista — só o usuário invoca, com `/to-spec`            |
@@ -220,4 +196,4 @@ Neste projeto, o "issue tracker" da `to-spec` é a pasta `docs/specs/`. Publicar
 
 - `{index}`: dois dígitos, sequencial. Verificar o maior índice já existente na pasta antes de escrever.
 - `{title}`: kebab-case, curto, identificando a feature (ex: `workout-session-dynamic`).
-- Em `Further Notes`, incluir o que o `tdd-orchestrator` extrai da spec: caminho da tela ou componente, entidades de domínio e caminho do arquivo de teste. É uma exceção à regra do template de não citar caminhos de arquivo.
+- Em `Further Notes`, incluir os dados que a implementação precisa: caminho da tela ou componente, entidades de domínio e caminho do arquivo de teste. É uma exceção à regra do template de não citar caminhos de arquivo.

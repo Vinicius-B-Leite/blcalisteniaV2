@@ -1,12 +1,12 @@
 # Workflow de IA do Projeto
 
-Este documento descreve como usar agentes de IA (Claude Code) para desenvolver features neste projeto, do primeiro rascunho de ideia até o código implementado e testado.
+Este documento descreve como usar IA (Claude Code) para desenvolver features neste projeto, do primeiro rascunho de ideia até o código implementado e testado.
 
 O pipeline tem quatro etapas sequenciais:
 
 ```
-brainstorm  →  grill-me      →  to-spec        →  tdd-orchestrator (Red → Green → Refactor)
-(conversa)     (entrevista)     (docs/specs/)     (subagentes)
+brainstorm  →  grill-me      →  to-spec        →  implementação
+(conversa)     (entrevista)     (docs/specs/)     (código + testes)
 ```
 
 Cada etapa tem um propósito específico e um artefato de saída próprio. Pular etapas é permitido para tarefas pequenas (ver [Quando pular etapas](#quando-pular-etapas)), mas o caminho completo é o recomendado para qualquer feature de tamanho médio ou maior.
@@ -20,7 +20,7 @@ Cada etapa tem um propósito específico e um artefato de saída próprio. Pular
 | `brainstorm`         | Skill        | Ideia crua, item do `notes.txt`       | Clareza sobre o problema (geralmente nada escrito) | conversa, opcionalmente `docs/brainstorms/` |
 | `grill-me`           | Skill        | Ideia com direção, decisões em aberto | Decisões fechadas (nada escrito)            | conversa                    |
 | `to-spec`            | Skill        | Conversa com as decisões fechadas     | Spec da feature                             | `docs/specs/{index}-{title}.md` |
-| `tdd-orchestrator`   | Agent        | Caminho da spec                       | Feature implementada e testada              | código-fonte em `src/`      |
+| Implementação        | Conversa     | Caminho da spec                       | Feature implementada e testada              | código-fonte em `src/`      |
 
 ---
 
@@ -37,7 +37,7 @@ Use quando a ideia ainda é rasa: uma frase, um "e se a gente...", um bullet vag
 **Para onde a conversa vai ao convergir** (decisão do usuário, nunca automática):
 
 - Só anotar e continuar depois → atualiza `notes.txt`
-- Já está claro o suficiente pra implementar direto → pula spec/TDD se a feature for pequena
+- Já está claro o suficiente pra implementar direto → pula a spec se a feature for pequena
 - Vira spec formal → segue para `/grill-me` e depois `/to-spec`
 - Registrar a discussão em detalhe (só se pedido explicitamente) → salva em `docs/brainstorms/{index}-{nome-em-ingles-kebab-case}.md`
 
@@ -70,7 +70,7 @@ A entrevista não segue um roteiro fixo. Antes de encerrar, confira se estes pon
 
 Transforma o que já foi decidido em uma spec. Não faz nova entrevista: a única confirmação que pede é sobre os pontos em que a feature será testada. O documento cobre problema, solução, user stories, decisões de implementação, decisões de teste e o que fica fora de escopo.
 
-**Saída:** documento markdown salvo em `docs/specs/{index}-{title}.md`. Por padrão a skill publicaria a spec em um issue tracker. Aqui o destino é essa pasta, conforme a seção "Issue tracker" do [`AGENTS.md`](../../AGENTS.md#issue-tracker), que também define o que incluir para o `tdd-orchestrator`.
+**Saída:** documento markdown salvo em `docs/specs/{index}-{title}.md`. Por padrão a skill publicaria a spec em um issue tracker. Aqui o destino é essa pasta, conforme a seção "Issue tracker" do [`AGENTS.md`](../../AGENTS.md#issue-tracker), que também define o que incluir para a implementação.
 
 A spec é uma **instrução que outros agentes vão executar sem contexto além do próprio documento**. Revise-a antes de seguir, principalmente as decisões de teste e o que ficou fora de escopo.
 
@@ -78,67 +78,19 @@ As specs `01` a `03` em `docs/specs/` usam um formato anterior, por isso têm se
 
 ---
 
-## 4. TDD Orchestrator — da spec ao código
+## 4. Implementação — da spec ao código
 
-**Agent:** `.claude/agents/tdd-orchestrator.agent.md`
+Peça a implementação passando o caminho da spec. O trabalho segue esta ordem:
 
-Recebe o caminho de uma spec e conduz o ciclo **Red → Green → (Refactor opcional)**, delegando cada fase para um subagente isolado e atuando como portão (gate) entre elas. Cada subagente roda com contexto isolado — só vê o que o orquestrador passa explicitamente.
-
-```
-spec.md
-   ↓
-tdd-orchestrator lê a spec, extrai:
-  feature, caminho da tela, comportamentos, entidades de domínio, caminho do teste
-   ↓
-┌─────────────────────────────────────────────────────────┐
-│ FASE RED  →  tdd-red-agent                               │
-│   escreve __tests__/, constants.ts, __mocks__/            │
-│   yarn test <caminho> --no-coverage  (gate: deve FALHAR)  │
-└─────────────────────────────────────────────────────────┘
-   ↓
- ⏸  PARADA — orquestrador apresenta resumo e pergunta
-     se o usuário revisou os testes e quer avançar
-   ↓ (confirmação explícita do usuário)
-┌─────────────────────────────────────────────────────────┐
-│ FASE GREEN  →  tdd-green-agent                            │
-│   Domain → Infra → UI, nessa ordem, sem pular camada       │
-│   yarn test <dir-da-tela>/ --no-coverage (gate: PASSAR)    │
-└─────────────────────────────────────────────────────────┘
-   ↓
- ⏸  PARADA — orquestrador pergunta se quer rodar Refactor
-   ↓ (se sim)
-┌─────────────────────────────────────────────────────────┐
-│ FASE REFACTOR  →  tdd-refactor-agent                      │
-│   limpa código sem alterar comportamento                  │
-│   yarn test <caminho> --no-coverage (gate: continua verde) │
-└─────────────────────────────────────────────────────────┘
-```
-
-### Fase Red — `tdd-red-agent`
-
-Escreve **somente** artefatos de teste: `__tests__/`, `__mocks__/`, `constants.ts`. Nunca cria stub ou implementação vazia para satisfazer import — o teste deve falhar por ausência real da implementação, nunca por erro de setup/provider. Segue a skill [`tdd-red`](../../.claude/skills/tdd-red/SKILL.md), que por sua vez segue os padrões de [`create-integration-tests`](../../.claude/skills/create-integration-tests/SKILL.md) (asserção por `testID`, nunca por texto; teardown padrão com `asTestableRepository(...).clear()`, `queryClient.clear()`).
-
-Ao final, produz o checklist **Artefatos pendentes para a fase Green** — todo arquivo de produção que precisa existir para os testes passarem.
-
-### Fase Green — `tdd-green-agent`
-
-Implementa o mínimo necessário para os testes passarem, na ordem **Domain → Infra → UI** (nunca pula camada). Nunca modifica arquivo de teste; nunca implementa comportamento não coberto pelos testes existentes; nunca refatora código não relacionado. Roda a suíte completa da tela (não só o arquivo novo) como gate final, para garantir que nada existente quebrou.
-
-### Fase Refactor — `tdd-refactor-agent` (opcional, sempre perguntado)
-
-Limpa o código feito na fase Green — duplicação, nomes, consistência de `stylesTheme`, `any` residual, código morto — sem alterar comportamento nem tocar em testes. Se algum teste quebrar, reverte a alteração imediatamente.
-
-### Regras do orquestrador
-
-- Nunca pula o gate de fase — sempre roda os testes antes de reportar
-- Nunca inicia Green automaticamente — exige confirmação explícita do usuário após Red
-- Nunca finaliza silenciosamente após Green — sempre pergunta sobre Refactor
+1. **Domain → Infra → UI**, sem pular camada, usando a skill de cada uma (ver abaixo).
+2. **Testes de integração da tela**, com a skill [`create-integration-tests`](../../.claude/skills/create-integration-tests/SKILL.md), cobrindo os comportamentos descritos na spec.
+3. **Conferência:** a suíte completa da tela (`yarn test <dir-da-tela>/ --no-coverage`), o type-check (`yarn push-check`) e o verificador do protótipo (`node design-system/check.mjs`).
 
 ---
 
 ## Skills de apoio usadas durante a implementação
 
-Os subagentes de TDD (principalmente o Green) recorrem a estas skills conforme a camada sendo implementada — vale conhecê-las mesmo fora do fluxo principal:
+Cada camada tem a sua skill — vale conhecê-las mesmo fora do fluxo principal:
 
 | Skill                         | Quando entra em jogo                                                          |
 | ------------------------------ | ------------------------------------------------------------------------------ |
@@ -148,21 +100,21 @@ Os subagentes de TDD (principalmente o Green) recorrem a estas skills conforme a
 | `create-core-components`      | Componente novo reutilizável em `src/ui/components/` (Compound Pattern)        |
 | `create-common-components`    | Sub-componente específico de uma tela                                          |
 | `create-form`                 | Feature envolve formulário (RHF + Zod ou estado local)                         |
-| `create-integration-tests`    | Base de todo teste escrito na fase Red                                         |
+| `create-integration-tests`    | Testes de integração da tela, depois da implementação                          |
 
 ---
 
 ## Quando pular etapas
 
-O pipeline completo (`brainstorm → grill-me → to-spec → tdd-orchestrator`) é o caminho recomendado para features de tamanho médio ou maior — qualquer coisa que toque múltiplas camadas ou tenha mais de 2-3 estados de UI.
+O pipeline completo (`brainstorm → grill-me → to-spec → implementação`) é o caminho recomendado para features de tamanho médio ou maior — qualquer coisa que toque múltiplas camadas ou tenha mais de 2-3 estados de UI.
 
 Pular é aceitável quando:
 
-- **A ideia já nasce clara** (bug pontual, ajuste de estilo, comportamento óbvio de 1 tela) → vai direto para implementação, sem forçar spec nem TDD.
-- **A spec já está completa** (ex: escrita manualmente, já revisada) → pula `grill-me` e `to-spec` e chama `tdd-orchestrator` direto.
+- **A ideia já nasce clara** (bug pontual, ajuste de estilo, comportamento óbvio de 1 tela) → vai direto para implementação, sem forçar spec.
+- **A spec já está completa** (ex: escrita manualmente, já revisada) → pula `grill-me` e `to-spec` e vai direto para a implementação.
 - **As decisões já foram fechadas na conversa** (ex: em um brainstorm longo) → pula `grill-me` e roda `/to-spec` direto.
 
-O que **não** deve ser pulado: o gate de revisão humana entre Red e Green, e a pergunta sobre Refactor ao final — isso é regra fixa do orquestrador, independente do tamanho da feature.
+O que **não** deve ser pulado: os testes de integração e a conferência final, independente do tamanho da feature.
 
 ---
 
@@ -172,9 +124,8 @@ O que **não** deve ser pulado: o gate de revisão humana entre Red e Green, e a
 notes.txt                         # backlog informal, memória viva de brainstorms
 docs/
 ├── brainstorms/{i}-{nome}.md     # discussões de brainstorm registradas (só se pedido)
-├── specs/{i}-{titulo}.md         # specs geradas pela to-spec, prontas pro orquestrador
+├── specs/{i}-{titulo}.md         # specs geradas pela to-spec, prontas para implementar
 └── AIWorkflow/README.md          # este documento
 .claude/
-├── skills/                       # brainstorm, grill-me, grilling, to-spec, tdd-red, tdd-green, create-*
-└── agents/                       # tdd-orchestrator, tdd-red-agent, tdd-green-agent, tdd-refactor-agent
+└── skills/                       # brainstorm, grill-me, grilling, to-spec, create-*
 ```
