@@ -11,10 +11,8 @@ export const useHome = () => {
 		logout()
 	}
 
-	const handleSeeMoreBlog = () => {}
-
 	return {
-		actions: { handleNotificationsPress, handleSeeMoreBlog },
+		actions: { handleNotificationsPress },
 		states: {
 			insets,
 			theme,

@@ -52,6 +52,7 @@ const {
 	otherDaysWorkouts,
 	todaySession,
 	createSessionExercises,
+	blogArticles,
 } = homeMocks
 
 // Só a data é falsa: com os timers reais, o waitFor e as animações seguem normais
@@ -361,6 +362,33 @@ describe("Home Screen (Integration)", () => {
 		})
 	})
 
+	describe("blog", () => {
+		it("should show the title and the summary of the articles, in order", async () => {
+			await renderHome("no-workout")
+
+			expect(getTexts(IDS.BLOG_CARD_TITLE)).toEqual(
+				blogArticles.map(({ title }) => title),
+			)
+			expect(getTexts(IDS.BLOG_CARD_SUMMARY)).toEqual(
+				blogArticles.map(({ summary }) => summary),
+			)
+		})
+
+		it.each(blogArticles)("should open $id", async ({ id, title }) => {
+			await renderHome("no-workout")
+			const card = screen.getByTestId(IDS.BLOG_CARD({ id }))
+			expect(within(card).getByTestId(IDS.BLOG_CARD_TITLE)).toHaveTextContent(title)
+
+			fireEvent.press(card)
+
+			expect(mockPush).toHaveBeenCalledTimes(1)
+			expect(mockPush).toHaveBeenCalledWith({
+				pathname: "/(application)/article/[articleId]",
+				params: { articleId: id },
+			})
+		})
+	})
+
 	describe("loading", () => {
 		it("should show the skeleton in place of the card on the first load", async () => {
 			const release = holdLoad()
@@ -600,10 +628,12 @@ function expectStartsWorkout(workoutId: string) {
 	})
 }
 
+function getTexts(testId: string) {
+	return screen.getAllByTestId(testId).map((text) => text.props.children)
+}
+
 function getWeekNumbers() {
-	return screen
-		.getAllByTestId(IDS.WEEK_DAY_NUMBER)
-		.map((number) => number.props.children)
+	return getTexts(IDS.WEEK_DAY_NUMBER)
 }
 
 function getCurrentDayNumber() {

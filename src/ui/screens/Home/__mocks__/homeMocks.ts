@@ -58,7 +58,27 @@ const todaySession: Omit<WorkoutSessionModel, "userId"> = {
 	exercises: createSessionExercises(5),
 }
 
+const blogArticles = [
+	{
+		id: "como-montar-seu-treino",
+		title: "Como montar seu treino de calistenia",
+		summary: "Escolha a divisão da semana e os exercícios certos para o seu nível.",
+	},
+	{
+		id: "quanto-descansar",
+		title: "Quanto descansar entre as séries",
+		summary: "Descubra o seu tempo ideal e um jeito de treinar em menos tempo.",
+	},
+	{
+		id: "como-evoluir",
+		title: "Como evoluir sem trocar de treino",
+		summary:
+			"Some repetições aos poucos, use negativas e saiba a hora de pegar leve.",
+	},
+]
+
 export const homeMocks = {
+	blogArticles,
 	now,
 	wednesdayWorkout,
 	newerWednesdayWorkout,

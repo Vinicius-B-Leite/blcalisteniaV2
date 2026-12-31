@@ -4,6 +4,7 @@
 window.SCREENS = [
   ['onboarding', 'Onboarding', ['default'], 'implementada', 'src/ui/screens/Onboarding'],
   ['home', 'Home', ['no-workout', 'not-started', 'in-progress', 'finished', 'loading'], 'implementada', 'src/ui/screens/Home'],
+  ['article', 'Artigo do Blog', ['default', 'rest', 'progress', 'not-found'], 'implementada', 'src/ui/screens/Article'],
   ['workout-list', 'Meus treinos', ['default', 'empty', 'loading', 'no-results', 'create', 'delete'], 'implementada', 'src/ui/screens/WorkoutList'],
   ['workout-detail', 'Detalhes do treino', ['default', 'empty', 'loading', 'add-exercise', 'add-saving', 'add-error', 'add-duplicate', 'edit-exercise', 'delete-exercise', 'edit-workout'], 'implementada', 'src/ui/screens/WorkoutDetail'],
   ['choose-image', 'Escolha imagem', ['default'], 'implementada', 'src/ui/screens/ChooseImage'],

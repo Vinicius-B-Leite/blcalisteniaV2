@@ -21,7 +21,7 @@ export function HomeScreen() {
 
 				<RecommendedWorkout />
 
-				<Blog onSeeMorePress={actions.handleSeeMoreBlog} />
+				<Blog />
 			</View>
 		</Screen>
 	)

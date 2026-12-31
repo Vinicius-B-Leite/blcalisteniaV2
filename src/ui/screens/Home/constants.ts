@@ -7,4 +7,7 @@ export const HOME_SCREEN_TEST_IDS = {
 		`${prefix}-today-card-option-label-${id}`,
 	WEEK_DAY_NUMBER: `${prefix}-week-day-number`,
 	CURRENT_WEEK_DAY: `${prefix}-current-week-day`,
+	BLOG_CARD: ({ id }: { id: string }) => `${prefix}-blog-card-${id}`,
+	BLOG_CARD_TITLE: `${prefix}-blog-card-title`,
+	BLOG_CARD_SUMMARY: `${prefix}-blog-card-summary`,
 }

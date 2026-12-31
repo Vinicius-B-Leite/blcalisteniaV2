@@ -1,45 +1,33 @@
-import { View } from "react-native"
-import { Blog } from "./types"
-import { useStyles, useAppTheme } from "@/themes"
+import { Image, View } from "react-native"
+import { Pressable, Text } from "@/components/core"
+import { useStyles } from "@/themes"
+import { HOME_SCREEN_TEST_IDS } from "../../constants"
 import { stylesTheme } from "./styles"
-import { Text, Pressable, Icon } from "@/components/core"
+import { Blog } from "./types"
 
-export function BlogCard({ title, subtitle, likes, views, onPress }: Blog.CardProps) {
+export function BlogCard({ article, onPress }: Blog.CardProps) {
 	const styles = useStyles(stylesTheme)
-	const { theme } = useAppTheme()
+	const { id, title, summary, image } = article
 
 	return (
-		<Pressable.Root onPress={onPress} style={styles.card}>
-			<View style={styles.cardContent}>
-				<View style={styles.textContainer}>
-					<Text variant="body-small-bold" numberOfLines={2}>
-						{title}
-					</Text>
-					<Text variant="body-small-reg" numberOfLines={2}>
-						{subtitle}
-					</Text>
-				</View>
-
-				<View style={styles.statsContainer}>
-					<View style={styles.statBadge}>
-						<Icon name="heart" size={14} variant="default" />
-						<Text variant="caption-reg">{likes}</Text>
-					</View>
-
-					<View style={styles.statBadge}>
-						<Icon name="eye" size={14} variant="default" />
-						<Text variant="caption-reg">{views}</Text>
-					</View>
-				</View>
-			</View>
-
-			<View style={styles.thumbnail}>
+		<Pressable.Root
+			onPress={onPress}
+			style={styles.card}
+			testID={HOME_SCREEN_TEST_IDS.BLOG_CARD({ id })}>
+			<View style={styles.textContainer}>
 				<Text
-					variant="body-small-bold"
-					style={{ color: theme.content["text-variant"] }}>
-					Thumb
+					variant="body-large-bold"
+					testID={HOME_SCREEN_TEST_IDS.BLOG_CARD_TITLE}>
+					{title}
+				</Text>
+				<Text
+					variant="body-small-reg"
+					testID={HOME_SCREEN_TEST_IDS.BLOG_CARD_SUMMARY}>
+					{summary}
 				</Text>
 			</View>
+
+			<Image source={image} style={styles.thumbnail} />
 		</Pressable.Root>
 	)
 }

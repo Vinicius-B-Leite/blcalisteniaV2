@@ -128,6 +128,23 @@ borderRadius: radius.full,` },
 </Input.Root>`,
       notes: ['A variante "focus" está em InputVariants.ts, mas o InputRoot só alterna entre a padrão e "error". No app o campo não muda ao focar.'] },
 
+    { id: 'markdown', group: 'Core', name: 'Markdown', path: BASE + 'core/Markdown', match: '.markdown, .markdown h2, .markdown p, .markdown ul, .markdown ol, .markdown li', desc: 'Texto longo escrito em markdown, como o dos artigos do Blog. É o único lugar do app que conhece a biblioteca de markdown.',
+      notes: ['Só trata um nível de subtítulo (##), parágrafo, lista, lista numerada e negrito.'],
+      demos: [{ title: 'todos os formatos', html: `<div class="markdown title-small-reg">
+  <p>Aumente da <strong>última série</strong> para a primeira.</p>
+  <h2 class="title-large-bold">Some uma repetição por vez</h2>
+  <ul>
+    <li><strong>Treino 1:</strong> 5, 5 e 5</li>
+    <li><strong>Treino 2:</strong> 5, 5 e 6</li>
+  </ul>
+  <ol>
+    <li>Faça uma série com uma repetição a menos que o seu máximo.</li>
+    <li>Descanse 2 minutos e repita.</li>
+  </ol>
+</div>` }],
+      props: [['children', 'string', 'obrigatório']],
+      rn: `<Markdown>{article.content}</Markdown>` },
+
     { id: 'modal', group: 'Core', name: 'Modal', path: BASE + 'core/Modal', match: '.overlay, .sheet, .sheet-header, .sheet-content, .sheet > h2', desc: 'Bottom sheet: Modal.Root, Header, Title e Content. Fecha no X ou tocando fora.',
       demos: [
         { title: 'confirmação (clique para abrir)', box: 560, html: `<div class="col" style="padding:20px">${btn('Abrir modal', '', ' data-open')}</div>
@@ -217,7 +234,7 @@ Toast.show({ variant: "error", message: "Não foi possível salvar" })`,
 
     { id: 'workout-banner-card', group: 'Molecules', name: 'WorkoutBannerCard', path: BASE + 'molecules/WorkoutBannerCard', match: '.banner, .banner-overlay, .banner p, .banner .tag, .banner .fab-edit', detail: el => el.matches('.fab-edit') ? 'EditButton' : el.matches('.tag') ? 'Tag' : el.matches('p') ? 'Title / Subtitle' : '', desc: 'Card com imagem de fundo: Root, Content, TextContainer, Title, Subtitle, Tags, Tag e EditButton. Altura de 30% da tela.',
       demos: [{ title: 'com botão de editar', html: banner(true) }, { title: 'sem botão', html: banner(false) }],
-      props: [['variant', '"default"', '"default"'], ['imageUrl', 'ImageSourcePropType', 'workout-banner-1.png'], ['onPress', '() => void', '— (com ele vira tocável)'], ['EditButton onPress', '() => void', '—']],
+      props: [['variant', '"default"', '"default"'], ['imageUrl', 'ImageSourcePropType', 'workout-banner-1.webp'], ['onPress', '() => void', '— (com ele vira tocável)'], ['EditButton onPress', '() => void', '—']],
       rn: `<WorkoutBannerCard.Root imageUrl={image} onPress={onOpen}>
   <WorkoutBannerCard.Content>
     <WorkoutBannerCard.TextContainer>

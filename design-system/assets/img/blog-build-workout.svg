@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Pessoa fazendo flexão. O assunto cabe no corte em pé do card (x de 337 a 862) -->
+  <rect width="1200" height="675" fill="#1a1a1a"/>
+  <g stroke="#2f2f2f" stroke-width="18"><path d="M120 560V150M1080 560V150M80 150H1120"/></g>
+  <circle cx="600" cy="318" r="232" fill="#dd7700"/>
+  <rect y="540" width="1200" height="135" fill="#3e3a3a"/>
+  <rect x="290" y="528" width="620" height="22" rx="11" fill="#a0a0a0"/>
+  <!-- braço de trás -->
+  <path d="M716 362L740 438L742 510H774" stroke="#4a2a18" stroke-width="30"/>
+  <!-- pernas -->
+  <path d="M546 414L464 456L392 492" stroke="#5f3821" stroke-width="40"/>
+  <path d="M388 482L376 512" stroke="#ffffff" stroke-width="32"/>
+  <!-- short -->
+  <path d="M574 384L590 428L500 474L478 432Z" fill="#2f2f2f" stroke="#2f2f2f" stroke-width="22"/>
+  <!-- tronco: mais largo no peito, mais estreito na cintura -->
+  <path d="M700 312Q730 340 712 380L596 432L570 382Z" fill="#ffffff" stroke="#ffffff" stroke-width="22"/>
+  <!-- pescoço e cabeça -->
+  <path d="M718 336L758 308" stroke="#5f3821" stroke-width="36"/>
+  <circle cx="780" cy="286" r="42" fill="#5f3821"/>
+  <path d="M741 300c-12-34 8-58 40-58c22 0 36 12 40 26c-12 12-26 14-42 12c-4 8-8 10-14 12c0 8-10 16-24 8Z" fill="#1a1a1a"/>
+  <!-- braço da frente -->
+  <path d="M694 364L700 440L690 510H722" stroke="#6e432a" stroke-width="34"/>
+  <path d="M690 354L696 402" stroke="#ffffff" stroke-width="52"/>
+  <path d="M664 384L668 408" stroke="#d9d4cf" stroke-width="4"/>
+</svg>
