@@ -1,5 +1,5 @@
 import { ImageBackground, View } from "react-native"
-import BackgroundImage from "@/assets/imgs/onboarding-background.png"
+import BackgroundImage from "@/assets/imgs/onboarding-background.webp"
 
 import { StatusBar } from "expo-status-bar"
 import { LinearGradient } from "expo-linear-gradient"

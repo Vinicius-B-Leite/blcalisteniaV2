@@ -16,7 +16,7 @@ export const RecommendedWorkout = () => {
 				<View style={styles.cardsContainer}>
 					<ImageBackground
 						style={styles.bannerCardImg}
-						source={require("../../../../../assets/imgs/workout-banner-1.png")}>
+						source={require("../../../../../assets/imgs/workout-banner-1.webp")}>
 						<View style={styles.overlay}>
 							<View style={styles.textContainer}>
 								<Text variant="body-large-bold">Iniciante</Text>
@@ -32,7 +32,7 @@ export const RecommendedWorkout = () => {
 
 					<ImageBackground
 						style={styles.bannerCardImg}
-						source={require("../../../../../assets/imgs/workout-banner-2.png")}>
+						source={require("../../../../../assets/imgs/workout-banner-2.webp")}>
 						<View style={styles.overlay}>
 							<View style={styles.textContainer}>
 								<Text variant="body-large-bold">Intermediário</Text>

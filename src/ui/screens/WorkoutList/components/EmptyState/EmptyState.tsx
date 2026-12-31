@@ -15,17 +15,17 @@ export const EmptyState = ({ handleOpenModal }: EmptyStateProps) => {
 			<View style={styles.content}>
 				<View style={styles.imagesContainer}>
 					<Image
-						source={require("../../../../../assets/imgs/workout-banner-2.png")}
+						source={require("../../../../../assets/imgs/workout-banner-2.webp")}
 						style={[styles.image, styles.image1]}
 						resizeMode="cover"
 					/>
 					<Image
-						source={require("../../../../../assets/imgs/workout-banner-3.jpg")}
+						source={require("../../../../../assets/imgs/workout-banner-3.webp")}
 						style={[styles.image, styles.image2]}
 						resizeMode="cover"
 					/>
 					<Image
-						source={require("../../../../../assets/imgs/workout-banner-1.png")}
+						source={require("../../../../../assets/imgs/workout-banner-1.webp")}
 						style={[styles.image, styles.image3]}
 						resizeMode="cover"
 					/>

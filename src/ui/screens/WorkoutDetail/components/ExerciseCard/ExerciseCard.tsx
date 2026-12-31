@@ -5,7 +5,7 @@ import { ExerciseCard as ExerciseCardTypes } from "./types"
 import { stylesTheme } from "./styles"
 import { WORKOUT_DETAIL_SCREEN_TEST_IDS } from "../../constants"
 
-const DEFAULT_BANNER = require("@/assets/imgs/exercise-card-bg.png")
+const DEFAULT_BANNER = require("@/assets/imgs/exercise-card-bg.webp")
 
 export const ExerciseCard = ({
 	id,

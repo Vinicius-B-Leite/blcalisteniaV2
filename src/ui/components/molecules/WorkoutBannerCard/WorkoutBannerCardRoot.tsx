@@ -6,7 +6,7 @@ import { workoutBannerCardVariants } from "./WorkoutBannerCardVariants"
 import { WorkoutBannerCard } from "./WorkoutBannerCardTypes"
 import { Pressable } from "@/components/core"
 
-const MOCK_IMAGE = require("@/assets/imgs/workout-banner-1.png")
+const MOCK_IMAGE = require("@/assets/imgs/workout-banner-1.webp")
 
 export const WorkoutBannerCardRoot = ({
 	children,
