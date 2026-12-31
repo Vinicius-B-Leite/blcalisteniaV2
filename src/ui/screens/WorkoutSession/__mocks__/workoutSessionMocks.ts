@@ -117,6 +117,7 @@ const pastSessions: Omit<WorkoutSessionModel, "userId">[] = [
 		workoutImageUrl: null,
 		startDate: new Date("2025-01-10T10:00:00Z"),
 		endDate: new Date("2025-01-10T11:00:00Z"),
+		plannedExercisesCount: null,
 		exercises: [],
 	},
 	{
@@ -128,6 +129,7 @@ const pastSessions: Omit<WorkoutSessionModel, "userId">[] = [
 		workoutImageUrl: null,
 		startDate: new Date("2025-01-20T10:00:00Z"),
 		endDate: new Date("2025-01-20T11:00:00Z"),
+		plannedExercisesCount: null,
 		exercises: [],
 	},
 ]

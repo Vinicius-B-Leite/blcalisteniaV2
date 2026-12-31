@@ -1,0 +1,10 @@
+const prefix = "home-screen"
+export const HOME_SCREEN_TEST_IDS = {
+	TODAY_CARD_LOADING: `${prefix}-today-card-loading`,
+	TODAY_CARD: ({ status }: { status: string }) => `${prefix}-today-card-${status}`,
+	TODAY_CARD_OPTION: ({ id }: { id: string }) => `${prefix}-today-card-option-${id}`,
+	TODAY_CARD_OPTION_LABEL: ({ id }: { id: string }) =>
+		`${prefix}-today-card-option-label-${id}`,
+	WEEK_DAY_NUMBER: `${prefix}-week-day-number`,
+	CURRENT_WEEK_DAY: `${prefix}-current-week-day`,
+}

@@ -1,6 +1,6 @@
 # Modelo de banco de dados (WatermelonDB)
 
-Snapshot do schema atual em `src/infra/database/watermelon/schema.ts` (`version: 5`). Este arquivo é um retrato do estado do banco — **atualizar manualmente** sempre que uma migration mudar o schema (ver skill `create-watermelon-migration`).
+Snapshot do schema atual em `src/infra/database/watermelon/schema.ts` (`version: 6`). Este arquivo é um retrato do estado do banco — **atualizar manualmente** sempre que uma migration mudar o schema (ver skill `create-watermelon-migration`).
 
 ## Diagrama
 
@@ -71,6 +71,7 @@ erDiagram
         string workout_image_url "opcional; da galeria, só o nome do arquivo"
         number start_date
         number end_date
+        number planned_exercises_count "opcional — null nas sessões gravadas antes da versão 6"
         number created_at
         number updated_at
     }
@@ -139,6 +140,8 @@ Séries planejadas (`reps`, `rest`) para um exercício dentro de um treino — f
 Model: `src/infra/database/watermelon/models/WorkoutSessionsModel.ts`
 
 Registro de um treino feito, gravado uma única vez, ao finalizar. É uma **cópia** do treino naquele momento: editar ou excluir o original não altera a sessão. Por isso `workout_id` é só uma referência em texto, sem relação, e nada exibido pode depender dele. Não existe status: toda sessão gravada é uma sessão finalizada.
+
+`planned_exercises_count` é quantos exercícios o treino tinha ao ser finalizado. O número de exercícios feitos não tem coluna: é a quantidade de linhas em `workout_session_exercises`. Ver [docs/specs/05-home-today-workout.md](../specs/05-home-today-workout.md).
 
 ### `workout_session_exercises`
 

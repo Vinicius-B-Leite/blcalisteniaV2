@@ -1185,6 +1185,7 @@ describe("Workout Session Screen (Integration)", () => {
 					workoutImageUrl: workout.imageUrl,
 					startDate: new Date(openedAt),
 					endDate: new Date(finishedAt),
+					plannedExercisesCount: 2,
 					exercises: [
 						{
 							id: expect.any(String),
@@ -1284,6 +1285,17 @@ describe("Workout Session Screen (Integration)", () => {
 				},
 				{ name: "Agachamento", position: 2, sets: [[1, 15]] },
 			])
+		})
+
+		it("should save how many exercises the workout had when leaving before the end", async () => {
+			await seedAndRender([pushUp, benchPress, squat])
+			toggleSet("set-1")
+
+			await saveAndExit()
+
+			const [session] = await getSavedSessions()
+			expect(session.exercises.length).toBe(1)
+			expect(session.plannedExercisesCount).toBe(3)
 		})
 
 		it("should not save a set whose check was pressed without the reps", async () => {

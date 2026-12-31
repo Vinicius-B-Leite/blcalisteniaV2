@@ -1,0 +1,69 @@
+import { WorkoutModel } from "@/domains/Workout"
+import { WorkoutSessionExerciseModel, WorkoutSessionModel } from "@/domains/WorkoutSession"
+
+// Quarta-feira. Sem o "Z", vale no fuso do aparelho, que é o que define o dia
+const now = new Date("2026-03-11T15:00:00")
+
+const wednesdayWorkout: WorkoutModel = {
+	id: "wednesday-workout",
+	title: "Treino de quarta",
+	category: "strength",
+	imageUrl: "",
+	description: "Treino de força",
+	weekDaysFrequency: [1, 3],
+}
+
+const newerWednesdayWorkout: WorkoutModel = {
+	...wednesdayWorkout,
+	id: "newer-wednesday-workout",
+	title: "Treino novo de quarta",
+	weekDaysFrequency: [3],
+}
+
+const thursdayWorkout: WorkoutModel = {
+	...wednesdayWorkout,
+	id: "thursday-workout",
+	title: "Treino de quinta",
+	weekDaysFrequency: [4],
+}
+
+const otherDaysWorkouts: WorkoutModel[] = Array.from({ length: 25 }, (_, index) => ({
+	...thursdayWorkout,
+	id: `other-day-workout-${index + 1}`,
+	weekDaysFrequency: [0, 1, 2, 4, 5, 6],
+}))
+
+const createSessionExercises = (count: number): WorkoutSessionExerciseModel[] =>
+	Array.from({ length: count }, (_, index) => ({
+		id: `session-exercise-${index + 1}`,
+		exerciseId: `exercise-${index + 1}`,
+		name: `Exercício ${index + 1}`,
+		musclesGroups: ["chest"],
+		bannerUrl: null,
+		position: index + 1,
+		sets: [],
+	}))
+
+// O `userId` vem do login. De um treino que já não existe: nada exibido depende dele
+const todaySession: Omit<WorkoutSessionModel, "userId"> = {
+	id: "today-session",
+	workoutId: "deleted-workout",
+	workoutTitle: "Treino da manhã",
+	workoutDescription: "Treino de força",
+	workoutCategory: "strength",
+	workoutImageUrl: null,
+	startDate: new Date("2026-03-11T08:00:00"),
+	endDate: new Date("2026-03-11T08:50:00"),
+	plannedExercisesCount: 5,
+	exercises: createSessionExercises(5),
+}
+
+export const homeMocks = {
+	now,
+	wednesdayWorkout,
+	newerWednesdayWorkout,
+	thursdayWorkout,
+	otherDaysWorkouts,
+	todaySession,
+	createSessionExercises,
+}

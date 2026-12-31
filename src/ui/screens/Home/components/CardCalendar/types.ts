@@ -1,6 +1,17 @@
-export enum EWorkoutStatus {
-	empty = "empty",
-	start = "start",
-	resume = "resume",
-	finished = "finished",
+import { IconType } from "@/components/core"
+
+export namespace CardCalendar {
+	export type OptionId =
+		| "duration"
+		| "exercises"
+		| "create-workout"
+		| "start-workout"
+		| "details"
+
+	export type OptionProps = {
+		id: OptionId
+		iconName: IconType.Names
+		label: string
+		onPress?: () => void
+	}
 }

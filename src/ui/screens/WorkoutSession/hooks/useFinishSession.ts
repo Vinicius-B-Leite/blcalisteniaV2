@@ -103,6 +103,7 @@ export const useFinishSession = ({
 				workoutImageUrl: workout.imageUrl,
 				startDate,
 				endDate: new Date(),
+				plannedExercisesCount: exercises.length,
 				exercises: doneExercises,
 			})
 		} catch {

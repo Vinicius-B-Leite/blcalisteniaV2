@@ -1,63 +1,62 @@
 import { ScrollView, View } from "react-native"
-import { useAppTheme } from "@/themes"
+import { useStyles } from "@/themes"
+import { Skeleton, Text } from "@/components/core"
+import { HOME_SCREEN_TEST_IDS } from "../../constants"
+import { CardOption } from "./CardOption"
 import { styleTheme } from "./styles"
-import { Text, Icon, Pressable } from "@/components/core"
-import { stringUtils } from "@/utils"
 import { useCardCalendar } from "./useCardCalendar"
 
 export const CardCalendar = () => {
-	const { states, actions } = useCardCalendar()
-	const { theme } = useAppTheme()
-	const styles = styleTheme(theme)
+	const { states } = useCardCalendar()
+	const styles = useStyles(styleTheme)
+
+	if (states.isLoading) {
+		return (
+			<Skeleton
+				style={styles.skeleton}
+				testID={HOME_SCREEN_TEST_IDS.TODAY_CARD_LOADING}
+			/>
+		)
+	}
 
 	return (
-		<View style={styles.container}>
+		<View
+			style={styles.container}
+			testID={HOME_SCREEN_TEST_IDS.TODAY_CARD({ status: states.status })}>
 			<View>
 				<Text variant="title-small-bold">Essa semana</Text>
 				<ScrollView
 					horizontal
 					showsHorizontalScrollIndicator={false}
 					contentContainerStyle={styles.weekDaysContainer}>
-					{states.currentWeekDaysNumber.map((day, index) => (
+					{states.weekDays.map(({ name, number, isToday }) => (
 						<View
-							key={day}
+							key={name}
+							testID={
+								isToday
+									? HOME_SCREEN_TEST_IDS.CURRENT_WEEK_DAY
+									: undefined
+							}
 							style={[
 								styles.weekDayItemContainer,
-								actions.isCurrentDay(day) &&
-									styles.weekDayItemContainerActive,
+								isToday && styles.weekDayItemContainerActive,
 							]}>
-							<Text variant="title-small-bold">
-								{stringUtils.capitalizeFirstLetter(
-									states.weekDaysNames[index],
-								)}
-							</Text>
-							<View style={[styles.weekDayItemNumber]}>
-								<Text variant="title-small-bold">{day}</Text>
+							<Text variant="title-small-bold">{name}</Text>
+							<View style={styles.weekDayItemNumber}>
+								<Text
+									variant="title-small-bold"
+									testID={HOME_SCREEN_TEST_IDS.WEEK_DAY_NUMBER}>
+									{number}
+								</Text>
 							</View>
 						</View>
 					))}
 				</ScrollView>
 			</View>
 			<View style={styles.optionsContainer}>
-				<View style={styles.optionItemContainer}>
-					<View style={styles.optionItemIconContainer}>
-						<Icon name="clock" size={30} />
-					</View>
-
-					<Text variant="title-small-bold">0 min</Text>
-				</View>
-
-				<Pressable.Root
-					onPress={actions.handleWorkoutStatus().onPress}
-					style={styles.optionItemContainer}>
-					<View style={styles.optionItemIconContainer}>
-						<Icon name={actions.handleWorkoutStatus().iconName} size={30} />
-					</View>
-
-					<Text variant="title-small-bold">
-						{actions.handleWorkoutStatus().title}
-					</Text>
-				</Pressable.Root>
+				{states.options.map((option) => (
+					<CardOption key={option.id} {...option} />
+				))}
 			</View>
 		</View>
 	)

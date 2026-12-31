@@ -25,6 +25,7 @@ export const workoutSessionAdapters = {
 		workoutImageUrl: data.workoutImageUrl,
 		startDate: data.startDate,
 		endDate: data.endDate,
+		plannedExercisesCount: data.plannedExercisesCount,
 		exercises,
 	}),
 
@@ -36,6 +37,7 @@ export const workoutSessionAdapters = {
 		workoutImageUrl: data.workoutImageUrl,
 		startDate: data.startDate,
 		endDate: data.endDate,
+		plannedExercisesCount: data.plannedExercisesCount,
 	}),
 }
 

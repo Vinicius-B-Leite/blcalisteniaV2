@@ -52,6 +52,10 @@ export const InMemoryWorkoutRepo: IWorkoutRepo & ITestableRepository = {
 		}
 	},
 
+	// Sem data de criação no modelo, o mais recente é o último inserido
+	getLatestWorkoutByWeekDay: async (weekDay) =>
+		store.filter((w) => w.weekDaysFrequency.includes(weekDay)).at(-1) ?? null,
+
 	createWorkout: async (params) => {
 		try {
 			const newWorkout: WorkoutModel = { ...params, id: String(idCounter++) }

@@ -3,7 +3,7 @@
 // Tela nova entra aqui; o caminho no app só é necessário quando virar 'implementada'.
 window.SCREENS = [
   ['onboarding', 'Onboarding', ['default'], 'implementada', 'src/ui/screens/Onboarding'],
-  ['home', 'Home', ['no-workout', 'not-started', 'in-progress', 'finished', 'loading'], 'aprovada', 'src/ui/screens/Home'],
+  ['home', 'Home', ['no-workout', 'not-started', 'in-progress', 'finished', 'loading'], 'implementada', 'src/ui/screens/Home'],
   ['workout-list', 'Meus treinos', ['default', 'empty', 'loading', 'no-results', 'create', 'delete'], 'implementada', 'src/ui/screens/WorkoutList'],
   ['workout-detail', 'Detalhes do treino', ['default', 'empty', 'loading', 'add-exercise', 'edit-exercise', 'delete-exercise', 'edit-workout'], 'implementada', 'src/ui/screens/WorkoutDetail'],
   ['choose-image', 'Escolha imagem', ['default'], 'implementada', 'src/ui/screens/ChooseImage'],

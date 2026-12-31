@@ -1,5 +1,5 @@
 import { Q } from "@nozbe/watermelondb"
-import { IWorkoutSessionRepo } from "@/domains/WorkoutSession"
+import { IWorkoutSessionRepo, WorkoutSessionModel } from "@/domains/WorkoutSession"
 import { AppError } from "@/errors"
 import { database } from "@/infra/database"
 import WorkoutSessionExercisesModel from "@/infra/database/watermelon/models/WorkoutSessionExercisesModel"
@@ -15,6 +15,47 @@ const sessionsCollection = () => database.get<WorkoutSessionsModel>("workout_ses
 const exercisesCollection = () =>
 	database.get<WorkoutSessionExercisesModel>("workout_session_exercises")
 const setsCollection = () => database.get<WorkoutSessionSetsModel>("workout_session_sets")
+
+// Busca os exercícios e as séries de todas as sessões de uma vez
+const toDomainWithExercises = async (
+	sessions: WorkoutSessionsModel[],
+): Promise<WorkoutSessionModel[]> => {
+	const exercises = await exercisesCollection()
+		.query(
+			Q.where(
+				"workout_session_id",
+				Q.oneOf(sessions.map((session) => session.id)),
+			),
+			Q.sortBy("position", Q.asc),
+		)
+		.fetch()
+
+	const sets = await setsCollection()
+		.query(
+			Q.where(
+				"workout_session_exercise_id",
+				Q.oneOf(exercises.map((exercise) => exercise.id)),
+			),
+			Q.sortBy("position", Q.asc),
+		)
+		.fetch()
+
+	return sessions.map((session) =>
+		workoutSessionAdapters.toDomain(
+			session,
+			exercises
+				.filter((exercise) => exercise.workoutSession.id === session.id)
+				.map((exercise) =>
+					workoutSessionExerciseAdapters.toDomain(
+						exercise,
+						sets.filter(
+							(set) => set.workoutSessionExercise.id === exercise.id,
+						),
+					),
+				),
+		),
+	)
+}
 
 export const WatermelonWorkoutSessionRepo: IWorkoutSessionRepo = {
 	createSession: async (params) => {
@@ -75,44 +116,35 @@ export const WatermelonWorkoutSessionRepo: IWorkoutSessionRepo = {
 				.query(Q.where("user_id", userId), Q.sortBy("start_date", Q.desc))
 				.fetch()
 
-			const exercises = await exercisesCollection()
-				.query(
-					Q.where(
-						"workout_session_id",
-						Q.oneOf(sessions.map((session) => session.id)),
-					),
-					Q.sortBy("position", Q.asc),
-				)
-				.fetch()
-
-			const sets = await setsCollection()
-				.query(
-					Q.where(
-						"workout_session_exercise_id",
-						Q.oneOf(exercises.map((exercise) => exercise.id)),
-					),
-					Q.sortBy("position", Q.asc),
-				)
-				.fetch()
-
-			return sessions.map((session) =>
-				workoutSessionAdapters.toDomain(
-					session,
-					exercises
-						.filter((exercise) => exercise.workoutSession.id === session.id)
-						.map((exercise) =>
-							workoutSessionExerciseAdapters.toDomain(
-								exercise,
-								sets.filter(
-									(set) => set.workoutSessionExercise.id === exercise.id,
-								),
-							),
-						),
-				),
-			)
+			return await toDomainWithExercises(sessions)
 		} catch (error) {
 			throw new AppError({
 				message: "Ocorreu um erro ao buscar as sessões de treino",
+				property: "workoutSession",
+				statusCode: 500,
+			})
+		}
+	},
+
+	getLastSessionEndedBetween: async ({ userId, start, end }) => {
+		try {
+			const [session] = await sessionsCollection()
+				.query(
+					Q.where("user_id", userId),
+					Q.where("end_date", Q.gte(start.getTime())),
+					Q.where("end_date", Q.lt(end.getTime())),
+					Q.sortBy("end_date", Q.desc),
+					Q.take(1),
+				)
+				.fetch()
+
+			if (!session) return null
+
+			const [lastSession] = await toDomainWithExercises([session])
+			return lastSession
+		} catch (error) {
+			throw new AppError({
+				message: "Ocorreu um erro ao buscar o último treino feito",
 				property: "workoutSession",
 				statusCode: 500,
 			})

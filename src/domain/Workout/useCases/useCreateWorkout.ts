@@ -15,7 +15,10 @@ export const useCreateWorkout = () => {
 				handleError(err, "Ocorreu um erro ao criar o treino")
 			},
 			onSuccess: async () => {
-				await queryCacheService.invalidateCacheSingle([workoutQueryKeys.all])
+				await queryCacheService.invalidateCacheMultiple([
+					[workoutQueryKeys.all],
+					[workoutQueryKeys.today],
+				])
 			},
 		},
 	)

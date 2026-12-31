@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect } from "react"
 
 type UseAppQueryParams<T> = {
@@ -13,6 +13,9 @@ export const useAppQuery = <T>(config: UseAppQueryParams<T>) => {
 	const oneMinuteInMs = oneSecondInMs * 60
 	const fiveMinutesInMs = oneMinuteInMs * 5
 
+	const queryClient = useQueryClient()
+	const isEnabled = config.enabled ?? true
+
 	const {
 		isLoading,
 		data,
@@ -25,7 +28,7 @@ export const useAppQuery = <T>(config: UseAppQueryParams<T>) => {
 		queryKey: config.queryKey,
 		queryFn: config.queryFn,
 		staleTime: fiveMinutesInMs,
-		enabled: config.enabled !== undefined ? config.enabled : true,
+		enabled: isEnabled,
 	})
 
 	useEffect(() => {
@@ -43,10 +46,20 @@ export const useAppQuery = <T>(config: UseAppQueryParams<T>) => {
 		if (isLoading || isRefetching) return
 		_refetch()
 	}
+
+	// Para quem reage a eventos, como o foco da tela. A idade do cache é lida na hora, e
+	// não do último render, que pode ser de antes de o cache vencer.
+	const refetchIfStale = () => {
+		const query = queryClient.getQueryCache().find({ queryKey: config.queryKey })
+		if (!isEnabled || !query?.isStaleByTime(fiveMinutesInMs)) return
+		_refetch({ cancelRefetch: false })
+	}
+
 	return {
 		isLoading,
 		data,
 		refetch,
+		refetchIfStale,
 		isRefetching,
 	}
 }

@@ -31,5 +31,6 @@ export type WorkoutSessionModel = {
 	workoutImageUrl: string | null // da foto da galeria, só o nome do arquivo
 	startDate: Date
 	endDate: Date
+	plannedExercisesCount: number | null // nulo nas sessões gravadas antes de o total existir
 	exercises: WorkoutSessionExerciseModel[]
 }

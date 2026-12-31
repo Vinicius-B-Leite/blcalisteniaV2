@@ -62,6 +62,28 @@ export const WatermelonWorkoutRepo: IWorkoutRepo = {
 		}
 	},
 
+	getLatestWorkoutByWeekDay: async (weekDay) => {
+		try {
+			// O campo é um JSON de dígitos de 0 a 6: achar o dígito no texto basta
+			const [workout] = await database.collections
+				.get<WorkoutsModel>("workouts")
+				.query(
+					Q.where("week_days_frequency", Q.like(`%${weekDay}%`)),
+					Q.sortBy("created_at", Q.desc),
+					Q.take(1),
+				)
+				.fetch()
+
+			return workout ? workoutAdapters.toDomain(workout) : null
+		} catch (error) {
+			throw new AppError({
+				message: "Ocorreu um erro ao buscar o treino do dia",
+				property: "workout",
+				statusCode: 500,
+			})
+		}
+	},
+
 	createWorkout: async (params) => {
 		try {
 			let createdWorkout: WorkoutsModel | undefined

@@ -1,7 +1,7 @@
 import { appSchema, tableSchema } from "@nozbe/watermelondb"
 
 export default appSchema({
-	version: 5,
+	version: 6,
 	tables: [
 		tableSchema({
 			name: "users",
@@ -66,6 +66,7 @@ export default appSchema({
 				{ name: "workout_image_url", type: "string", isOptional: true },
 				{ name: "start_date", type: "number" },
 				{ name: "end_date", type: "number" },
+				{ name: "planned_exercises_count", type: "number", isOptional: true },
 				{ name: "created_at", type: "number" },
 				{ name: "updated_at", type: "number" },
 			],

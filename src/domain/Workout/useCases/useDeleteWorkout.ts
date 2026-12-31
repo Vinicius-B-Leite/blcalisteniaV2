@@ -27,7 +27,10 @@ export const useDeleteWorkout = ({ onError }: ComumParamsUseCase) => {
 			onError?.(err)
 		},
 		onSuccess: async () => {
-			await queryCacheService.invalidateCacheSingle([workoutQueryKeys.all])
+			await queryCacheService.invalidateCacheMultiple([
+				[workoutQueryKeys.all],
+				[workoutQueryKeys.today],
+			])
 		},
 	})
 

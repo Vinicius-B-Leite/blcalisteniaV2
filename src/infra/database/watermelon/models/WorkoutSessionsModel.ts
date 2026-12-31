@@ -1,5 +1,5 @@
 import { Model, Relation } from "@nozbe/watermelondb"
-import { date, immutableRelation, text } from "@nozbe/watermelondb/decorators"
+import { date, field, immutableRelation, text } from "@nozbe/watermelondb/decorators"
 import UsersModel from "./UsersModel"
 
 export default class WorkoutSessionsModel extends Model {
@@ -13,6 +13,7 @@ export default class WorkoutSessionsModel extends Model {
 	@text("workout_image_url") workoutImageUrl!: string | null
 	@date("start_date") startDate!: Date
 	@date("end_date") endDate!: Date
+	@field("planned_exercises_count") plannedExercisesCount!: number | null
 	@date("created_at") createdAt!: Date
 	@date("updated_at") updatedAt!: Date
 

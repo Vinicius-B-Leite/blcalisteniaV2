@@ -31,6 +31,19 @@ export const InMemoryWorkoutSessionRepo: IWorkoutSessionRepo &
 			.filter((session) => session.userId === userId)
 			.sort((a, b) => b.startDate.getTime() - a.startDate.getTime()),
 
+	getLastSessionEndedBetween: async ({ userId, start, end }) => {
+		const [lastSession] = store
+			.filter(
+				(session) =>
+					session.userId === userId &&
+					session.endDate >= start &&
+					session.endDate < end,
+			)
+			.sort((a, b) => b.endDate.getTime() - a.endDate.getTime())
+
+		return lastSession ?? null
+	},
+
 	seed: async (data) => {
 		store.push(...data)
 	},

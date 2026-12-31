@@ -1,5 +1,6 @@
 export * from "./useCreateWorkout"
 export * from "./useDeleteWorkout"
+export * from "./useGetTodayWorkout"
 export * from "./useGetWorkoutById"
 export * from "./useGetWorkouts"
 export * from "./useUpdateWorkout"

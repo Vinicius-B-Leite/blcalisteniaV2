@@ -1,5 +1,5 @@
-import { useState } from "react"
-import { useRouter } from "expo-router"
+import { useEffect, useState } from "react"
+import { useLocalSearchParams, useRouter } from "expo-router"
 import {
 	useGetWorkouts,
 	WorkoutModel,
@@ -13,6 +13,7 @@ import { useDebounceValue } from "@/hooks"
 
 export const useWorkoutList = () => {
 	const router = useRouter()
+	const { openCreateModal } = useLocalSearchParams<{ openCreateModal?: string }>()
 
 	const form = useForm({
 		defaultValues: {
@@ -42,6 +43,15 @@ export const useWorkoutList = () => {
 	const [modalCreateWorkout, setModalCreateWorkout] = useState(false)
 
 	const [deleteModal, setDeleteModal] = useState<WorkoutModel | null>(null)
+
+	// Vale uma vez só: a aba continua montada, e o parâmetro que ficasse nela reabriria o
+	// modal depois, além de fazer o próximo pedido passar despercebido.
+	useEffect(() => {
+		if (!openCreateModal) return
+
+		setModalCreateWorkout(true)
+		router.setParams({ openCreateModal: undefined })
+	}, [openCreateModal])
 
 	const handleOpenWorkout = (id: string) => {
 		router.push({

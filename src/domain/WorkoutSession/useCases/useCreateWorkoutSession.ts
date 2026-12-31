@@ -1,6 +1,7 @@
 import { useAuth } from "@/domains/Auth"
 import { useAppMutation } from "@/hooks"
-import { useImageStorage } from "@/infra/services"
+import { useImageStorage, useQueryCache } from "@/infra/services"
+import { workoutQueryKeys } from "@/repos/Workout"
 import { useWorkoutSessionRepo } from "@/repos/WorkoutSession"
 import { CreateWorkoutSessionParams } from "../IWorkoutSessionRepo"
 import { WorkoutSessionModel } from "../WorkoutSessionModel"
@@ -10,6 +11,7 @@ import { WorkoutSessionModel } from "../WorkoutSessionModel"
 export const useCreateWorkoutSession = () => {
 	const workoutSessionRepo = useWorkoutSessionRepo()
 	const imageStorage = useImageStorage()
+	const queryCacheService = useQueryCache()
 	const { auth } = useAuth()
 
 	const { execute, isLoading } = useAppMutation<
@@ -26,6 +28,9 @@ export const useCreateWorkoutSession = () => {
 				workoutImageUrl:
 					workoutImageUrl && imageStorage.getImageFileName(workoutImageUrl),
 			})
+		},
+		onSuccess: async () => {
+			await queryCacheService.invalidateCacheSingle([workoutQueryKeys.today])
 		},
 	})
 

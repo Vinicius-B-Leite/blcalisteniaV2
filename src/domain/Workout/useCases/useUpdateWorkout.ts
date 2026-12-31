@@ -65,6 +65,7 @@ export const useUpdateWorkout = () => {
 			await queryCacheService.invalidateCacheMultiple([
 				[workoutQueryKeys.detail, { id: updatedWorkout.id }],
 				[workoutQueryKeys.all],
+				[workoutQueryKeys.today],
 			])
 		},
 	})

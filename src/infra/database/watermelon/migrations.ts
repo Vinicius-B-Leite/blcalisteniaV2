@@ -109,5 +109,20 @@ export default schemaMigrations({
 				}),
 			],
 		},
+		{
+			toVersion: 6,
+			steps: [
+				addColumns({
+					table: "workout_sessions",
+					columns: [
+						{
+							name: "planned_exercises_count",
+							type: "number",
+							isOptional: true,
+						},
+					],
+				}),
+			],
+		},
 	],
 })

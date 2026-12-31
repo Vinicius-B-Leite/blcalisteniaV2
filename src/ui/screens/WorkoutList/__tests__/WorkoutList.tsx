@@ -1,17 +1,20 @@
 import { act, asTestableRepository, fireEvent, render, screen, waitFor } from "@/tests"
+import { Dispatch, SetStateAction, useState } from "react"
 import { WorkoutList } from "../WorkoutList"
 import { WORKOUT_LIST_SCREEN_TEST_IDS } from "../constants"
 import { WorkoutRepo } from "@/repos/Workout"
 import { workoutListMocks } from "../__mocks__/workoutListMocks"
 import { queryClient } from "@/infra/services/queryCache/implementations/reactQuery/ReactQueryProvider"
-import { Router, useRouter } from "expo-router"
+import { Router, useLocalSearchParams, useRouter } from "expo-router"
 import { TOAST_ROOT_TEST_ID, TOAST_MESSAGE_TEST_ID } from "@/components/core/Toast"
 import { WorkoutModel } from "@/domains/Workout"
 
 const mockPush = jest.fn()
+const mockSetParams = jest.fn()
 
 jest.mocked(useRouter).mockReturnValue({
 	push: mockPush,
+	setParams: mockSetParams,
 } as unknown as Router)
 
 describe("Workout List Screen (Integration)", () => {
@@ -19,6 +22,7 @@ describe("Workout List Screen (Integration)", () => {
 		await asTestableRepository(WorkoutRepo).clear()
 		queryClient.clear()
 		jest.clearAllMocks()
+		jest.mocked(useLocalSearchParams).mockReturnValue({})
 	})
 
 	it("should render correctly", () => {
@@ -219,6 +223,48 @@ describe("Workout List Screen (Integration)", () => {
 				pathname: "/(application)/workout/[workoutId]",
 				params: { workoutId: workoutListMocks.createWorkout[1].id },
 			})
+		})
+	})
+
+	describe("Create modal opened from Home", () => {
+		it("should open the modal without waiting for the list, and clear the param", () => {
+			jest.mocked(useLocalSearchParams).mockReturnValue({ openCreateModal: "true" })
+
+			render(<WorkoutList />)
+
+			expect(
+				screen.getByTestId(WORKOUT_LIST_SCREEN_TEST_IDS.LOADING_STATE),
+			).toBeTruthy()
+			expectCreateModalVisible(true)
+			expect(mockSetParams).toHaveBeenCalledTimes(1)
+			expect(mockSetParams).toHaveBeenCalledWith({ openCreateModal: undefined })
+		})
+
+		it("should keep the modal closed without the param", async () => {
+			render(<WorkoutList />)
+
+			await screen.findByTestId(WORKOUT_LIST_SCREEN_TEST_IDS.EMPTY_STATE)
+
+			expectCreateModalVisible(false)
+			expect(mockSetParams).not.toHaveBeenCalled()
+		})
+
+		it("should not reopen after being closed, but open again when asked again", async () => {
+			await asTestableRepository(WorkoutRepo).seed(generateWorkouts(1))
+			mockRouteParams({ openCreateModal: "true" })
+			render(<WorkoutList />)
+			await screen.findByTestId(WORKOUT_LIST_SCREEN_TEST_IDS.WORKOUT_ITEM)
+			expectCreateModalVisible(true)
+
+			fireEvent.press(screen.getByText("Cancelar"))
+			expectCreateModalVisible(false)
+
+			// Pela tab bar, a tela continua montada e a rota vem sem parâmetros
+			navigateToScreen({})
+			expectCreateModalVisible(false)
+
+			navigateToScreen({ openCreateModal: "true" })
+			expectCreateModalVisible(true)
 		})
 	})
 
@@ -438,6 +484,30 @@ describe("Workout List Screen (Integration)", () => {
 		})
 	})
 })
+
+type RouteParams = { openCreateModal?: string }
+
+let setRouteParams: Dispatch<SetStateAction<RouteParams>> = () => {}
+
+// Como no app, os parâmetros duram até alguém trocar, e a troca renderiza a tela de novo
+function mockRouteParams(initialParams: RouteParams) {
+	jest.mocked(useLocalSearchParams).mockImplementation(() => {
+		const [params, setParams] = useState(initialParams)
+		setRouteParams = setParams
+		return params
+	})
+	mockSetParams.mockImplementation((newParams: RouteParams) =>
+		setRouteParams((params) => ({ ...params, ...newParams })),
+	)
+}
+
+function navigateToScreen(params: RouteParams) {
+	act(() => setRouteParams(params))
+}
+
+function expectCreateModalVisible(isVisible: boolean) {
+	expect(screen.queryAllByPlaceholderText("Treino X").length).toBe(isVisible ? 1 : 0)
+}
 
 function generateWorkouts(
 	count: number,
