@@ -7,3 +7,27 @@ jest.mock("@/hooks", () => ({
 	...jest.requireActual("@/hooks"),
 	useDebounceValue: (value: unknown) => value,
 }))
+
+// waitFor e findBy só olham a tela a cada 50 ms, e a biblioteca não tem opção global para
+// mudar isso. Com timers falsos fica o padrão, porque ali o intervalo avança o relógio.
+jest.mock("@testing-library/react-native/build/wait-for", () => {
+	const { default: waitFor } = jest.requireActual<
+		typeof import("@testing-library/react-native/build/wait-for")
+	>("@testing-library/react-native/build/wait-for")
+	const { jestFakeTimersAreEnabled } = jest.requireActual<
+		typeof import("@testing-library/react-native/build/helpers/timers")
+	>("@testing-library/react-native/build/helpers/timers")
+	const { ErrorWithStack } = jest.requireActual<
+		typeof import("@testing-library/react-native/build/helpers/errors")
+	>("@testing-library/react-native/build/helpers/errors")
+
+	const fastWaitFor: typeof waitFor = (expectation, options) =>
+		waitFor(expectation, {
+			// Sem isso, a falha apontaria para este arquivo, e não para a linha do teste
+			stackTraceError: new ErrorWithStack("STACK_TRACE_ERROR", fastWaitFor),
+			...(!jestFakeTimersAreEnabled() && { interval: 10 }),
+			...options,
+		})
+
+	return { __esModule: true, default: fastWaitFor }
+})

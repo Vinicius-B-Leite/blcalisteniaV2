@@ -64,9 +64,11 @@ describe("Workout List Screen (Integration)", () => {
 
 			await waitFor(
 				() => {
+					// Pela contagem: enquanto o elemento existe, toBeFalsy imprime a árvore
+					// inteira do React a cada tentativa, o que leva segundos
 					expect(
-						screen.queryByTestId(WORKOUT_LIST_SCREEN_TEST_IDS.LOADING_STATE),
-					).toBeFalsy()
+						screen.queryAllByTestId(WORKOUT_LIST_SCREEN_TEST_IDS.LOADING_STATE).length,
+					).toBe(0)
 				},
 				{ timeout: 2000 },
 			)
