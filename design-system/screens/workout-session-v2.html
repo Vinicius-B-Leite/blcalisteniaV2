@@ -30,6 +30,9 @@
 
     /* mesmas colunas do SetRow */
     .labels { display: grid; flex: none; grid-template-columns: 32px 1fr 72px 48px; align-items: center; gap: 12px; padding: 0 12px; margin-bottom: 8px; color: var(--text-variant); text-align: center; }
+    /* "Feito ?": o toque vale na coluna inteira (rótulo e ícone) e um pouco além dela */
+    .hint-btn { display: flex; align-items: center; justify-content: center; gap: 4px; margin: -16px 0 -8px; padding: 16px 0 8px; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; }
+    .hint-btn svg { flex: none; width: 12px; height: 12px; }
     /* descanso: painel inferior com o cronômetro em destaque; as ações são neutras */
     .rest { flex: none; align-items: center; gap: 4px; margin: 12px -20px calc(-1 * var(--safe-bottom)); padding: 16px 20px calc(var(--safe-bottom) + 4px); border-top: 1px solid var(--border-default); border-radius: var(--radius-16) var(--radius-16) 0 0; background: var(--surface-container); }
     .rest-time { color: var(--text-brand); font-variant-numeric: tabular-nums; }
@@ -68,7 +71,7 @@
   </style>
 </head>
 <body>
-<main class="screen" data-state="default resting keyboard swiping exit pending-sets finish finish-error">
+<main class="screen" data-state="default hint resting keyboard swiping exit pending-sets finish finish-error">
   <header class="header">
     <a href="workout-detail.html" id="back"><i data-icon="left-arrow" data-size="24"></i></a>
     <span class="header-title title-large-bold">Treino A</span>
@@ -136,6 +139,15 @@
     <div class="col g12"><button class="btn" id="finish-save">Finalizar treino</button><button class="btn btn-ghost" id="finish-leave">Finalizar sem salvar</button></div>
   </div>
 </div>
+<!-- aberto pelo "Feito ?" -->
+<div class="overlay" id="hint" data-state="hint">
+  <div class="sheet">
+    <div class="sheet-header"><i data-icon="x" data-size="20" id="hint-close"></i></div>
+    <h2 class="title-large-bold center">Repetições sugeridas</h2>
+    <p class="body-small-reg center">As repetições sugeridas são as que você fez no último treino. Sem registro, é a meta definida.</p>
+    <button class="btn" id="hint-ok">Entendi</button>
+  </div>
+</div>
 <div class="overlay" id="pending" data-state="pending-sets">
   <div class="sheet">
     <div class="sheet-header"><i data-icon="x" data-size="20" id="pending-close"></i></div>
@@ -147,11 +159,13 @@
 <script>
 (function () {
   const state = new URLSearchParams(location.search).get('state') || 'default';
-  const set = (reps, rest, done) => ({ reps, rest, done, value: '' });
+  // last: reps feitas na última sessão deste treino. Sem ela, a sugestão é a meta
+  const set = (reps, rest, last, done) => ({ reps, rest, last, done, value: '' });
+  const suggestion = s => s.last ?? s.reps;
   const exercises = [
-    { name: 'Barra fixa', muscles: 'Costas, Bíceps', sets: [set(12, 60, true), set(12, 60), set(10, 60), set(8, 90)] },
-    { name: 'Remada australiana', muscles: 'Costas', sets: [set(15, 60), set(15, 60), set(12, 60)] },
-    { name: 'Chin-up', muscles: 'Bíceps, Costas', sets: [set(8, 90), set(8, 90), set(6, 90)] },
+    { name: 'Barra fixa', muscles: 'Costas, Bíceps', sets: [set(12, 60, 11, true), set(12, 60, 10), set(10, 60, 9), set(8, 90)] },
+    { name: 'Remada australiana', muscles: 'Costas', sets: [set(15, 60, 14), set(15, 60, 12), set(12, 60, 12)] },
+    { name: 'Chin-up', muscles: 'Bíceps, Costas', sets: [set(8, 90), set(8, 90), set(6, 90)] }, // não foi feito no último treino
   ];
   exercises[0].sets[0].value = '11';
   if (state === 'resting') Object.assign(exercises[0].sets[1], { done: true, value: '12' });
@@ -162,17 +176,20 @@
   let active = 0, left = 0, timer = null, resting = null;
   let typing = null, skipped = null, undoTimer = null;
 
+  // No app, entra como ícone novo no Icon (help); aí passa para icons.js
+  const helpIcon = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="5.25" stroke-width=".75"/><path d="M4.75 4.75a1.25 1.25 0 1 1 1.9 1.07c-.4.25-.65.5-.65.93" stroke-width=".9"/><path d="M6 8.5v.01" stroke-width="1.1"/></svg>';
+
   // Cada página é um exercício inteiro: cartão e séries deslizam juntos
   $('pager').innerHTML = exercises.map((ex, e) => `<section class="col page">
     <div class="row between ex">
       <div class="col g8 grow"><p class="title-large-bold">${ex.name}</p><span class="body-small-reg c-variant">${ex.muscles}</span></div>
       <button class="icon-btn pressable" aria-label="Editar exercício ${ex.name}"><i data-icon="edit" data-size="20"></i></button>
     </div>
-    <div class="labels body-small-reg"><span>Série</span><span style="text-align:left">Meta</span><span>Feito</span><span>OK</span></div>
+    <div class="labels body-small-reg"><span>Série</span><span style="text-align:left">Meta</span><button class="hint-btn" aria-haspopup="dialog" aria-label="Feito. O que são as repetições sugeridas?"><span>Feito</span>${helpIcon}</button><span>OK</span></div>
     <div class="scroll-area col g8">${ex.sets.map((s, i) => `<div class="set-row" data-e="${e}" data-i="${i}">
       <span class="set-row-n body-small-bold">${i + 1}</span>
       <div class="col"><span class="body-large-bold">${s.reps} reps</span><span class="body-small-reg c-variant">${s.rest}s de descanso</span></div>
-      <input inputmode="numeric" maxlength="3" placeholder="${s.reps}" value="${s.value}" aria-label="Repetições feitas na série ${i + 1}">
+      <input inputmode="numeric" maxlength="3" placeholder="${suggestion(s)}" value="${s.value}" aria-label="Repetições feitas na série ${i + 1}">
       <button aria-label="Série ${i + 1} concluída"><i data-icon="check" data-size="20"></i></button>
     </div>`).join('')}</div>
   </section>`).join('');
@@ -304,11 +321,11 @@
     typing.value = key === '⌫' ? typing.value.slice(0, -1) : (typing.value + key).slice(0, 3);
     unmarkIfErased(typing);
   });
-  // Concluir marca a série quando o "Feito" está preenchido; vazio, só fecha o teclado
+  // Concluir marca a série, como o ✓. Para só fechar o teclado: tocar fora ou deslizar
   $('done').onclick = () => {
     const row = typing?.closest('.set-row');
     const s = row && exercises[row.dataset.e].sets[row.dataset.i];
-    if (s && !s.done && typing.value) row.querySelector('button').click();
+    if (s && !s.done) row.querySelector('button').click();
     else typing?.blur();
   };
   pager.addEventListener('focusin', ev => {
@@ -332,7 +349,7 @@
     const row = button.closest('.set-row');
     const e = +row.dataset.e, i = +row.dataset.i, s = exercises[e].sets[i];
     const input = row.querySelector('input');
-    if (!s.done && !input.value) { input.focus(); return; } // sem repetições a série não conta: pede o valor
+    if (!s.done && !input.value) input.value = input.placeholder; // campo vazio: a sugestão vale como reps feitas
     typing?.blur();
     s.done = !s.done;
     if (s.done) {
@@ -346,6 +363,15 @@
     } else if (resting && resting.e === e && resting.i === i) stopRest(false);
     else render();
   });
+  // "Feito ?": explica de onde vêm as repetições sugeridas. O descanso continua contando atrás do modal
+  pager.addEventListener('click', ev => {
+    if (!ev.target.closest('.hint-btn')) return;
+    typing?.blur();
+    $('hint').hidden = false;
+  });
+  $('hint-close').onclick = $('hint-ok').onclick = () => { $('hint').hidden = true; };
+  $('hint').onclick = ev => { if (ev.target === ev.currentTarget) $('hint').hidden = true; };
+
   // apagar o "Feito" de uma série concluída devolve a série para pendente
   function unmarkIfErased(input) {
     const { e, i } = input.closest('.set-row').dataset, s = exercises[e].sets[i];

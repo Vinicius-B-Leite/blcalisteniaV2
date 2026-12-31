@@ -16,33 +16,26 @@
   <div class="scroll-area col g8" style="padding:8px 0 20px">
     <div class="field-box"><i data-icon="search" data-size="16" class="c-variant"></i><input placeholder="Buscar exercícios"></div>
     <div class="hscroll g8"><span class="chip" style="margin-top:8px">Meus exercícios</span><span class="chip" style="margin-top:8px">Bíceps</span><span class="chip" style="margin-top:8px">Pernas</span><span class="chip" style="margin-top:8px">Peitoral</span><span class="chip" style="margin-top:8px">Costas</span><span class="chip" style="margin-top:8px">Core</span><span class="chip" style="margin-top:8px">Ombros</span><span class="chip" style="margin-top:8px">Tríceps</span></div>
-    <div class="col g8" data-state="default create edit delete" style="flex:none">
+    <!-- "Já está no treino": o ✓ não responde ao toque; editar e excluir um exercício próprio continuam funcionando -->
+    <div class="col g8" data-state="default selected create edit delete" style="flex:none">
       <div class="card">
-        <div class="row g12 grow"><img class="thumb" src="../assets/img/exercise.jpg" style="width:90px;height:50px;border-radius:11px"><div class="col g4 grow"><p class="body-small-bold truncate">Barra fixa</p><p class="body-small-reg truncate">costas, bíceps</p></div></div>
-        <div class="row g8"><span class="icon-btn"><i data-icon="plus" data-size="20"></i></span></div>
-      </div><div class="card">
-        <div class="row g12 grow"><img class="thumb" src="../assets/img/exercise.jpg" style="width:90px;height:50px;border-radius:11px"><div class="col g4 grow"><p class="body-small-bold truncate">Flexão</p><p class="body-small-reg truncate">peitoral, tríceps</p></div></div>
-        <div class="row g8"><span class="icon-btn"><i data-icon="plus" data-size="20"></i></span></div>
-      </div><div class="card">
-        <div class="row g12 grow"><img class="thumb" src="../assets/img/exercise.jpg" style="width:90px;height:50px;border-radius:11px"><div class="col g4 grow"><p class="body-small-bold truncate">Agachamento</p><p class="body-small-reg truncate">pernas</p></div></div>
-        <div class="row g8"><span class="icon-btn"><i data-icon="plus" data-size="20"></i></span></div>
-      </div><div class="card">
-        <div class="row g12 grow"><div class="col g4 grow"><p class="body-small-bold truncate">Remada australiana</p><p class="body-small-reg truncate">costas</p></div></div>
-        <div class="row g8"><span class="icon-btn"><i data-icon="trash" data-size="20" class="c-error"></i></span><span class="icon-btn"><i data-icon="edit" data-size="20"></i></span><span class="icon-btn"><i data-icon="plus" data-size="20"></i></span></div>
+        <div class="row g12 grow"><img class="thumb" src="../assets/img/exercise.jpg" style="width:90px;height:50px;border-radius:11px"><div class="col g4 grow"><p class="body-small-bold truncate c-variant">Barra fixa</p><p class="body-small-reg truncate c-variant">Já está no treino</p></div></div>
+        <div class="row g8"><span class="icon-btn" style="border-color:transparent;background:transparent;cursor:default"><i data-icon="check" data-size="20" class="c-variant"></i></span></div>
       </div>
-    </div>
-    <div class="col g8" data-state="selected" style="flex:none">
       <div class="card">
-        <div class="row g12 grow"><img class="thumb" src="../assets/img/exercise.jpg" style="width:90px;height:50px;border-radius:11px"><div class="col g4 grow"><p class="body-small-bold truncate">Barra fixa</p><p class="body-small-reg truncate">costas, bíceps</p></div></div>
-        <div class="row g8"><span class="icon-btn" style="background:var(--surface-brand-20);transform:rotate(45deg)"><i data-icon="plus" data-size="20" class="c-brand"></i></span></div>
-      </div><div class="card">
-        <div class="row g12 grow"><img class="thumb" src="../assets/img/exercise.jpg" style="width:90px;height:50px;border-radius:11px"><div class="col g4 grow"><p class="body-small-bold truncate">Flexão</p><p class="body-small-reg truncate">peitoral, tríceps</p></div></div>
-        <div class="row g8"><span class="icon-btn"><i data-icon="plus" data-size="20"></i></span></div>
-      </div><div class="card">
+        <div class="row g12 grow"><img class="thumb" src="../assets/img/exercise.jpg" style="width:90px;height:50px;border-radius:11px"><div class="col g4 grow"><p class="body-small-bold truncate c-variant">Flexão</p><p class="body-small-reg truncate c-variant">Já está no treino</p></div></div>
+        <div class="row g8"><span class="icon-btn" style="border-color:transparent;background:transparent;cursor:default"><i data-icon="check" data-size="20" class="c-variant"></i></span></div>
+      </div>
+      <div class="card">
         <div class="row g12 grow"><img class="thumb" src="../assets/img/exercise.jpg" style="width:90px;height:50px;border-radius:11px"><div class="col g4 grow"><p class="body-small-bold truncate">Agachamento</p><p class="body-small-reg truncate">pernas</p></div></div>
-        <div class="row g8"><span class="icon-btn"><i data-icon="plus" data-size="20"></i></span></div>
-      </div><div class="card">
-        <div class="row g12 grow"><div class="col g4 grow"><p class="body-small-bold truncate">Remada australiana</p><p class="body-small-reg truncate">costas</p></div></div>
+        <div class="row g8"><span class="icon-btn" data-state="default create edit delete"><i data-icon="plus" data-size="20"></i></span><span class="icon-btn" data-state="selected" style="background:var(--surface-brand-20);transform:rotate(45deg)"><i data-icon="plus" data-size="20" class="c-brand"></i></span></div>
+      </div>
+      <div class="card">
+        <div class="row g12 grow"><div class="col g4 grow"><p class="body-small-bold truncate c-variant">Remada australiana</p><p class="body-small-reg truncate c-variant">Já está no treino</p></div></div>
+        <div class="row g8"><span class="icon-btn"><i data-icon="trash" data-size="20" class="c-error"></i></span><span class="icon-btn"><i data-icon="edit" data-size="20"></i></span><span class="icon-btn" style="border-color:transparent;background:transparent;cursor:default"><i data-icon="check" data-size="20" class="c-variant"></i></span></div>
+      </div>
+      <div class="card">
+        <div class="row g12 grow"><div class="col g4 grow"><p class="body-small-bold truncate">Prancha lateral</p><p class="body-small-reg truncate">core</p></div></div>
         <div class="row g8"><span class="icon-btn"><i data-icon="trash" data-size="20" class="c-error"></i></span><span class="icon-btn"><i data-icon="edit" data-size="20"></i></span><span class="icon-btn"><i data-icon="plus" data-size="20"></i></span></div>
       </div>
     </div>
