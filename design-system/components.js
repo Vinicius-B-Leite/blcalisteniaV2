@@ -67,16 +67,17 @@ marginTop: spacings.margin[8],` },
       rn: `borderRadius: radius[16],
 borderRadius: radius.full,` },
 
-    { id: 'button', group: 'Core', name: 'Button', path: BASE + 'core/Button', match: '.btn', detail: el => el.disabled ? 'disabled' : ['ghost', 'danger', 'link'].find(v => el.classList.contains('btn-' + v)) || 'primary', desc: 'Botão composto: Button.Root e Button.Content. Com disabled ou isLoading, a variante vira "disabled".',
+    { id: 'button', group: 'Core', name: 'Button', path: BASE + 'core/Button', match: '.btn', detail: el => el.disabled ? (el.classList.contains('btn-ghost') ? 'ghostDisabled' : 'disabled') : ['ghost', 'danger', 'link'].find(v => el.classList.contains('btn-' + v)) || 'primary', desc: 'Botão composto: Button.Root e Button.Content. Com disabled ou isLoading, não aceita toque e a variante vira "disabled"; a ghost vira "ghostDisabled", sem fundo.',
       demos: [
         { title: 'primary', html: btn('Confirmar') },
         { title: 'ghost', html: btn('Cancelar', ' btn-ghost') },
         { title: 'danger', html: btn('Excluir', ' btn-danger') },
         { title: 'link', html: btn('Ver todos', ' btn-link') },
         { title: 'disabled', html: btn('Confirmar', '', ' disabled') },
+        { title: 'ghostDisabled', html: btn('Cancelar', ' btn-ghost', ' disabled') },
         { title: 'isLoading', html: btn('<span class="spinner"></span>', '', ' disabled') },
       ],
-      props: [['variant', '"primary" | "ghost" | "disabled" | "danger" | "link"', '"primary"'], ['isLoading', 'boolean', '—'], ['...TouchableOpacityProps', 'onPress, disabled, style…', 'activeOpacity 0.8'], ['Content', 'Text.Props', 'title-small-bold']],
+      props: [['variant', '"primary" | "ghost" | "disabled" | "ghostDisabled" | "danger" | "link"', '"primary"'], ['isLoading', 'boolean', '—'], ['...TouchableOpacityProps', 'onPress, disabled, style…', 'activeOpacity 0.8'], ['Content', 'Text.Props', 'title-small-bold']],
       rn: `<Button.Root variant="primary" isLoading={isPending} onPress={onConfirm}>
   <Button.Content>Confirmar</Button.Content>
 </Button.Root>` },

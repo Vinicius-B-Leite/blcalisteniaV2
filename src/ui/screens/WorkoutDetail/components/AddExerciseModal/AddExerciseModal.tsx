@@ -28,7 +28,10 @@ export const AddExerciseModal = ({
 	})
 
 	return (
-		<Modal.Root visible={visible} onClose={actions.handleClose}>
+		<Modal.Root
+			visible={visible}
+			isCloseDisabled={states.isAdding}
+			onClose={actions.handleClose}>
 			<Modal.Header />
 
 			<Modal.Title>
@@ -39,9 +42,8 @@ export const AddExerciseModal = ({
 				<View style={styles.formSection}>
 					{!states.isEditMode && (
 						<Pressable.Root
-							onPress={() =>
-								actions.handleSearchExercises(actions.handleClose)
-							}
+							disabled={states.isAdding}
+							onPress={actions.handleSearchExercises}
 							testID={
 								WORKOUT_DETAIL_SCREEN_TEST_IDS.SEARCH_EXERCISES_BUTTON
 							}
@@ -61,9 +63,14 @@ export const AddExerciseModal = ({
 							<Input.Field
 								placeholder="Selecione um exercício"
 								editable={false}
+								testID={
+									WORKOUT_DETAIL_SCREEN_TEST_IDS.SELECTED_EXERCISE_INPUT
+								}
 							/>
 						</Input.FieldWrapper>
-						<Input.Error />
+						<Input.Error
+							testID={WORKOUT_DETAIL_SCREEN_TEST_IDS.SELECTED_EXERCISE_ERROR}
+						/>
 					</Input.Root>
 
 					<View style={styles.numberInputsRow}>
@@ -129,6 +136,18 @@ export const AddExerciseModal = ({
 				</View>
 
 				<View style={styles.bottomSection}>
+					{/* O toast do app ficaria escondido atrás do modal */}
+					{states.addErrorMessage && (
+						<Text
+							variant="body-small-bold"
+							style={styles.error}
+							accessibilityRole="alert"
+							accessibilityLiveRegion="polite"
+							testID={WORKOUT_DETAIL_SCREEN_TEST_IDS.ADD_ERROR}>
+							{states.addErrorMessage}
+						</Text>
+					)}
+
 					<View style={styles.buttonsWrapper}>
 						{states.isEditMode ? (
 							<Button.Root
@@ -143,6 +162,7 @@ export const AddExerciseModal = ({
 						) : (
 							<Button.Root
 								disabled={!states.isFormValid}
+								isLoading={states.isAdding}
 								onPress={actions.handleAdd}
 								testID={
 									WORKOUT_DETAIL_SCREEN_TEST_IDS.ADD_CONFIRM_BUTTON
@@ -153,7 +173,8 @@ export const AddExerciseModal = ({
 
 						<Button.Root
 							variant="ghost"
-							onPress={onClose}
+							disabled={states.isAdding}
+							onPress={actions.handleClose}
 							testID={WORKOUT_DETAIL_SCREEN_TEST_IDS.ADD_CANCEL_BUTTON}>
 							<Button.Content>Cancelar</Button.Content>
 						</Button.Root>

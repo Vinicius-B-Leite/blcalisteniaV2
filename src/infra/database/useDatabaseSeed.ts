@@ -17,7 +17,7 @@ export const useDatabaseSeed = () => {
 	const seedExercises = async () => {
 		const existing = await exerciseRepo.getAllExercises({
 			limit: 999,
-			page: 1,
+			page: 0,
 			userId: null,
 		})
 		if (existing.items?.length > 0) return

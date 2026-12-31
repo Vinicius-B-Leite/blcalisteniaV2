@@ -47,6 +47,10 @@ export const createStyles = (theme: ThemeType) =>
 		bottomSection: {
 			gap: spacings.gap[16],
 		},
+		error: {
+			textAlign: "center",
+			color: theme.content["text-error"],
+		},
 		buttonsWrapper: {
 			gap: spacings.gap[8],
 		},

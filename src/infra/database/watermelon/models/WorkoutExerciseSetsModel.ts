@@ -1,4 +1,4 @@
-import { Model } from "@nozbe/watermelondb"
+import { Model, Relation } from "@nozbe/watermelondb"
 import { date, field, immutableRelation } from "@nozbe/watermelondb/decorators"
 import WorkoutExercisesModel from "./WorkoutExercisesModel"
 
@@ -12,5 +12,5 @@ export default class WorkoutExerciseSetsModel extends Model {
 	@date("updated_at") updatedAt!: Date
 
 	@immutableRelation("workout_exercises", "workout_exercise_id")
-	workoutExercise!: WorkoutExercisesModel
+	workoutExercise!: Relation<WorkoutExercisesModel>
 }

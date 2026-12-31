@@ -8,6 +8,7 @@ export namespace ExerciseCard {
 		musclesGroups: ExerciseModel["musclesGroups"]
 		bannerUrl?: ExerciseModel["bannerUrl"]
 		isSelected?: boolean
+		isInWorkout?: boolean
 		onAdd?: () => void
 		isCustom?: boolean
 		onEdit?: () => void

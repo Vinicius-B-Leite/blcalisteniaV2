@@ -48,6 +48,14 @@ export const stylesTheme = (theme: ThemeType) => {
 			borderRadius: radius.full,
 			backgroundColor: theme.surface.background,
 		},
+		inWorkoutText: {
+			color: theme.content["text-variant"],
+		},
+		// Ocupa o mesmo espaço do botão que substitui
+		inWorkoutIcon: {
+			borderColor: "transparent",
+			backgroundColor: "transparent",
+		},
 		actionsContainer: {
 			flexDirection: "row",
 			gap: spacings.gap[8],

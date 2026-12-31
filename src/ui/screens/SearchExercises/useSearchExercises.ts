@@ -3,6 +3,7 @@ import { useLocalSearchParams, useRouter } from "expo-router"
 import { useForm } from "react-hook-form"
 import { MuscleGroup } from "@/constants"
 import { ExerciseModel, useGetExercises, useDeleteExercise } from "@/domains/Exercise"
+import { useGetExercisesByWorkout } from "@/domains/WorkoutExercise"
 
 import { useDebounceValue } from "@/hooks"
 import { useAddWorkoutExerciseContext } from "@/providers/addWorkoutExercise"
@@ -36,17 +37,28 @@ export const useSearchExercises = () => {
 	const { addWorkoutExercise } = useAddWorkoutExerciseContext()
 	const { auth } = useAuth()
 
-	const { exercises, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } =
-		useGetExercises({
-			searchText: debouncedSearchText,
-			muscleGroup: selectedMuscleGroup ?? undefined,
-			onlyCustom,
-		})
+	const {
+		exercises,
+		isLoading: isExercisesLoading,
+		isFetchingNextPage,
+		hasNextPage,
+		fetchNextPage,
+	} = useGetExercises({
+		searchText: debouncedSearchText,
+		muscleGroup: selectedMuscleGroup ?? undefined,
+		onlyCustom,
+	})
+
+	const { workoutExercises, isLoading: isWorkoutExercisesLoading } =
+		useGetExercisesByWorkout(workoutId)
 
 	const { execute: deleteExercise, isLoading: isDeletingExercise } = useDeleteExercise()
 
 	const isCustomExercise = (exercise: ExerciseModel) =>
 		exercise.userId !== null && exercise.userId === auth?.id
+
+	const isExerciseInWorkout = (exercise: ExerciseModel) =>
+		workoutExercises.some(({ id }) => id === exercise.id)
 
 	const handleGoBack = () => {
 		router.back()
@@ -136,7 +148,7 @@ export const useSearchExercises = () => {
 			onlyCustom,
 			exercises,
 			selectedExercise,
-			isLoading,
+			isLoading: isExercisesLoading || isWorkoutExercisesLoading,
 			isFetchingNextPage,
 			hasNextPage,
 			isCreateModalVisible,
@@ -144,6 +156,7 @@ export const useSearchExercises = () => {
 			selectedExerciseToDelete,
 			isDeletingExercise,
 			isCustomExercise,
+			isExerciseInWorkout,
 			hasActiveFilter: debouncedSearchText !== "" || selectedMuscleGroup !== null,
 		},
 		actions: {

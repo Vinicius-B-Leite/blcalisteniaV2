@@ -18,52 +18,52 @@ import { WorkoutRepo } from "@/repos/Workout/implementations"
 export const WatermelonWorkoutExerciseRepo: IWorkoutExerciseRepo = {
 	addExercise: async (params, sets) => {
 		try {
-			let createdWorkoutExercise!: WorkoutExercisesModel
+			// A checagem fica na mesma escrita: dois pedidos seguidos entram em fila, e o
+			// segundo já encontra o exercício do primeiro
+			return await database.write(async () => {
+				const workoutExercises =
+					database.get<WorkoutExercisesModel>("workout_exercises")
 
-			await database.write(async () => {
-				createdWorkoutExercise = await database.collections
-					.get<WorkoutExercisesModel>("workout_exercises")
-					.create((record) => {
-						// @ts-ignore
-						record.workout.id = params.workoutId
-						// @ts-ignore
-						record.exercise.id = params.exerciseId
-					})
-			})
+				const existingCount = await workoutExercises
+					.query(
+						Q.where("workout_id", params.workoutId),
+						Q.where("exercise_id", params.exerciseId),
+						Q.where("deleted_at", null),
+					)
+					.fetchCount()
 
-			if (createdWorkoutExercise.id === undefined) {
-				throw new AppError({
-					message: "Ocorreu um erro ao criar o exercício do treino",
-					property: "workoutExercise",
-					statusCode: 500,
-				})
-			}
-
-			try {
-				for (const set of sets) {
-					await WorkoutExerciseSetRepo.addSet({
-						workoutExerciseId: createdWorkoutExercise.id,
-						reps: set.reps,
-						rest: set.rest,
+				if (existingCount > 0) {
+					throw new AppError({
+						message: "Este exercício já está no treino",
+						property: "exerciseId",
+						statusCode: 409,
 					})
 				}
-			} catch (error) {
-				throw new AppError({
-					message: "Ocorreu um erro ao criar os sets do exercício do treino",
-					property: "workoutExerciseSets",
-					statusCode: 500,
+
+				const workoutExercise = workoutExercises.prepareCreate((record) => {
+					record.workout.id = params.workoutId
+					record.exercise.id = params.exerciseId
 				})
-			}
 
-			const createdSets = await WorkoutExerciseSetRepo.getById(
-				createdWorkoutExercise.id,
-			)
+				const workoutExerciseSets = sets.map((set) =>
+					database
+						.get<WorkoutExerciseSetsModel>("workout_exercise_sets")
+						.prepareCreate((record) => {
+							record.workoutExercise.id = workoutExercise.id
+							record.reps = set.reps
+							record.rest = set.rest
+						}),
+				)
 
-			return {
-				...workoutExerciseAdapters.toDomain(createdWorkoutExercise),
-				sets: createdSets,
-			}
+				// Um único batch é uma única transação: ou grava tudo, ou nada
+				await database.batch(workoutExercise, ...workoutExerciseSets)
+
+				return workoutExerciseAdapters.toDomain(workoutExercise)
+			})
 		} catch (error) {
+			if (error instanceof AppError) {
+				throw error
+			}
 			throw new AppError({
 				message: "Ocorreu um erro ao criar o exercício do treino",
 				property: "workoutExercise",

@@ -15,6 +15,7 @@ export function ExerciseCard({
 	bannerUrl,
 	onAdd,
 	isSelected = false,
+	isInWorkout = false,
 	isCustom = false,
 	onEdit,
 	onDelete,
@@ -47,8 +48,6 @@ export function ExerciseCard({
 		return <Skeleton style={styles.loadingItem} />
 	}
 
-	const toggleTestID = SEARCH_EXERCISES_SCREEN_TEST_IDS.TOGGLE_EXERCISE_BUTTON({ id })
-
 	return (
 		<View
 			style={styles.container}
@@ -61,10 +60,23 @@ export function ExerciseCard({
 						resizeMode="cover"
 					/>
 				)}
-				<View style={styles.textContainer}>
+				<View
+					style={styles.textContainer}
+					accessible={isInWorkout}
+					accessibilityLabel={
+						isInWorkout ? `${name}, já está no treino` : undefined
+					}
+					testID={
+						isInWorkout
+							? SEARCH_EXERCISES_SCREEN_TEST_IDS.EXERCISE_ITEM_IN_WORKOUT({
+									id,
+								})
+							: undefined
+					}>
 					<Text
 						variant="body-small-bold"
 						numberOfLines={1}
+						style={isInWorkout && styles.inWorkoutText}
 						testID={SEARCH_EXERCISES_SCREEN_TEST_IDS.EXERCISE_ITEM_NAME({
 							id,
 						})}>
@@ -73,10 +85,11 @@ export function ExerciseCard({
 					<Text
 						variant="body-small-reg"
 						numberOfLines={1}
+						style={isInWorkout && styles.inWorkoutText}
 						testID={SEARCH_EXERCISES_SCREEN_TEST_IDS.EXERCISE_ITEM_MUSCLES({
 							id,
 						})}>
-						{musclesGroupsLabels}
+						{isInWorkout ? "Já está no treino" : musclesGroupsLabels}
 					</Text>
 				</View>
 			</View>
@@ -106,22 +119,32 @@ export function ExerciseCard({
 						)}
 					</>
 				)}
-				<Pressable.Root onPress={onAdd} testID={toggleTestID}>
-					<Animated.View
-						style={[
-							styles.iconButton,
-							{
-								backgroundColor: states.backgroundColor,
-								transform: [{ rotate: states.rotation }],
-							},
-						]}>
-						<Icon
-							name={"plus"}
-							size={20}
-							variant={isSelected ? "brand" : "default"}
-						/>
-					</Animated.View>
-				</Pressable.Root>
+				{isInWorkout ? (
+					<View style={[styles.iconButton, styles.inWorkoutIcon]}>
+						<Icon name="check" size={20} variant="secondary" />
+					</View>
+				) : (
+					<Pressable.Root
+						onPress={onAdd}
+						testID={SEARCH_EXERCISES_SCREEN_TEST_IDS.TOGGLE_EXERCISE_BUTTON({
+							id,
+						})}>
+						<Animated.View
+							style={[
+								styles.iconButton,
+								{
+									backgroundColor: states.backgroundColor,
+									transform: [{ rotate: states.rotation }],
+								},
+							]}>
+							<Icon
+								name={"plus"}
+								size={20}
+								variant={isSelected ? "brand" : "default"}
+							/>
+						</Animated.View>
+					</Pressable.Root>
+				)}
 			</View>
 		</View>
 	)

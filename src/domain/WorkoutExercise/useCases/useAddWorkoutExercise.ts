@@ -3,7 +3,6 @@ import { useWorkoutExerciseRepo, workoutExerciseQueryKeys } from "@/repos/Workou
 import { useQueryCache } from "@/infra/services"
 import { WorkoutExerciseSetModel } from "@/domains/WorkoutExerciseSet"
 import { WorkoutExerciseModel } from "../WorkoutExerciseModel"
-import { handleError } from "@/utils"
 
 type AddWorkoutExerciseParams = {
 	exerciseId: string
@@ -11,11 +10,13 @@ type AddWorkoutExerciseParams = {
 	sets: Omit<WorkoutExerciseSetModel, "id" | "workoutExerciseId">[]
 }
 
+// Sem o handleError padrão: a tela decide onde mostrar a falha, porque o toast
+// ficaria escondido atrás do modal de adicionar.
 export const useAddWorkoutExercise = () => {
 	const workoutExerciseRepo = useWorkoutExerciseRepo()
 	const queryCacheService = useQueryCache()
 
-	const { execute, isLoading } = useAppMutation<
+	const { execute, isLoading, error, reset } = useAppMutation<
 		WorkoutExerciseModel,
 		AddWorkoutExerciseParams
 	>({
@@ -28,10 +29,7 @@ export const useAddWorkoutExercise = () => {
 				[workoutExerciseQueryKeys.byWorkoutIdWithSets, { workoutId }],
 			])
 		},
-		onError: (err) => {
-			handleError(err, "Ocorreu um erro ao adicionar o exercício ao treino")
-		},
 	})
 
-	return { execute, isLoading }
+	return { execute, isLoading, error, reset }
 }

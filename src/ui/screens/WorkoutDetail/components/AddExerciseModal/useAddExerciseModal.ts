@@ -7,8 +7,24 @@ import { useRouter } from "expo-router"
 import { useAddWorkoutExerciseContext } from "@/providers/addWorkoutExercise"
 import { FormSchema, schema } from "./schema"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useCallback, useEffect } from "react"
+import { useCallback, useEffect, useRef } from "react"
+import { AccessibilityInfo, Platform } from "react-native"
 import { useForm } from "react-hook-form"
+import { AppError } from "@/errors"
+
+const EMPTY_FORM: FormSchema = {
+	exerciseName: "",
+	series: "",
+	reps: "",
+	rest: "",
+}
+
+const getAddErrorMessage = (error: unknown) => {
+	const isDuplicate = error instanceof AppError && error.statusCode === 409
+	return isDuplicate
+		? "Este exercício já está no treino."
+		: "Erro ao adicionar. Tente de novo."
+}
 
 export const useAddExerciseModal = ({
 	workoutId,
@@ -24,34 +40,48 @@ export const useAddExerciseModal = ({
 
 	const { currentWorkoutExercises, resetCurrentWorkoutExercise } =
 		useAddWorkoutExerciseContext()
-	const { execute: addExercise } = useAddWorkoutExercise()
+	const {
+		execute: addExercise,
+		isLoading: isAdding,
+		error: addError,
+		reset: resetAddError,
+	} = useAddWorkoutExercise()
 	const { execute: updateSets, isLoading: isUpdateLoading } =
 		useUpdateWorkoutExerciseSets()
 
 	const { exercisesWithSets } = useGetExercisesWithSetsByWorkout(workoutId)
 	const editExercise = isEditMode
-		? exercisesWithSets.find(
-				(e) =>
-					e.workoutExerciseId === workoutExerciseId ||
-					e.id === workoutExerciseId,
-			)
+		? exercisesWithSets.find((e) => e.workoutExerciseId === workoutExerciseId)
 		: undefined
 
-	const seriesRepsRest = {
-		series: "",
-		reps: "",
-		rest: "",
-	}
+	const addErrorMessage = addError ? getAddErrorMessage(addError) : null
+	// O carregamento só desabilita o botão no próximo render: segura o segundo toque
+	const isAddLockedRef = useRef(false)
+
 	const form = useForm<FormSchema>({
 		resolver: zodResolver(schema),
 		mode: "onChange",
-		defaultValues: {
-			exerciseName: "",
-			...seriesRepsRest,
-		},
+		defaultValues: EMPTY_FORM,
 	})
 
-	const handleAdd = form.handleSubmit(async (formValues) => {
+	const close = () => {
+		form.reset(EMPTY_FORM)
+		resetAddError()
+		resetCurrentWorkoutExercise()
+		onClose()
+	}
+
+	const announceAddError = (error: unknown) => {
+		// No Android, quem anuncia é o accessibilityLiveRegion, que o iOS não tem
+		if (Platform.OS !== "ios") return
+		AccessibilityInfo.announceForAccessibility(getAddErrorMessage(error))
+	}
+
+	// Um toque que chega logo depois de fechar encontra o formulário já limpo. Validar
+	// assim deixaria os erros à mostra na próxima abertura
+	const isReadyToSubmit = () => schema.safeParse(form.getValues()).success
+
+	const submitAdd = form.handleSubmit(async (formValues) => {
 		if (!currentWorkoutExercises?.id) return
 
 		const seriesCount = Number(formValues.series) ?? 1
@@ -65,14 +95,13 @@ export const useAddExerciseModal = ({
 				workoutId: workoutId,
 				sets: sets,
 			})
-			form.reset()
-			onClose()
-		} catch {
-			// Error handled via useAddWorkoutExercise onError callback
+			close()
+		} catch (error) {
+			announceAddError(error)
 		}
 	})
 
-	const handleSave = form.handleSubmit(async (formValues) => {
+	const submitSave = form.handleSubmit(async (formValues) => {
 		if (!workoutExerciseId) return
 
 		const seriesCount = Number(formValues.series) ?? 1
@@ -82,15 +111,30 @@ export const useAddExerciseModal = ({
 		}))
 		try {
 			await updateSets({ workoutExerciseId, sets })
-			form.reset()
-			onClose()
+			close()
 		} catch {
 			// Error handled via useUpdateWorkoutExerciseSets onError callback
 		}
 	})
 
-	const handleSearchExercises = (onClose: () => void) => {
-		onClose()
+	const handleAdd = async () => {
+		if (isAddLockedRef.current || !isReadyToSubmit()) return
+		isAddLockedRef.current = true
+		try {
+			await submitAdd()
+		} finally {
+			isAddLockedRef.current = false
+		}
+	}
+
+	const handleSave = async () => {
+		if (!isReadyToSubmit()) return
+		await submitSave()
+	}
+
+	const handleSearchExercises = () => {
+		if (isAddLockedRef.current) return
+		close()
 		router.push({
 			pathname: "/(application)/workout/[workoutId]/searchExercises",
 			params: { workoutId: workoutId },
@@ -98,24 +142,16 @@ export const useAddExerciseModal = ({
 	}
 
 	const handleClose = () => {
-		form.reset()
-		resetCurrentWorkoutExercise()
-		onClose()
+		// Durante a gravação o modal fica aberto: é nele que o resultado aparece
+		if (isAddLockedRef.current) return
+		close()
 	}
 
 	const applyInitialValuesOnCreateMode = useCallback(() => {
 		if (isEditMode) return
-		if (currentWorkoutExercises) {
-			form.reset({
-				exerciseName: currentWorkoutExercises.name,
-				...seriesRepsRest,
-			})
-			return
-		}
-
 		form.reset({
-			exerciseName: "",
-			...seriesRepsRest,
+			...EMPTY_FORM,
+			exerciseName: currentWorkoutExercises?.name ?? "",
 		})
 	}, [currentWorkoutExercises])
 
@@ -128,7 +164,7 @@ export const useAddExerciseModal = ({
 			reps: sets.length > 0 ? String(sets[0].reps) : "",
 			rest: sets.length > 0 ? String(sets[0].rest) : "",
 		})
-	}, [editExercise?.workoutExerciseId ?? editExercise?.id])
+	}, [editExercise?.workoutExerciseId])
 
 	useEffect(() => {
 		applyInitialValuesOnCreateMode()
@@ -144,8 +180,10 @@ export const useAddExerciseModal = ({
 
 		states: {
 			isFormValid,
+			isAdding,
 			isUpdateLoading,
 			isEditMode,
+			addErrorMessage,
 		},
 		actions: {
 			handleSearchExercises,

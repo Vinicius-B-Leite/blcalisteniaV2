@@ -57,6 +57,7 @@ export const SearchExercises = () => {
 							musclesGroups={item.musclesGroups}
 							bannerUrl={item.bannerUrl}
 							isSelected={states.selectedExercise?.id === item.id}
+							isInWorkout={states.isExerciseInWorkout(item)}
 							onAdd={() => actions.handleToggleExercise(item)}
 							isCustom={states.isCustomExercise(item)}
 							onEdit={

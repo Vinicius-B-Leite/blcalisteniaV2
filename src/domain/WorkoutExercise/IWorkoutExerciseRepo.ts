@@ -6,6 +6,8 @@ import {
 import { ExerciseModel } from "../Exercise"
 
 export interface IWorkoutExerciseRepo {
+	// Recusa com AppError 409 um exercício que já está no treino. Grava o exercício e as
+	// séries, na ordem recebida, ou não grava nada.
 	addExercise(
 		params: Omit<WorkoutExerciseModel, "id">,
 		sets: Omit<WorkoutExerciseSetModel, "id" | "workoutExerciseId">[],

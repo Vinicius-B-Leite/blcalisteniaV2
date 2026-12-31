@@ -1,5 +1,5 @@
 import { MuscleGroup } from "@/constants"
-import { Model } from "@nozbe/watermelondb"
+import { Model, Relation } from "@nozbe/watermelondb"
 import { date, immutableRelation, text } from "@nozbe/watermelondb/decorators"
 import ExercisesModel from "./ExercisesModel"
 import WorkoutsModel from "./WorkoutsModel"
@@ -11,6 +11,6 @@ export default class WorkoutExercisesModel extends Model {
 	@date("created_at") createdAt!: Date
 	@date("updated_at") updatedAt!: Date
 
-	@immutableRelation("workouts", "workout_id") workout!: WorkoutsModel
-	@immutableRelation("exercises", "exercise_id") exercise!: ExercisesModel
+	@immutableRelation("workouts", "workout_id") workout!: Relation<WorkoutsModel>
+	@immutableRelation("exercises", "exercise_id") exercise!: Relation<ExercisesModel>
 }

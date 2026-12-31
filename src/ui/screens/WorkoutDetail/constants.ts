@@ -8,11 +8,14 @@ export const WORKOUT_DETAIL_SCREEN_TEST_IDS = {
 	START_WORKOUT_BUTTON: `${prefix}-start-workout-button`,
 	EXERCISE_LIST: `${prefix}-exercise-list`,
 	SEARCH_EXERCISES_BUTTON: `${prefix}-search-exercises-button`,
+	SELECTED_EXERCISE_INPUT: `${prefix}-selected-exercise-input`,
+	SELECTED_EXERCISE_ERROR: `${prefix}-selected-exercise-error`,
 	SERIES_INPUT: `${prefix}-series-input`,
 	REPS_INPUT: `${prefix}-reps-input`,
 	REST_INPUT: `${prefix}-rest-input`,
 	ADD_CONFIRM_BUTTON: `${prefix}-add-confirm-button`,
 	ADD_CANCEL_BUTTON: `${prefix}-add-cancel-button`,
+	ADD_ERROR: `${prefix}-add-error`,
 	EDIT_EXERCISE_BUTTON: ({ id }: { id: string }) =>
 		`${prefix}-edit-exercise-button-${id}`,
 	DELETE_EXERCISE_BUTTON: ({ id }: { id: string }) =>

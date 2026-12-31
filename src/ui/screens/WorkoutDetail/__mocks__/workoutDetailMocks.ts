@@ -67,8 +67,37 @@ const exercisesWithSets: (ExerciseModel & {
 	},
 ]
 
+// O mesmo exercício duas vezes no treino, de antes de a duplicata ser recusada
+const duplicatedExercise = [
+	exercisesWithSets[0],
+	{
+		...exercisesWithSets[0],
+		id: "we-1-copy",
+		sets: [{ id: "set-3", workoutExerciseId: "we-1-copy", reps: 5, rest: 30 }],
+	},
+]
+
+const catalog: ExerciseModel[] = [
+	{
+		id: "exercise-1",
+		name: "Flexão de braço",
+		musclesGroups: ["chest"],
+		bannerUrl: null,
+		userId: null,
+	},
+	{
+		id: "exercise-2",
+		name: "Supino",
+		musclesGroups: ["chest"],
+		bannerUrl: null,
+		userId: null,
+	},
+]
+
 export const workoutDetailMocks = {
 	workout,
 	exercises,
 	exercisesWithSets,
+	duplicatedExercise,
+	catalog,
 }

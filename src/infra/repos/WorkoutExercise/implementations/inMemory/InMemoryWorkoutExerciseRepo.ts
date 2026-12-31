@@ -16,6 +16,19 @@ let setIdCounter = 1
 export const InMemoryWorkoutExerciseRepo: IWorkoutExerciseRepo & ITestableRepository = {
 	addExercise: async (params, sets) => {
 		try {
+			const isAlreadyInWorkout = store.some(
+				(e) =>
+					e.workoutId === params.workoutId &&
+					e.exerciseId === params.exerciseId,
+			)
+			if (isAlreadyInWorkout) {
+				throw new AppError({
+					message: "Este exercício já está no treino",
+					property: "exerciseId",
+					statusCode: 409,
+				})
+			}
+
 			const id = String(idCounter++)
 			const createdSets: WorkoutExerciseSetModel[] = sets.map((set) => ({
 				...set,
@@ -26,6 +39,9 @@ export const InMemoryWorkoutExerciseRepo: IWorkoutExerciseRepo & ITestableReposi
 			store.push(newEntry)
 			return newEntry
 		} catch (error) {
+			if (error instanceof AppError) {
+				throw error
+			}
 			throw new AppError({
 				message: "Ocorreu um erro ao criar o exercício do treino",
 				property: "workoutExercise",
@@ -36,9 +52,12 @@ export const InMemoryWorkoutExerciseRepo: IWorkoutExerciseRepo & ITestableReposi
 
 	getExercisesByWorkout: async (workoutId) => {
 		try {
-			return store.filter(
-				(e) => e.workoutId === workoutId,
-			) as unknown as ExerciseModel[]
+			return store
+				.filter((e) => e.workoutId === workoutId)
+				.map((entry) => ({
+					...(entry as unknown as ExerciseModel),
+					id: entry.exerciseId,
+				}))
 		} catch (error) {
 			throw new AppError({
 				message: "Ocorreu um erro ao buscar os exercícios do treino",
@@ -53,6 +72,7 @@ export const InMemoryWorkoutExerciseRepo: IWorkoutExerciseRepo & ITestableReposi
 			const entries = store.filter((e) => e.workoutId === workoutId)
 			return entries.map((entry) => ({
 				...(entry as unknown as ExerciseWithWorkoutSetsModel),
+				id: entry.exerciseId,
 				workoutExerciseId: entry.id,
 			}))
 		} catch (error) {

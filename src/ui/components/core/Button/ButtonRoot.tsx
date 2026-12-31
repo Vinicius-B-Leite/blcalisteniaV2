@@ -8,21 +8,25 @@ export const ButtonRoot = ({
 	children,
 	variant = "primary",
 	style,
+	disabled,
+	isLoading,
 	...props
 }: Button.RootProps) => {
 	const { theme } = useAppTheme()
 
 	const variants = buttonVariants(theme)
 
+	const isDisabled = disabled || isLoading
+
 	let currentVariant = variants[variant]
-	if (props.disabled || props.isLoading) {
-		currentVariant = variants["disabled"]
+	if (isDisabled) {
+		currentVariant = variants[variant === "ghost" ? "ghostDisabled" : "disabled"]
 	}
 
 	return (
-		<ButtonProvider value={{ variant: currentVariant, isLoading: props.isLoading }}>
+		<ButtonProvider value={{ variant: currentVariant, isLoading }}>
 			<TouchableOpacity
-				disabled={props.disabled || props.isLoading}
+				disabled={isDisabled}
 				activeOpacity={0.8}
 				style={[currentVariant.root, style]}
 				{...props}>

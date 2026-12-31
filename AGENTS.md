@@ -65,6 +65,7 @@ ScreenName/
 - **Nunca use `any`** — sempre tipar explicitamente
 - Nunca pule camadas da arquitetura (UI não acessa repo diretamente, etc.)
 - **Ordem de implementação de features: Domain → Infra → UI** — nunca comece pela UI
+- **Evite criar `useState` sem necessidade** — cada estado novo gera re-renders. Antes de criar, veja se o valor já existe ou pode ser calculado no render: erro e carregamento vêm da mutation/query, campos e validação vêm do formulário. Se o valor não aparece na tela, use `useRef`
 - Estilos são sempre factories temáticas: `export const stylesTheme = (theme: ThemeType) => StyleSheet.create({...})`
 - Tokens de espaçamento: `spacings.gap[N]`, `spacings.padding[N]`, `spacings.margin[N]`, `radius[N]`
 

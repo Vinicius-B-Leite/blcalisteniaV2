@@ -1,11 +1,20 @@
 import { act, asTestableRepository, fireEvent, render, screen, waitFor } from "@/tests"
 import { SearchExercises } from "../SearchExercises"
 import { SEARCH_EXERCISES_SCREEN_TEST_IDS } from "../constants"
+import { CREATE_EXERCISE_MODAL_TEST_IDS } from "../components/CreateExerciseModal/constants"
+import { WorkoutDetail } from "@/screens/WorkoutDetail"
+import { WORKOUT_DETAIL_SCREEN_TEST_IDS } from "@/screens/WorkoutDetail/constants"
+import { defaultExercises as catalog } from "@/constants"
+import { useDatabaseSeed } from "@/infra/database/useDatabaseSeed"
 import { ExerciseRepo } from "@/repos/Exercise"
 import { AuthRepo } from "@/repos/Auth"
+import { WorkoutRepo } from "@/repos/Workout"
+import { WorkoutExerciseRepo } from "@/repos/WorkoutExercise"
 import { searchExercisesMocks } from "../__mocks__/searchExercisesMocks"
 import { queryClient } from "@/infra/services/queryCache/implementations/reactQuery/ReactQueryProvider"
-import { useRouter } from "expo-router"
+import { useLocalSearchParams, useRouter } from "expo-router"
+import { PropsWithChildren } from "react"
+import { Image } from "react-native"
 import { TOAST_ROOT_TEST_ID, TOAST_MESSAGE_TEST_ID } from "@/components/core/Toast"
 
 const mockBack = jest.fn()
@@ -14,9 +23,17 @@ jest.mocked(useRouter).mockReturnValue({
 	back: mockBack,
 } as unknown as ReturnType<typeof useRouter>)
 
+const { workout, squatInWorkout, squatInWorkoutCopy, squatInOtherWorkout, squatNamesake } =
+	searchExercisesMocks
+const [squat, pullUp] = searchExercisesMocks.defaultExercises
+
+jest.mocked(useLocalSearchParams).mockReturnValue({ workoutId: workout.id })
+
 describe("Search Exercises Screen (Integration)", () => {
 	beforeEach(async () => {
 		await asTestableRepository(ExerciseRepo).clear()
+		await asTestableRepository(WorkoutExerciseRepo).clear()
+		await asTestableRepository(WorkoutRepo).clear()
 		await AuthRepo.logout()
 		queryClient.clear()
 		jest.clearAllMocks()
@@ -709,6 +726,215 @@ describe("Search Exercises Screen (Integration)", () => {
 		})
 	})
 
+	describe("exercises already in the workout", () => {
+		beforeEach(async () => {
+			await asTestableRepository(ExerciseRepo).seed(
+				searchExercisesMocks.defaultExercises,
+			)
+		})
+
+		it("should mark the exercise in the workout and keep the others selectable", async () => {
+			await asTestableRepository(WorkoutExerciseRepo).seed([squatInWorkout])
+
+			render(<SearchExercises />)
+			await waitForItemCount(5)
+
+			expectInWorkout(squat.id)
+			expect(getInWorkoutItem(squat.id).props.accessibilityLabel).toBe(
+				"Agachamento, já está no treino",
+			)
+			expectAvailable(pullUp.id)
+			toggleExercise(pullUp.id)
+			expectAddButtonEnabled()
+		})
+
+		it("should keep available an exercise that is only in another workout", async () => {
+			await asTestableRepository(WorkoutExerciseRepo).seed([squatInOtherWorkout])
+
+			render(<SearchExercises />)
+			await waitForItemCount(5)
+
+			expectAvailable(squat.id)
+		})
+
+		it("should keep available an exercise with the same name of one in the workout", async () => {
+			await asTestableRepository(ExerciseRepo).seed([squatNamesake])
+			await asTestableRepository(WorkoutExerciseRepo).seed([squatInWorkout])
+
+			render(<SearchExercises />)
+			await waitForItemCount(6)
+
+			expectInWorkout(squat.id)
+			expectAvailable(squatNamesake.id)
+		})
+
+		it("should mark a custom exercise and still allow editing and deleting it", async () => {
+			const custom = await createCustomExerciseInWorkout()
+
+			render(<SearchExercises />)
+			await waitForItemCount(6)
+			expectInWorkout(custom.id)
+
+			await renameExercise(custom.id, "Nome novo")
+			await waitFor(() => {
+				expect(
+					screen.getByTestId(
+						SEARCH_EXERCISES_SCREEN_TEST_IDS.EXERCISE_ITEM_NAME({
+							id: custom.id,
+						}),
+					).props.children,
+				).toBe("Nome novo")
+			})
+			expectInWorkout(custom.id)
+
+			const { confirmBtn } = await openDeleteModal(custom.id)
+			await act(async () => {
+				fireEvent.press(confirmBtn)
+			})
+			await waitForItemCount(5)
+		})
+
+		it("should keep the mark when searching and filtering, without reading the workout again", async () => {
+			await asTestableRepository(WorkoutExerciseRepo).seed([squatInWorkout])
+			const getExercisesByWorkout = jest.spyOn(
+				WorkoutExerciseRepo,
+				"getExercisesByWorkout",
+			)
+
+			render(<SearchExercises />)
+			await waitForItemCount(5)
+
+			fireEvent.changeText(
+				screen.getByTestId(SEARCH_EXERCISES_SCREEN_TEST_IDS.SEARCH_INPUT),
+				"Agacha",
+			)
+			await waitForItemCount(1)
+			expectInWorkout(squat.id)
+
+			fireEvent.changeText(
+				screen.getByTestId(SEARCH_EXERCISES_SCREEN_TEST_IDS.SEARCH_INPUT),
+				"",
+			)
+			await waitForItemCount(5)
+			pressChip("legs")
+			await waitForItemCount(1)
+			expectInWorkout(squat.id)
+
+			expect(getExercisesByWorkout).toHaveBeenCalledTimes(1)
+		})
+
+		it("should mark an exercise loaded in the second page", async () => {
+			await seedManyExercises("other-user", 16, 0)
+			const lastExercise = await ExerciseRepo.createExercise({
+				...squatNamesake,
+				name: "Zancada",
+			})
+			await asTestableRepository(WorkoutExerciseRepo).seed([
+				{ ...squatInWorkout, exerciseId: lastExercise.id },
+			])
+
+			render(<SearchExercises />)
+			await waitForItemCount(20)
+			expect(queryInWorkoutItem(lastExercise.id)).toBeFalsy()
+
+			await triggerEndReached()
+			await waitForItemCount(22)
+
+			expectInWorkout(lastExercise.id)
+		})
+
+		it("should stay loading until the exercises of the workout are read", async () => {
+			await asTestableRepository(WorkoutExerciseRepo).seed([squatInWorkout])
+			const { getExercisesByWorkout } = WorkoutExerciseRepo
+			let release = () => {}
+			const released = new Promise<void>((resolve) => {
+				release = resolve
+			})
+			jest.spyOn(WorkoutExerciseRepo, "getExercisesByWorkout").mockImplementationOnce(
+				async (workoutId) => {
+					await released
+					return getExercisesByWorkout(workoutId)
+				},
+			)
+
+			render(<SearchExercises />)
+			await waitFor(() => {
+				expect(queryClient.isFetching({ queryKey: ["exercises"] })).toBe(0)
+			})
+			expect(
+				screen.getByTestId(SEARCH_EXERCISES_SCREEN_TEST_IDS.LOADING_STATE),
+			).toBeTruthy()
+
+			await act(async () => release())
+			await waitForItemCount(5)
+			expectInWorkout(squat.id)
+		})
+
+		it("should open the list without marks when the exercises of the workout cannot be read", async () => {
+			await asTestableRepository(WorkoutExerciseRepo).seed([squatInWorkout])
+			jest.spyOn(
+				WorkoutExerciseRepo,
+				"getExercisesByWorkout",
+			).mockRejectedValueOnce(new Error("Falha simulada"))
+
+			render(<SearchExercises />)
+			await waitForItemCount(5)
+
+			expect(screen.getByTestId(TOAST_MESSAGE_TEST_ID).props.children).toBe(
+				"Ocorreu um erro ao buscar os exercícios do treino",
+			)
+			expectAvailable(squat.id)
+			toggleExercise(squat.id)
+			expectAddButtonEnabled()
+		})
+
+		it("should release a duplicated exercise only when its last copy is removed", async () => {
+			await asTestableRepository(WorkoutRepo).seed([workout])
+			await asTestableRepository(WorkoutExerciseRepo).seed([
+				squatInWorkout,
+				squatInWorkoutCopy,
+			])
+
+			render(
+				<>
+					<WorkoutDetail />
+					<SearchExercises />
+				</>,
+			)
+			await waitForItemCount(5)
+			expectInWorkout(squat.id)
+
+			await removeFromWorkout(squatInWorkout.id)
+			expectInWorkout(squat.id)
+
+			await removeFromWorkout(squatInWorkoutCopy.id)
+			await waitFor(() => expect(isMarked(squat.id)).toBe(false))
+			expectAvailable(squat.id)
+		})
+	})
+
+	it("should show each default exercise only once after opening the app twice", async () => {
+		// O mock do jest-expo não segue a assinatura do getSize desta versão do RN
+		jest.spyOn(Image, "getSize").mockImplementation((_uri, onSuccess) => {
+			onSuccess?.(320, 240)
+			return Promise.resolve({ width: 320, height: 240 })
+		})
+		const openApp = () =>
+			render(
+				<AppStart>
+					<SearchExercises />
+				</AppStart>,
+			)
+
+		openApp()
+		await waitForItemCount(catalog.length)
+
+		screen.unmount()
+		queryClient.clear()
+		openApp()
+		await waitForItemCount(catalog.length)
+	})
+
 	describe("error handling", () => {
 		it("should show error toast when deleting an exercise fails (natural error)", async () => {
 			const { created } = await seedCustomExercise()
@@ -734,6 +960,105 @@ describe("Search Exercises Screen (Integration)", () => {
 })
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
+
+// Cadastra o catálogo antes de abrir a tela, como o layout raiz do app
+function AppStart({ children }: PropsWithChildren) {
+	const { isSeeding } = useDatabaseSeed()
+	return isSeeding ? null : children
+}
+
+function getInWorkoutItem(id: string) {
+	return screen.getByTestId(
+		SEARCH_EXERCISES_SCREEN_TEST_IDS.EXERCISE_ITEM_IN_WORKOUT({ id }),
+	)
+}
+
+function queryInWorkoutItem(id: string) {
+	return screen.queryByTestId(
+		SEARCH_EXERCISES_SCREEN_TEST_IDS.EXERCISE_ITEM_IN_WORKOUT({ id }),
+	)
+}
+
+function isMarked(id: string) {
+	return queryInWorkoutItem(id) !== null
+}
+
+function queryToggleButton(id: string) {
+	return screen.queryByTestId(
+		SEARCH_EXERCISES_SCREEN_TEST_IDS.TOGGLE_EXERCISE_BUTTON({ id }),
+	)
+}
+
+function expectInWorkout(id: string) {
+	expect(queryInWorkoutItem(id)).toBeTruthy()
+	expect(queryToggleButton(id)).toBeFalsy()
+}
+
+function expectAvailable(id: string) {
+	expect(queryInWorkoutItem(id)).toBeFalsy()
+	expect(queryToggleButton(id)).toBeTruthy()
+}
+
+function toggleExercise(id: string) {
+	fireEvent.press(
+		screen.getByTestId(
+			SEARCH_EXERCISES_SCREEN_TEST_IDS.TOGGLE_EXERCISE_BUTTON({ id }),
+		),
+	)
+}
+
+function expectAddButtonEnabled() {
+	expect(
+		screen.getByTestId(SEARCH_EXERCISES_SCREEN_TEST_IDS.ADD_BUTTON).props
+			.accessibilityState?.disabled,
+	).toBeFalsy()
+}
+
+async function createCustomExerciseInWorkout() {
+	const user = await AuthRepo.signInAnonymous({ name: "Test User" })
+	const custom = await ExerciseRepo.createExercise({
+		...searchExercisesMocks.userExercisesBase[0],
+		userId: user.id,
+	})
+	await asTestableRepository(WorkoutExerciseRepo).seed([
+		{ ...squatInWorkout, exerciseId: custom.id },
+	])
+	return custom
+}
+
+async function renameExercise(id: string, name: string) {
+	fireEvent.press(
+		screen.getByTestId(SEARCH_EXERCISES_SCREEN_TEST_IDS.EDIT_EXERCISE_BUTTON({ id })),
+	)
+	fireEvent.changeText(
+		await screen.findByTestId(CREATE_EXERCISE_MODAL_TEST_IDS.NAME_INPUT),
+		name,
+	)
+	await waitFor(() => {
+		expect(
+			screen.getByTestId(CREATE_EXERCISE_MODAL_TEST_IDS.SUBMIT_BUTTON).props
+				.accessibilityState?.disabled,
+		).toBeFalsy()
+	})
+	await act(async () => {
+		fireEvent.press(screen.getByTestId(CREATE_EXERCISE_MODAL_TEST_IDS.SUBMIT_BUTTON))
+	})
+}
+
+async function removeFromWorkout(workoutExerciseId: string) {
+	const deleteButtonId = WORKOUT_DETAIL_SCREEN_TEST_IDS.DELETE_EXERCISE_BUTTON({
+		id: workoutExerciseId,
+	})
+	fireEvent.press(await screen.findByTestId(deleteButtonId))
+	const confirmButton = await screen.findByTestId(
+		WORKOUT_DETAIL_SCREEN_TEST_IDS.DELETE_EXERCISE_CONFIRM_BUTTON,
+	)
+	await act(async () => {
+		fireEvent.press(confirmButton)
+	})
+	// Conta os elementos: imprimir o elemento na falha é lento e esgotaria o waitFor
+	await waitFor(() => expect(screen.queryAllByTestId(deleteButtonId).length).toBe(0))
+}
 
 function waitForItemCount(count: number) {
 	return waitFor(() => {

@@ -48,7 +48,7 @@ export const WorkoutDetail = () => {
 			<FlatList
 				testID={WORKOUT_DETAIL_SCREEN_TEST_IDS.EXERCISE_LIST}
 				data={state.exercises}
-				keyExtractor={(item) => item.id}
+				keyExtractor={(item) => item.workoutExerciseId}
 				showsVerticalScrollIndicator={false}
 				ListHeaderComponentStyle={styles.listHeader}
 				ListHeaderComponent={

@@ -6,6 +6,8 @@ export const SEARCH_EXERCISES_SCREEN_TEST_IDS = {
 	EXERCISE_ITEM_NAME: ({ id }: { id: string }) => `${prefix}-exercise-item-name-${id}`,
 	EXERCISE_ITEM_MUSCLES: ({ id }: { id: string }) =>
 		`${prefix}-exercise-item-muscles-${id}`,
+	EXERCISE_ITEM_IN_WORKOUT: ({ id }: { id: string }) =>
+		`${prefix}-exercise-item-in-workout-${id}`,
 	SEARCH_INPUT: `${prefix}-search-input`,
 	CATEGORY_CHIP: ({ muscleGroup }: { muscleGroup: string }) =>
 		`${prefix}-category-chip-${muscleGroup}`,
