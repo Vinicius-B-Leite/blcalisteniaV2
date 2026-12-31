@@ -22,7 +22,7 @@ export const useCreateWorkoutSession = () => {
 			if (!auth) throw new Error("Sessão de treino sem usuário logado")
 
 			const { workoutImageUrl } = variables
-			return workoutSessionRepo.createSession({
+			return await workoutSessionRepo.createSession({
 				...variables,
 				userId: auth.id,
 				workoutImageUrl:

@@ -30,11 +30,9 @@ export const SearchExercises = () => {
 					testID={SEARCH_EXERCISES_SCREEN_TEST_IDS.LOADING_STATE}
 					contentContainerStyle={styles.content}
 					showsVerticalScrollIndicator={false}>
-					{Array(6)
-						.fill(null)
-						.map((_, index) => (
-							<Skeleton key={index} style={styles.loadingItem} />
-						))}
+					{Array.from({ length: 6 }, (_, index) => (
+						<Skeleton key={index} style={styles.loadingItem} />
+					))}
 				</ScrollView>
 			) : (
 				<FlatList

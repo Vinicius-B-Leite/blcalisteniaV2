@@ -84,7 +84,7 @@ export const useAddExerciseModal = ({
 	const submitAdd = form.handleSubmit(async (formValues) => {
 		if (!currentWorkoutExercises?.id) return
 
-		const seriesCount = Number(formValues.series) ?? 1
+		const seriesCount = Number(formValues.series)
 		const sets = Array.from({ length: seriesCount }, () => ({
 			reps: Number(formValues.reps),
 			rest: Number(formValues.rest),
@@ -104,7 +104,7 @@ export const useAddExerciseModal = ({
 	const submitSave = form.handleSubmit(async (formValues) => {
 		if (!workoutExerciseId) return
 
-		const seriesCount = Number(formValues.series) ?? 1
+		const seriesCount = Number(formValues.series)
 		const sets = Array.from({ length: seriesCount }, () => ({
 			reps: Number(formValues.reps),
 			rest: Number(formValues.rest),

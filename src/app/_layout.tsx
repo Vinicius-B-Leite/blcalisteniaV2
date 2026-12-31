@@ -17,9 +17,13 @@ import { useFonts } from "expo-font"
 import { Toast } from "@/components/core/Toast"
 
 if (__DEV__) {
-	import("../../ReactotronConfig").then(() => {
-		console.tron("Reactotron Configured")
-	})
+	import("../../ReactotronConfig")
+		.then(() => {
+			console.tron("Reactotron Configured")
+		})
+		.catch((error: unknown) => {
+			console.warn("Error loading Reactotron:", error)
+		})
 }
 
 const Routes = () => {

@@ -17,7 +17,7 @@ export const useGetLastSessionByWorkout = (workoutId: string) => {
 		queryFn: async () => {
 			if (!auth) throw new Error("Última sessão do treino sem usuário logado")
 
-			return workoutSessionRepo.getLastSessionByWorkout({
+			return await workoutSessionRepo.getLastSessionByWorkout({
 				userId: auth.id,
 				workoutId,
 			})

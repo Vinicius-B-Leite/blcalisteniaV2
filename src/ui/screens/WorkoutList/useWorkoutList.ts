@@ -94,14 +94,18 @@ export const useWorkoutList = () => {
 		setDeleteModal(null)
 	}
 
-	const handleConfirmCreateWorkout = (values: WorkoutFormValues) => {
-		createWorkout.execute({
-			category: values.type,
-			title: values.name,
-			description: values.description,
-			weekDaysFrequency: values.weekDays,
-			imageUrl: workoutBannerUtils.getRandomWorkoutBanner(),
-		})
+	const handleConfirmCreateWorkout = async (values: WorkoutFormValues) => {
+		try {
+			await createWorkout.execute({
+				category: values.type,
+				title: values.name,
+				description: values.description,
+				weekDaysFrequency: values.weekDays,
+				imageUrl: workoutBannerUtils.getRandomWorkoutBanner(),
+			})
+		} catch {
+			// Error handled via useCreateWorkout onError callback
+		}
 	}
 
 	const hasWorkouts = workouts.length > 0

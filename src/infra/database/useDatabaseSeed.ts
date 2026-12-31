@@ -30,7 +30,9 @@ export const useDatabaseSeed = () => {
 	}
 
 	useEffect(() => {
-		execute()
+		execute().catch((error: unknown) => {
+			console.error("Error seeding database:", error)
+		})
 	}, [])
 
 	return { execute, isSeeding }

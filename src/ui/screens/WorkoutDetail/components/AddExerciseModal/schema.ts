@@ -6,7 +6,7 @@ export const schema = z.object({
 	series: z
 		.string()
 		.min(1, "Campo obrigatório")
-		.refine((val) => !isNaN(Number(val)) && Number(val) > 0, {
+		.refine((val) => !Number.isNaN(Number(val)) && Number(val) > 0, {
 			message: "Deve ser um número maior que 0",
 		}),
 	reps: z
@@ -19,7 +19,7 @@ export const schema = z.object({
 	rest: z
 		.string()
 		.min(1, "Campo obrigatório")
-		.refine((val) => !isNaN(Number(val)) && Number(val) >= 0, {
+		.refine((val) => !Number.isNaN(Number(val)) && Number(val) >= 0, {
 			message: "Deve ser um número maior ou igual a 0",
 		}),
 })
