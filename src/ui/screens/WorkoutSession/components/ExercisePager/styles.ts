@@ -72,8 +72,17 @@ export const stylesTheme = (theme: ThemeType) => {
 			flex: 1,
 			textAlign: "left",
 		},
-		inputLabel: {
+		// O toque vale na coluna inteira e passa do texto, sem aumentar o cabeçalho
+		inputLabelButton: {
+			flexDirection: "row",
+			alignItems: "center",
+			justifyContent: "center",
+			gap: spacings.gap[4],
 			width: setRowColumns.input,
+			paddingTop: spacings.padding[16],
+			paddingBottom: spacings.padding[8],
+			marginTop: -spacings.margin[16],
+			marginBottom: -spacings.margin[8],
 		},
 		checkLabel: {
 			width: setRowColumns.check,

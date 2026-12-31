@@ -12,6 +12,7 @@ export const WORKOUT_DETAIL_SCREEN_TEST_IDS = {
 	SELECTED_EXERCISE_ERROR: `${prefix}-selected-exercise-error`,
 	SERIES_INPUT: `${prefix}-series-input`,
 	REPS_INPUT: `${prefix}-reps-input`,
+	REPS_ERROR: `${prefix}-reps-error`,
 	REST_INPUT: `${prefix}-rest-input`,
 	ADD_CONFIRM_BUTTON: `${prefix}-add-confirm-button`,
 	ADD_CANCEL_BUTTON: `${prefix}-add-cancel-button`,

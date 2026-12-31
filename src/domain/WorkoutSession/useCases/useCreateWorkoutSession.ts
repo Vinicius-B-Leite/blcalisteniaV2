@@ -2,7 +2,7 @@ import { useAuth } from "@/domains/Auth"
 import { useAppMutation } from "@/hooks"
 import { useImageStorage, useQueryCache } from "@/infra/services"
 import { workoutQueryKeys } from "@/repos/Workout"
-import { useWorkoutSessionRepo } from "@/repos/WorkoutSession"
+import { useWorkoutSessionRepo, workoutSessionQueryKeys } from "@/repos/WorkoutSession"
 import { CreateWorkoutSessionParams } from "../IWorkoutSessionRepo"
 import { WorkoutSessionModel } from "../WorkoutSessionModel"
 
@@ -29,8 +29,16 @@ export const useCreateWorkoutSession = () => {
 					workoutImageUrl && imageStorage.getImageFileName(workoutImageUrl),
 			})
 		},
-		onSuccess: async () => {
-			await queryCacheService.invalidateCacheSingle([workoutQueryKeys.today])
+		onSuccess: async ({ userId, workoutId }) => {
+			await Promise.all([
+				queryCacheService.invalidateCacheSingle([workoutQueryKeys.today]),
+				// Apaga em vez de invalidar: a próxima abertura do treino mostraria a sessão
+				// antiga e trocaria depois
+				queryCacheService.resetCacheSingle([
+					workoutSessionQueryKeys.lastByWorkout,
+					{ userId, workoutId },
+				]),
+			])
 		},
 	})
 

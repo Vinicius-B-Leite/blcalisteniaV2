@@ -12,6 +12,7 @@ import {
 	useFinishSession,
 	useRestTimer,
 	useSkippedRest,
+	useSuggestedReps,
 } from "./hooks"
 import { RestTarget, SetProgress, SetsProgress } from "./types"
 
@@ -37,11 +38,17 @@ export const useWorkoutSession = () => {
 	const { exercisesWithSets, isLoading: isExercisesLoading } =
 		useGetExercisesWithSetsByWorkout(workoutId)
 
+	const { suggestedReps, isLoading: isSuggestedRepsLoading } = useSuggestedReps(
+		workoutId,
+		exercisesWithSets,
+	)
+
 	const [startDate] = useState(() => new Date())
 	const [setsProgress, setSetsProgress] = useState<SetsProgress>({})
 	const [restTarget, setRestTarget] = useState<RestTarget | null>(null)
 	const [typingSetId, setTypingSetId] = useState<string | null>(null)
 	const [isPendingSetsModalVisible, setIsPendingSetsModalVisible] = useState(false)
+	const [isSuggestedRepsModalVisible, setIsSuggestedRepsModalVisible] = useState(false)
 
 	const pager = useExercisePager(exercisesWithSets.length)
 	const { skippedRest, remember, forget } = useSkippedRest()
@@ -51,6 +58,11 @@ export const useWorkoutSession = () => {
 		setsProgress,
 		startDate,
 	})
+
+	const isFinishing =
+		finishSession.states.isExitModalVisible ||
+		finishSession.states.isFinishModalVisible ||
+		finishSession.states.isLeaving
 
 	const isSetPending = (set: WorkoutExerciseSetModel) => !setsProgress[set.id]?.isDone
 	const hasPendingSets = (exercise: ExerciseWithWorkoutSetsModel) =>
@@ -104,11 +116,16 @@ export const useWorkoutSession = () => {
 
 	const completeSet = (exerciseIndex: number, set: WorkoutExerciseSetModel) => {
 		const isLastPendingSet = pendingSetsCount === 1
-		updateSetProgress(set.id, {
-			isDone: true,
-			rest: isLastPendingSet ? 0 : set.rest,
-			isRestSkipped: false,
-		})
+		setSetsProgress((prev) => ({
+			...prev,
+			[set.id]: {
+				isDone: true,
+				// Campo vazio: marcar a série aceita a sugestão
+				reps: prev[set.id]?.reps || String(suggestedReps[set.id]),
+				rest: isLastPendingSet ? 0 : set.rest,
+				isRestSkipped: false,
+			},
+		}))
 
 		if (isLastPendingSet) {
 			forget()
@@ -153,15 +170,20 @@ export const useWorkoutSession = () => {
 			(set) => set.id === typingSetId,
 		)
 
-		if (typingSet && isSetPending(typingSet) && setsProgress[typingSet.id]?.reps) {
-			completeSet(exerciseIndex, typingSet)
-		}
+		if (typingSet && isSetPending(typingSet)) completeSet(exerciseIndex, typingSet)
 		Keyboard.dismiss()
 	}
 
 	const handleGoToPendingSet = () => {
 		setIsPendingSetsModalVisible(false)
 		pager.actions.goToExercise(firstPendingExerciseIndex)
+	}
+
+	const handleOpenSuggestedRepsModal = () => {
+		// O toque pode chegar antes de o outro modal cobrir a tela
+		if (isFinishing) return
+		Keyboard.dismiss()
+		setIsSuggestedRepsModalVisible(true)
 	}
 
 	const handleAddRestSeconds = () => {
@@ -211,20 +233,21 @@ export const useWorkoutSession = () => {
 		return () => subscription.remove()
 	}, [])
 
-	// O iOS não abre dois modais ao mesmo tempo: espera o de saída fechar
-	const canShowPendingSetsModal =
-		!finishSession.states.isExitModalVisible && !finishSession.states.isLeaving
+	// O iOS não abre dois modais ao mesmo tempo: o segundo fica preso, aberto sem
+	// aparecer. A explicação espera os de sair e finalizar, e o de pendentes espera todos.
+	const canShowPendingSetsModal = !isFinishing && !isSuggestedRepsModalVisible
 
 	return {
 		state: {
 			workout,
 			exercises: exercisesWithSets,
 			hasExercises: exercisesWithSets.length > 0,
-			isLoading: isWorkoutLoading || isExercisesLoading,
+			isLoading: isWorkoutLoading || isExercisesLoading || isSuggestedRepsLoading,
 			isCompact: height <= COMPACT_SCREEN_MAX_HEIGHT,
 			activeExerciseIndex: pager.states.activeIndex,
 			pageWidth: pager.states.pageWidth,
 			setsProgress,
+			suggestedReps,
 			typingSetId,
 			isTyping: typingSetId !== null,
 			isResting: restTimer.isResting,
@@ -232,6 +255,7 @@ export const useWorkoutSession = () => {
 			canUndoSkip: skippedRest !== null,
 			isPendingSetsModalVisible: canShowPendingSetsModal && isPendingSetsModalVisible,
 			pendingSetsCount,
+			isSuggestedRepsModalVisible: !isFinishing && isSuggestedRepsModalVisible,
 			startDate,
 			isExitModalVisible: finishSession.states.isExitModalVisible,
 			isFinishModalVisible: finishSession.states.isFinishModalVisible,
@@ -250,6 +274,8 @@ export const useWorkoutSession = () => {
 			handleUndoSkipRest,
 			handleGoToPendingSet,
 			handleClosePendingSetsModal: () => setIsPendingSetsModalVisible(false),
+			handleOpenSuggestedRepsModal,
+			handleCloseSuggestedRepsModal: () => setIsSuggestedRepsModalVisible(false),
 			handlePreviousExercise: () =>
 				pager.actions.goToExercise(pager.states.activeIndex - 1),
 			handleNextExercise: () =>

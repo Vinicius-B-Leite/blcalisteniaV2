@@ -77,6 +77,12 @@ const duplicatedExercise = [
 	},
 ]
 
+// Meta gravada antes de o formulário exigir um inteiro de até 3 dígitos
+const exerciseWithOldGoal = {
+	...exercisesWithSets[0],
+	sets: [{ id: "set-1", workoutExerciseId: "we-1", reps: 10.5, rest: 60 }],
+}
+
 const catalog: ExerciseModel[] = [
 	{
 		id: "exercise-1",
@@ -99,5 +105,6 @@ export const workoutDetailMocks = {
 	exercises,
 	exercisesWithSets,
 	duplicatedExercise,
+	exerciseWithOldGoal,
 	catalog,
 }

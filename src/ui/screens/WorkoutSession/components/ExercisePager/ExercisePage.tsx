@@ -13,6 +13,7 @@ export const ExercisePage = ({
 	exercise,
 	pageWidth,
 	setsProgress,
+	suggestedReps,
 	typingSetId,
 	isResting,
 	isCompact,
@@ -21,6 +22,7 @@ export const ExercisePage = ({
 	onRepsFocus,
 	onRepsBlur,
 	onRepsSubmit,
+	onOpenSuggestedReps,
 }: ExercisePager.PageProps) => {
 	const styles = useStyles(stylesTheme)
 	const { states, actions, refs } = useExercisePage({
@@ -72,7 +74,12 @@ export const ExercisePage = ({
 				</View>
 			)}
 
-			{!(isCompact && isResting) && <SetLabels isCompact={isCompact} />}
+			{!(isCompact && isResting) && (
+				<SetLabels
+					isCompact={isCompact}
+					onOpenSuggestedReps={onOpenSuggestedReps}
+				/>
+			)}
 
 			<ScrollView
 				ref={refs.setsScrollRef}
@@ -91,6 +98,7 @@ export const ExercisePage = ({
 							set={set}
 							order={index + 1}
 							progress={setsProgress[set.id]}
+							suggestedReps={suggestedReps[set.id]}
 							isCurrent={set.id === states.currentSetId}
 							onToggle={() => onToggleSet(set)}
 							onChangeReps={(reps) => onChangeReps(set.id, reps)}

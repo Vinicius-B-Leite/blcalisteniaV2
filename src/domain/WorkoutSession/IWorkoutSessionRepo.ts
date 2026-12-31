@@ -23,6 +23,11 @@ export type GetLastSessionEndedBetweenParams = {
 	end: Date
 }
 
+export type GetLastSessionByWorkoutParams = {
+	userId: string
+	workoutId: string
+}
+
 export interface IWorkoutSessionRepo {
 	// Grava a sessão, os exercícios e as séries de uma vez: ou tudo, ou nada
 	createSession(params: CreateWorkoutSessionParams): Promise<WorkoutSessionModel>
@@ -33,5 +38,10 @@ export interface IWorkoutSessionRepo {
 	// A última a terminar no intervalo: `start` entra, `end` não
 	getLastSessionEndedBetween(
 		params: GetLastSessionEndedBetweenParams,
+	): Promise<WorkoutSessionModel | null>
+
+	// A última do usuário no treino a terminar, mesmo que encerrada antes do fim
+	getLastSessionByWorkout(
+		params: GetLastSessionByWorkoutParams,
 	): Promise<WorkoutSessionModel | null>
 }

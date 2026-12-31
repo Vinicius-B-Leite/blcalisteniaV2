@@ -124,7 +124,7 @@ Esta seção **substitui** a regra "Repetições obrigatórias" da spec 04 e a h
 
 - O contrato de sessões ganha uma busca: **a última sessão do usuário para um treino**, ou nada. Ela devolve a sessão com seus exercícios e séries.
 - Ela filtra e ordena no banco e devolve no máximo um registro. A listagem de sessões não serve, porque carrega todas.
-- **Não há mudança de schema.** As colunas necessárias já existem.
+- As colunas necessárias já existem. O schema vai da versão 6 para a 7 só para indexar `workout_id` em `workout_sessions`, que a busca filtra.
 - Um caso de uso de leitura entrega essa sessão para a tela. O usuário é o que está logado no contexto de autenticação.
 - A feature de sessão ganha suas próprias chaves de cache, por usuário e treino. Hoje ela não tem nenhuma.
 - Salvar uma sessão limpa esse cache, além do cache do treino do dia, que já é limpo. Isso não pode atrasar a finalização do treino.

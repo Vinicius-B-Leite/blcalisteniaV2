@@ -546,6 +546,37 @@ describe("Workout Detail Screen (Integration)", () => {
 		})
 	})
 
+	describe("reps goal", () => {
+		it.each(["0", "-5", "10.5", "1000", "1e2"])(
+			"should not accept %s as the goal",
+			async (reps) => {
+				await openEditModal(workoutDetailMocks.exercisesWithSets[0])
+				await waitForEnabled(IDS.SAVE_CONFIRM_BUTTON)
+
+				fireEvent.changeText(screen.getByTestId(IDS.REPS_INPUT), reps)
+
+				await waitForDisabled(IDS.SAVE_CONFIRM_BUTTON)
+				expect(screen.getByTestId(IDS.REPS_ERROR)).toBeTruthy()
+			},
+		)
+
+		it("should accept a goal of up to 3 digits", async () => {
+			await openEditModal(workoutDetailMocks.exercisesWithSets[0])
+
+			fireEvent.changeText(screen.getByTestId(IDS.REPS_INPUT), "999")
+
+			await waitForEnabled(IDS.SAVE_CONFIRM_BUTTON)
+			expect(screen.queryByTestId(IDS.REPS_ERROR)).toBeFalsy()
+		})
+
+		it("should tell why an old goal does not let the exercise be saved", async () => {
+			await openEditModal(workoutDetailMocks.exerciseWithOldGoal)
+
+			expect(await screen.findByTestId(IDS.REPS_ERROR)).toBeTruthy()
+			expect(isDisabled(IDS.SAVE_CONFIRM_BUTTON)).toBe(true)
+		})
+	})
+
 	describe("workout with a duplicated exercise", () => {
 		beforeEach(async () => {
 			await asTestableRepository(WorkoutExerciseRepo).seed(
@@ -1075,6 +1106,15 @@ async function removeExercise(id: string) {
 	press(IDS.DELETE_EXERCISE_BUTTON({ id }))
 	await screen.findByTestId(IDS.DELETE_EXERCISE_CONFIRM_BUTTON)
 	await act(async () => press(IDS.DELETE_EXERCISE_CONFIRM_BUTTON))
+}
+
+async function openEditModal(exercise: { id: string }) {
+	await asTestableRepository(WorkoutExerciseRepo).seed([exercise])
+	render(<WorkoutDetail />)
+	fireEvent.press(
+		await screen.findByTestId(IDS.EDIT_EXERCISE_BUTTON({ id: exercise.id })),
+	)
+	await screen.findByTestId(IDS.SAVE_CONFIRM_BUTTON)
 }
 
 async function openAddModal() {

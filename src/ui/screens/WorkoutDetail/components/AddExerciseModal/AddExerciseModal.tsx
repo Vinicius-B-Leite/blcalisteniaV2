@@ -110,7 +110,9 @@ export const AddExerciseModal = ({
 										style={styles.numberInputField}
 									/>
 								</Input.FieldWrapper>
-								<Input.Error />
+								<Input.Error
+									testID={WORKOUT_DETAIL_SCREEN_TEST_IDS.REPS_ERROR}
+								/>
 							</Input.Root>
 						</View>
 

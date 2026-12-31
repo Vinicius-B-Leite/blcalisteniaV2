@@ -21,6 +21,7 @@ import { Pressable } from "../Pressable"
 import { IconPlus } from "./components/IconPlus"
 import { IconAttach } from "./components/IconAttach"
 import { IconCheck } from "./components/IconCheck"
+import { IconHelp } from "./components/IconHelp"
 
 export const IconMap = {
 	notification: IconNotification,
@@ -43,6 +44,7 @@ export const IconMap = {
 	plus: IconPlus,
 	attach: IconAttach,
 	check: IconCheck,
+	help: IconHelp,
 }
 
 export const Icon = ({

@@ -13,9 +13,11 @@ import { WorkoutRepo } from "@/repos/Workout"
 import { WorkoutModel } from "@/domains/Workout"
 import { WorkoutExerciseRepo } from "@/repos/WorkoutExercise"
 import { WorkoutSessionRepo } from "@/repos/WorkoutSession"
+import { WorkoutSessionModel } from "@/domains/WorkoutSession"
 import { AuthRepo } from "@/repos/Auth"
 import { AuthModel } from "@/domains/Auth"
 import { AppError } from "@/errors"
+import { IconX } from "@/components/core/Icon/components/IconX"
 import { workoutSessionMocks } from "../__mocks__/workoutSessionMocks"
 import { queryClient } from "@/infra/services/queryCache/implementations/reactQuery/ReactQueryProvider"
 import { Router, useLocalSearchParams, useRouter } from "expo-router"
@@ -24,7 +26,7 @@ import { TOAST_ROOT_TEST_ID, TOAST_MESSAGE_TEST_ID } from "@/components/core/Toa
 import {
 	Dimensions,
 	Keyboard,
-	TextInput,
+	Modal as RNModal,
 	TextProps,
 	TouchableWithoutFeedback,
 } from "react-native"
@@ -56,7 +58,9 @@ const {
 	workoutWithDefaultBanner,
 	singleSetExercise,
 	multiMuscleExercise,
+	oldGoalsExercise,
 	pastSessions,
+	suggestionSessions,
 } = workoutSessionMocks
 
 let user: AuthModel
@@ -140,14 +144,331 @@ describe("Workout Session Screen (Integration)", () => {
 			)
 		})
 
-		it("should render the planned reps of each set as goal and as input placeholder", async () => {
+		it("should render the planned reps of each set as goal and, without a last session, as suggestion", async () => {
 			await seedAndRender([pushUp])
 
 			const goals = screen.getAllByTestId(IDS.SET_ITEM_REPS)
 			expect(goals[0].props.children).toContain(12)
 			expect(goals[1].props.children).toContain(8)
-			expect(getInput("set-1").props.placeholder).toBe("12")
+			expectSuggestions({ "set-1": "12", "set-2": "8", "set-3": "15" })
 			expect(getInput("set-1").props.value).toBe("")
+		})
+	})
+
+	describe("suggested reps", () => {
+		it("should suggest the reps of the last session, even above the goal, which stays visible", async () => {
+			await seedSessions([suggestionSessions.last])
+			await seedAndRender([pushUp])
+
+			expectSuggestions({ "set-1": "10", "set-2": "9" })
+			const goals = screen.getAllByTestId(IDS.SET_ITEM_REPS)
+			expect(goals[0].props.children).toContain(12)
+			expect(goals[1].props.children).toContain(8)
+			expect(getInput("set-1").props.value).toBe("")
+			expectSetDone("set-1", false)
+		})
+
+		it("should suggest the goal for the sets and exercises missing in the last session, even if an older one has them", async () => {
+			await seedSessions([suggestionSessions.last, suggestionSessions.older])
+			await seedAndRender([pushUp, benchPress])
+
+			expectSuggestions({ "set-3": "15", "set-4": "10", "set-5": "10" })
+		})
+
+		it("should use the session that ended last", async () => {
+			await seedSessions([
+				suggestionSessions.endedLater,
+				suggestionSessions.last,
+				suggestionSessions.older,
+			])
+			await seedAndRender([pushUp])
+
+			expectSuggestions({ "set-1": "11", "set-2": "7", "set-3": "6" })
+		})
+
+		it("should ignore the sessions of other workouts and other users", async () => {
+			await seedSessions([suggestionSessions.last, suggestionSessions.otherWorkout])
+			await seedSessions([suggestionSessions.endedLater], "other-user")
+			await seedAndRender([pushUp])
+
+			expectSuggestions({ "set-1": "10", "set-2": "9", "set-3": "15" })
+		})
+
+		it("should ignore the sets of the last session beyond the current plan", async () => {
+			await seedSessions([suggestionSessions.extraSets])
+			await seedAndRender([benchPress])
+
+			expect(screen.queryAllByTestId(IDS.SET_ITEM).length).toBe(2)
+			expectSuggestions({ "set-4": "9", "set-5": "8" })
+		})
+
+		it("should keep the reps of each exercise when their order changed", async () => {
+			await seedSessions([suggestionSessions.otherOrder])
+			await seedAndRender([pushUp, benchPress])
+
+			expectSuggestions({ "set-1": "11", "set-2": "5", "set-3": "4" })
+			expectSuggestions({ "set-4": "7", "set-5": "6" })
+		})
+
+		it("should suggest and save zero when it was what the last session had", async () => {
+			await seedSessions([suggestionSessions.zeroReps])
+			await seedAndRender([pushUp])
+			expectSuggestions({ "set-1": "0" })
+
+			toggleSet("set-1")
+
+			expect(getInput("set-1").props.value).toBe("0")
+			await saveAndExit()
+			expect(await getSavedReps()).toEqual([[0]])
+		})
+
+		it("should save the accepted suggestions, from the last session and from the goal, and only them", async () => {
+			await seedSessions([suggestionSessions.last])
+			await seedAndRender([pushUp, benchPress])
+			toggleSet("set-1") // último treino
+			toggleSet("set-3") // meta
+
+			await saveAndExit()
+
+			expect(await getSavedReps()).toEqual([[10, 15]])
+		})
+
+		it("should suggest and save only reps that could be typed, whatever the goal", async () => {
+			await seedAndRender([oldGoalsExercise]) // metas: 10.5 e 1200
+			expectSuggestions({ "set-decimal": "11", "set-long": "999" })
+			toggleSet("set-decimal")
+			toggleSet("set-long")
+
+			press(IDS.FINISH_BUTTON)
+			await waitForGoBack()
+
+			expect(await getSavedReps()).toEqual([[11, 999]])
+		})
+
+		it("should prefer the typed reps over the suggestion", async () => {
+			await seedSessions([suggestionSessions.last])
+			await seedAndRender([pushUp])
+			typeReps("set-1", "13")
+			toggleSet("set-1")
+
+			await saveAndExit()
+
+			expect(await getSavedReps()).toEqual([[13]])
+		})
+
+		it("should keep the accepted reps when the set is unmarked", async () => {
+			await seedSessions([suggestionSessions.last])
+			await seedAndRender([pushUp])
+
+			toggleSet("set-1")
+			toggleSet("set-1")
+
+			expectSetDone("set-1", false)
+			expect(getInput("set-1").props.value).toBe("10")
+		})
+
+		it("should show the suggestion again when the reps of a done set are erased", async () => {
+			await seedSessions([suggestionSessions.last])
+			await seedAndRender([pushUp])
+			toggleSet("set-1")
+
+			typeReps("set-1", "")
+
+			expectSetDone("set-1", false)
+			expect(getInput("set-1").props.value).toBe("")
+			expectSuggestions({ "set-1": "10" })
+			expect(screen.queryByTestId(IDS.REST_PANEL)).toBeFalsy()
+		})
+
+		it("should open the finish modal when the suggestion of the last pending set is accepted", async () => {
+			await seedAndRender([singleSetExercise])
+
+			toggleSet("set-single-1")
+
+			expect(getInput("set-single-1").props.value).toBe("30")
+			expect(screen.getByTestId(IDS.FINISH_MODAL)).toBeTruthy()
+		})
+	})
+
+	describe("last session loading", () => {
+		it("should keep loading until the last session is known", async () => {
+			const answer = holdLastSession()
+			await seedSessions([suggestionSessions.last])
+			await asTestableRepository(WorkoutExerciseRepo).seed([pushUp])
+			render(<WorkoutSession />)
+			await waitForWorkoutToLoad()
+
+			expect(screen.getByTestId(IDS.LOADING_STATE)).toBeTruthy()
+
+			answer()
+			await screen.findByTestId(IDS.EXERCISE_PAGER)
+			expectSuggestions({ "set-1": "10" })
+		})
+
+		it("should open with the goal, and without a toast, when the last session cannot be read", async () => {
+			jest.spyOn(
+				WorkoutSessionRepo,
+				"getLastSessionByWorkout",
+			).mockRejectedValueOnce(new Error("Falha simulada"))
+			await seedSessions([suggestionSessions.last])
+
+			await seedAndRender([pushUp])
+
+			expectSuggestions({ "set-1": "12", "set-2": "8", "set-3": "15" })
+			expect(screen.queryByTestId(TOAST_ROOT_TEST_ID)).toBeFalsy()
+		})
+
+		it("should leave with the same suggestions, without waiting for the new ones", async () => {
+			await seedSessions([suggestionSessions.last])
+			await seedAndRender([pushUp])
+			typeReps("set-1", "20")
+			toggleSet("set-1")
+			const answer = holdLastSession()
+
+			await saveAndExit()
+			expect(screen.getByTestId(IDS.EXERCISE_PAGER)).toBeTruthy()
+			expectSuggestions({ "set-2": "9" })
+
+			await act(async () => answer())
+			expectSuggestions({ "set-2": "9" })
+		})
+
+		it("should open again with the reps just saved, never showing the old ones", async () => {
+			await seedSessions([suggestionSessions.last])
+			await seedAndRender([pushUp])
+			typeReps("set-1", "20")
+			toggleSet("set-1")
+			const answer = holdLastSession()
+			await saveAndExit()
+
+			reopen()
+			expect(screen.getByTestId(IDS.LOADING_STATE)).toBeTruthy()
+
+			answer()
+			await screen.findByTestId(IDS.EXERCISE_PAGER)
+			expectSuggestions({ "set-1": "20", "set-2": "8", "set-3": "15" })
+		})
+
+		it("should shift the next suggestions when a set is skipped", async () => {
+			await seedAndRender([pushUp])
+			typeReps("set-1", "10")
+			toggleSet("set-1")
+			typeReps("set-3", "7")
+			toggleSet("set-3")
+			await saveAndExit()
+
+			reopen()
+
+			await screen.findByTestId(IDS.EXERCISE_PAGER)
+			expectSuggestions({ "set-1": "10", "set-2": "7", "set-3": "15" })
+		})
+	})
+
+	describe("suggested reps modal", () => {
+		beforeEach(() => {
+			useFakeCountdownTimers()
+		})
+
+		afterEach(() => {
+			jest.useRealTimers()
+		})
+
+		it("should open from the label, announced as a button that tells what it explains", async () => {
+			await seedAndRender([pushUp])
+			const { accessibilityRole, accessibilityLabel } = screen.getByTestId(
+				IDS.SUGGESTED_REPS_BUTTON,
+			).props
+			expect(accessibilityRole).toBe("button")
+			expect(accessibilityLabel).toBe("Feito. O que são as repetições sugeridas?")
+			expect(screen.queryByTestId(IDS.SUGGESTED_REPS_MODAL)).toBeFalsy()
+
+			press(IDS.SUGGESTED_REPS_BUTTON)
+
+			expect(screen.getByTestId(IDS.SUGGESTED_REPS_MODAL)).toBeTruthy()
+		})
+
+		it.each([
+			["the button", () => press(IDS.SUGGESTED_REPS_CLOSE_BUTTON)],
+			["the X", () => fireEvent.press(screen.UNSAFE_getByType(IconX))],
+			["a tap outside", () => pressOutsideModal()],
+			["the Android back", () => requestCloseModal()],
+		])("should close with %s", async (_, close) => {
+			await seedAndRender([pushUp])
+			press(IDS.SUGGESTED_REPS_BUTTON)
+
+			close()
+
+			await waitForModalToClose(IDS.SUGGESTED_REPS_MODAL)
+			expect(screen.getByTestId(IDS.EXERCISE_PAGER)).toBeTruthy()
+			expect(mockBack).not.toHaveBeenCalled()
+		})
+
+		it("should limit its texts, so a large system font does not fill the screen", async () => {
+			await seedAndRender([pushUp])
+			expectFontScaleLimit(IDS.SUGGESTED_REPS_BUTTON, 1.3)
+
+			press(IDS.SUGGESTED_REPS_BUTTON)
+
+			expectFontScaleLimit(IDS.SUGGESTED_REPS_MODAL, 2)
+		})
+
+		it("should keep the rest running, and hold the pending sets warning until it closes", async () => {
+			await seedAndRender([pushUp, singleSetExercise]) // rest: 20
+			swipeToPage(1)
+			toggleSet("set-single-1")
+			fireEvent.press(
+				getPage(singleSetExercise).getByTestId(IDS.SUGGESTED_REPS_BUTTON),
+			)
+
+			await advanceSeconds(5)
+			expectRestTime("00:15")
+
+			await advanceSeconds(15)
+			expect(screen.queryByTestId(IDS.REST_PANEL)).toBeFalsy()
+			expect(screen.getByTestId(IDS.SUGGESTED_REPS_MODAL)).toBeTruthy()
+			expect(screen.queryByTestId(IDS.PENDING_SETS_MODAL)).toBeFalsy()
+
+			press(IDS.SUGGESTED_REPS_CLOSE_BUTTON)
+			expect(screen.queryByTestId(IDS.SUGGESTED_REPS_MODAL)).toBeFalsy()
+			expect(screen.getByTestId(IDS.PENDING_SETS_MODAL)).toBeTruthy()
+		})
+
+		it("should wait for the exit confirmation when both are pressed at once", async () => {
+			await seedAndRender([pushUp])
+			toggleSet("set-1")
+
+			pressAtOnce(IDS.GO_BACK_BUTTON, IDS.SUGGESTED_REPS_BUTTON)
+			expect(screen.getByTestId(IDS.EXIT_CONFIRMATION_MODAL)).toBeTruthy()
+			expect(screen.queryByTestId(IDS.SUGGESTED_REPS_MODAL)).toBeFalsy()
+
+			press(IDS.EXIT_CONFIRMATION_CANCEL_BUTTON)
+			expect(screen.getByTestId(IDS.SUGGESTED_REPS_MODAL)).toBeTruthy()
+
+			press(IDS.SUGGESTED_REPS_CLOSE_BUTTON)
+			expect(screen.queryByTestId(IDS.SUGGESTED_REPS_MODAL)).toBeFalsy()
+		})
+
+		it("should wait for the finish modal when the last set is done at the same time", async () => {
+			await seedAndRender([singleSetExercise])
+
+			pressAtOnce(
+				IDS.SET_ITEM_CHECK_BUTTON({ id: "set-single-1" }),
+				IDS.SUGGESTED_REPS_BUTTON,
+			)
+
+			expect(screen.getByTestId(IDS.FINISH_MODAL)).toBeTruthy()
+			expect(screen.queryByTestId(IDS.SUGGESTED_REPS_MODAL)).toBeFalsy()
+		})
+
+		it("should ignore a press that arrives with another modal already open", async () => {
+			await seedAndRender([singleSetExercise])
+			toggleSet("set-single-1")
+
+			press(IDS.SUGGESTED_REPS_BUTTON)
+			pressOutsideModal()
+			await waitForModalToClose(IDS.FINISH_MODAL)
+
+			expect(screen.queryByTestId(IDS.SUGGESTED_REPS_MODAL)).toBeFalsy()
 		})
 	})
 
@@ -270,19 +591,15 @@ describe("Workout Session Screen (Integration)", () => {
 			expect(getInput("set-1").props.value).toBe("10")
 		})
 
-		it("should ask for the reps instead of completing a set without them", async () => {
-			const focus = jest.spyOn(TextInput.prototype, "focus")
-			await seedAndRender([pushUp])
+		it("should accept the suggestion when completing a set without typing", async () => {
+			await seedSessions([suggestionSessions.last])
+			await seedAndRender([pushUp]) // rest: 60
 
-			press(IDS.SET_ITEM_CHECK_BUTTON({ id: "set-2" }))
+			toggleSet("set-2")
 
-			expectSetDone("set-2", false)
-			expect(getInput("set-2").props.value).toBe("")
-			expect(screen.queryByTestId(IDS.REST_PANEL)).toBeFalsy()
-			expect(focus).toHaveBeenCalledTimes(1)
-			expect(focus.mock.contexts[0].props.testID).toBe(
-				IDS.SET_ITEM_INPUT({ id: "set-2" }),
-			)
+			expectSetDone("set-2", true)
+			expect(getInput("set-2").props.value).toBe("9")
+			expectRestTime("01:00")
 		})
 
 		it("should keep the typed reps when completing the set", async () => {
@@ -333,7 +650,7 @@ describe("Workout Session Screen (Integration)", () => {
 			jest.useRealTimers()
 		})
 
-		it("should close the keyboard when swiping to another exercise", async () => {
+		it("should close the keyboard, without completing the set, when swiping to another exercise", async () => {
 			await seedAndRender([pushUp, benchPress])
 			focusInput("set-1")
 
@@ -341,6 +658,7 @@ describe("Workout Session Screen (Integration)", () => {
 
 			expectPosition("2 de 2")
 			expect(screen.queryByTestId(IDS.KEYBOARD_BAR)).toBeFalsy()
+			expectSetDone("set-1", false)
 		})
 
 		it("should close the keyboard when the rest ends and moves to the next exercise", async () => {
@@ -389,15 +707,29 @@ describe("Workout Session Screen (Integration)", () => {
 			expectRestTime("01:00")
 		})
 
-		it("should only close the keyboard when pressing done with the reps empty", async () => {
-			await seedAndRender([pushUp])
+		it("should accept the suggestion when pressing done with the reps empty", async () => {
+			await seedSessions([suggestionSessions.last])
+			await seedAndRender([pushUp]) // rest: 60
 			focusInput("set-1")
 
 			press(IDS.KEYBOARD_BAR_DONE_BUTTON)
 
-			expectSetDone("set-1", false)
+			expectSetDone("set-1", true)
+			expect(getInput("set-1").props.value).toBe("10")
 			expect(screen.queryByTestId(IDS.KEYBOARD_BAR)).toBeFalsy()
-			expect(screen.queryByTestId(IDS.REST_PANEL)).toBeFalsy()
+			expectRestTime("01:00")
+		})
+
+		it("should close the keyboard without completing the set when explaining the suggestion", async () => {
+			await seedAndRender([pushUp])
+			focusInput("set-1")
+
+			press(IDS.SUGGESTED_REPS_BUTTON)
+
+			expect(screen.getByTestId(IDS.SUGGESTED_REPS_MODAL)).toBeTruthy()
+			expect(screen.queryByTestId(IDS.KEYBOARD_BAR)).toBeFalsy()
+			expectSetDone("set-1", false)
+			expect(getInput("set-1").props.value).toBe("")
 		})
 
 		it("should not restart the rest when pressing done on an already completed set", async () => {
@@ -1298,15 +1630,15 @@ describe("Workout Session Screen (Integration)", () => {
 			expect(session.plannedExercisesCount).toBe(3)
 		})
 
-		it("should not save a set whose check was pressed without the reps", async () => {
+		it("should save the suggestion of a set whose check was pressed without typing", async () => {
 			await seedAndRender([pushUp])
+			typeReps("set-1", "11")
 			toggleSet("set-1")
-			press(IDS.SET_ITEM_CHECK_BUTTON({ id: "set-2" }))
+			toggleSet("set-2")
 
 			await saveAndExit()
 
-			const [session] = await getSavedSessions()
-			expect(session.exercises[0].sets.length).toBe(1)
+			expect(await getSavedReps()).toEqual([[11, 8]])
 		})
 
 		it("should save the reps corrected after the set was done", async () => {
@@ -1503,6 +1835,21 @@ async function seedAndRender(exercises: SeededExercise[]) {
 	await screen.findByTestId(IDS.EXERCISE_PAGER)
 }
 
+async function seedSessions(
+	sessions: Omit<WorkoutSessionModel, "userId">[],
+	userId = user.id,
+) {
+	await asTestableRepository(WorkoutSessionRepo).seed(
+		sessions.map((session) => ({ ...session, userId })),
+	)
+}
+
+// Fecha a tela e abre de novo, com o cache que ela deixou
+function reopen() {
+	screen.unmount()
+	render(<WorkoutSession />)
+}
+
 function getPage({ id }: SeededExercise) {
 	return within(screen.getByTestId(IDS.EXERCISE_PAGE({ id })))
 }
@@ -1515,10 +1862,7 @@ function press(testID: string) {
 	fireEvent.press(screen.getByTestId(testID))
 }
 
-// Sem reps a série não é marcada: com o campo vazio, preenche com a meta
 function toggleSet(setId: string) {
-	const { value, placeholder } = getInput(setId).props
-	if (!value) typeReps(setId, placeholder)
 	press(IDS.SET_ITEM_CHECK_BUTTON({ id: setId }))
 }
 
@@ -1540,12 +1884,13 @@ function expectNativeBackAllowed() {
 	expect(jest.mocked(usePreventRemove).mock.calls.at(-1)?.[0]).toBe(false)
 }
 
-// Os dois toques no mesmo act, antes de o botão renderizar desabilitado
+// Os toques no mesmo act, antes de a tela renderizar o efeito do primeiro
+function pressAtOnce(...testIDs: string[]) {
+	act(() => testIDs.forEach(press))
+}
+
 function pressTwice(testID: string) {
-	act(() => {
-		press(testID)
-		press(testID)
-	})
+	pressAtOnce(testID, testID)
 }
 
 // Segura a gravação até a função devolvida ser chamada
@@ -1563,6 +1908,41 @@ function holdSave({ shouldFail = false } = {}) {
 		},
 	)
 	return release
+}
+
+// Segura a próxima busca da última sessão até a função devolvida ser chamada
+function holdLastSession() {
+	const getLastSessionByWorkout = WorkoutSessionRepo.getLastSessionByWorkout
+	let release = () => {}
+	const released = new Promise<void>((resolve) => {
+		release = resolve
+	})
+	jest.spyOn(WorkoutSessionRepo, "getLastSessionByWorkout").mockImplementationOnce(
+		async (params) => {
+			await released
+			return getLastSessionByWorkout(params)
+		},
+	)
+	return release
+}
+
+// O treino e os exercícios já chegaram: só falta a última sessão
+async function waitForWorkoutToLoad() {
+	await waitFor(() => expect(queryClient.isFetching()).toBe(1))
+}
+
+function expectSuggestions(suggestions: Record<string, string>) {
+	Object.entries(suggestions).forEach(([setId, reps]) => {
+		expect([setId, getInput(setId).props.placeholder]).toEqual([setId, reps])
+	})
+}
+
+// O botão voltar do Android com um modal aberto
+function requestCloseModal() {
+	const openModal = screen
+		.UNSAFE_getAllByType(RNModal)
+		.find(({ props }) => props.visible)
+	act(() => openModal?.props.onRequestClose())
 }
 
 function pressOutsideModal() {
@@ -1603,6 +1983,12 @@ async function seedWorkout(newWorkout: WorkoutModel) {
 
 function getSavedSessions() {
 	return WorkoutSessionRepo.getSessionsByUser(user.id)
+}
+
+// Da sessão mais recente: as reps das séries de cada exercício
+async function getSavedReps() {
+	const [session] = await getSavedSessions()
+	return session.exercises.map(({ sets }) => sets.map(({ reps }) => reps))
 }
 
 async function getSavedRests() {

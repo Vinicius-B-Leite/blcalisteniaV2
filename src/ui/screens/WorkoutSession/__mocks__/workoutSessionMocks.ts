@@ -95,6 +95,21 @@ const singleSetExercise: SeededExerciseWithSets = {
 	sets: [{ id: "set-single-1", workoutExerciseId: "we-single", reps: 30, rest: 20 }],
 }
 
+// Metas gravadas antes de o formulário exigir um inteiro de até 3 dígitos
+const oldGoalsExercise: SeededExerciseWithSets = {
+	id: "we-old-goals",
+	name: "Corda",
+	musclesGroups: ["core"],
+	bannerUrl: null,
+	userId: null,
+	workoutId: "workout-1",
+	exerciseId: "exercise-old-goals",
+	sets: [
+		{ id: "set-decimal", workoutExerciseId: "we-old-goals", reps: 10.5, rest: 60 },
+		{ id: "set-long", workoutExerciseId: "we-old-goals", reps: 1200, rest: 60 },
+	],
+}
+
 // A pasta é a de uma instalação anterior: no iOS, ela muda quando o app é atualizado
 const workoutWithPhoto: WorkoutModel = {
 	...workout,
@@ -134,12 +149,106 @@ const pastSessions: Omit<WorkoutSessionModel, "userId">[] = [
 	},
 ]
 
+type PastSessionParams = {
+	id: string
+	workoutId?: string
+	startDate?: string
+	endDate: string
+	exercises: { exerciseId: string; reps: number[] }[] // reps na ordem em que as séries foram gravadas
+}
+
+// A sugestão só depende do treino, do fim da sessão e das reps de cada exercício
+const createPastSession = ({
+	id,
+	workoutId = workout.id,
+	startDate,
+	endDate,
+	exercises,
+}: PastSessionParams): Omit<WorkoutSessionModel, "userId"> => ({
+	id,
+	workoutId,
+	workoutTitle: workout.title,
+	workoutDescription: workout.description,
+	workoutCategory: workout.category,
+	workoutImageUrl: null,
+	startDate: new Date(startDate ?? endDate),
+	endDate: new Date(endDate),
+	plannedExercisesCount: exercises.length,
+	exercises: exercises.map(({ exerciseId, reps }, exerciseIndex) => ({
+		id: `${id}-${exerciseId}`,
+		exerciseId,
+		name: exerciseId,
+		musclesGroups: ["chest"],
+		bannerUrl: null,
+		position: exerciseIndex + 1,
+		sets: reps.map((setReps, setIndex) => ({
+			id: `${id}-${exerciseId}-set-${setIndex + 1}`,
+			position: setIndex + 1,
+			plannedReps: 12,
+			plannedRest: 60,
+			reps: setReps,
+			rest: 60,
+		})),
+	})),
+})
+
+// Metas atuais: flexão 12, 8 e 15; supino 10 e 10
+const suggestionSessions = {
+	// Encerrada antes do fim: sem a terceira série da flexão e sem o supino
+	last: createPastSession({
+		id: "last-session",
+		endDate: "2025-02-10T11:00:00Z",
+		exercises: [{ exerciseId: "exercise-1", reps: [10, 9] }],
+	}),
+	older: createPastSession({
+		id: "older-session",
+		endDate: "2025-02-01T11:00:00Z",
+		exercises: [
+			{ exerciseId: "exercise-1", reps: [5, 4, 3] },
+			{ exerciseId: "exercise-2", reps: [7, 6] },
+		],
+	}),
+	// No mesmo dia da última: começou antes e terminou depois
+	endedLater: createPastSession({
+		id: "ended-later-session",
+		startDate: "2025-02-10T09:00:00Z",
+		endDate: "2025-02-10T12:00:00Z",
+		exercises: [{ exerciseId: "exercise-1", reps: [11, 7, 6] }],
+	}),
+	otherWorkout: createPastSession({
+		id: "other-workout-session",
+		workoutId: "workout-2",
+		endDate: "2025-02-20T11:00:00Z",
+		exercises: [{ exerciseId: "exercise-1", reps: [1, 2, 3] }],
+	}),
+	otherOrder: createPastSession({
+		id: "other-order-session",
+		endDate: "2025-02-10T11:00:00Z",
+		exercises: [
+			{ exerciseId: "exercise-2", reps: [7, 6] },
+			{ exerciseId: "exercise-1", reps: [11, 5, 4] },
+		],
+	}),
+	extraSets: createPastSession({
+		id: "extra-sets-session",
+		endDate: "2025-02-10T11:00:00Z",
+		exercises: [{ exerciseId: "exercise-2", reps: [9, 8, 7, 6] }],
+	}),
+	zeroReps: createPastSession({
+		id: "zero-reps-session",
+		endDate: "2025-02-10T11:00:00Z",
+		exercises: [{ exerciseId: "exercise-1", reps: [0, 9] }],
+	}),
+}
+
 export const workoutSessionMocks = {
 	workout,
 	exercisesWithSets,
 	multiMuscleExercise,
 	singleSetExercise,
+	oldGoalsExercise,
 	pastSessions,
+	suggestionSessions,
 	workoutWithPhoto,
 	workoutWithDefaultBanner,
 }

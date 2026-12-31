@@ -22,9 +22,11 @@ export const WORKOUT_SESSION_SCREEN_TEST_IDS = {
 	MUSCLE_GROUP: `${prefix}-muscle-group`, // estático, um por página
 	EDIT_EXERCISE_BUTTON: `${prefix}-edit-exercise-button`, // estático, um por página
 
+	SUGGESTED_REPS_BUTTON: `${prefix}-suggested-reps-button`, // "Feito ?", estático, um por página
+
 	SET_ITEM: `${prefix}-set-item`, // estático, um por série — usar queryAllByTestId para contar
 	SET_ITEM_REPS: `${prefix}-set-item-reps`, // meta de reps, estático, um por série — checar .props.children por índice
-	SET_ITEM_INPUT: ({ id }: { id: string }) => `${prefix}-set-item-input-${id}`, // reps feitas — checar .props.value
+	SET_ITEM_INPUT: ({ id }: { id: string }) => `${prefix}-set-item-input-${id}`, // reps feitas — checar .props.value; sugestão em .props.placeholder
 	SET_ITEM_CHECK_BUTTON: ({ id }: { id: string }) =>
 		`${prefix}-set-item-check-button-${id}`, // checar .props.accessibilityState?.checked
 
@@ -48,6 +50,9 @@ export const WORKOUT_SESSION_SCREEN_TEST_IDS = {
 	PENDING_SETS_MODAL: `${prefix}-pending-sets-modal`,
 	PENDING_SETS_MESSAGE: `${prefix}-pending-sets-message`, // checar .props.children
 	PENDING_SETS_GO_BUTTON: `${prefix}-pending-sets-go-button`,
+
+	SUGGESTED_REPS_MODAL: `${prefix}-suggested-reps-modal`,
+	SUGGESTED_REPS_CLOSE_BUTTON: `${prefix}-suggested-reps-close-button`,
 
 	EXIT_CONFIRMATION_MODAL: `${prefix}-exit-confirmation-modal`,
 	EXIT_CONFIRMATION_MESSAGE: `${prefix}-exit-confirmation-message`, // checar .props.children

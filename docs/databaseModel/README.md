@@ -1,6 +1,6 @@
 # Modelo de banco de dados (WatermelonDB)
 
-Snapshot do schema atual em `src/infra/database/watermelon/schema.ts` (`version: 6`). Este arquivo é um retrato do estado do banco — **atualizar manualmente** sempre que uma migration mudar o schema (ver skill `create-watermelon-migration`).
+Snapshot do schema atual em `src/infra/database/watermelon/schema.ts` (`version: 7`). Este arquivo é um retrato do estado do banco — **atualizar manualmente** sempre que uma migration mudar o schema (ver skill `create-watermelon-migration`).
 
 ## Diagrama
 
@@ -64,7 +64,7 @@ erDiagram
     WORKOUT_SESSIONS {
         string id PK
         string user_id FK "indexada"
-        string workout_id "referência em texto, sem relação"
+        string workout_id "indexada; referência em texto, sem relação"
         string workout_title
         string workout_description
         string workout_category

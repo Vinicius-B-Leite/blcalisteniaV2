@@ -6,6 +6,13 @@ let idCounter = 1
 let exerciseIdCounter = 1
 let setIdCounter = 1
 
+const findLastEnded = (sessions: WorkoutSessionModel[]): WorkoutSessionModel | null => {
+	const [lastSession] = [...sessions].sort(
+		(a, b) => b.endDate.getTime() - a.endDate.getTime(),
+	)
+	return lastSession ?? null
+}
+
 export const InMemoryWorkoutSessionRepo: IWorkoutSessionRepo &
 	ITestableRepository<WorkoutSessionModel> = {
 	createSession: async (params) => {
@@ -31,18 +38,23 @@ export const InMemoryWorkoutSessionRepo: IWorkoutSessionRepo &
 			.filter((session) => session.userId === userId)
 			.sort((a, b) => b.startDate.getTime() - a.startDate.getTime()),
 
-	getLastSessionEndedBetween: async ({ userId, start, end }) => {
-		const [lastSession] = store
-			.filter(
+	getLastSessionEndedBetween: async ({ userId, start, end }) =>
+		findLastEnded(
+			store.filter(
 				(session) =>
 					session.userId === userId &&
 					session.endDate >= start &&
 					session.endDate < end,
-			)
-			.sort((a, b) => b.endDate.getTime() - a.endDate.getTime())
+			),
+		),
 
-		return lastSession ?? null
-	},
+	getLastSessionByWorkout: async ({ userId, workoutId }) =>
+		findLastEnded(
+			store.filter(
+				(session) =>
+					session.userId === userId && session.workoutId === workoutId,
+			),
+		),
 
 	seed: async (data) => {
 		store.push(...data)

@@ -164,6 +164,8 @@ export const useAddExerciseModal = ({
 			reps: sets.length > 0 ? String(sets[0].reps) : "",
 			rest: sets.length > 0 ? String(sets[0].rest) : "",
 		})
+		// Uma meta antiga fora do limite bloqueia o salvar: mostra o motivo ao abrir
+		if (sets.length > 0) form.trigger("reps")
 	}, [editExercise?.workoutExerciseId])
 
 	useEffect(() => {

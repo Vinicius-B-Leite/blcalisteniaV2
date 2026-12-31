@@ -12,6 +12,7 @@ import {
 	PendingSetsModal,
 	RestPanel,
 	SessionTimer,
+	SuggestedRepsModal,
 	UndoSkipBar,
 } from "./components"
 import { MAX_FONT_SCALE, WORKOUT_SESSION_SCREEN_TEST_IDS } from "./constants"
@@ -54,6 +55,7 @@ export const WorkoutSession = () => {
 					exercises={state.exercises}
 					pageWidth={state.pageWidth}
 					setsProgress={state.setsProgress}
+					suggestedReps={state.suggestedReps}
 					typingSetId={state.typingSetId}
 					isResting={state.isResting}
 					isCompact={state.isCompact}
@@ -62,6 +64,7 @@ export const WorkoutSession = () => {
 					onRepsFocus={actions.handleRepsFocus}
 					onRepsBlur={actions.handleRepsBlur}
 					onRepsSubmit={actions.handleConfirmReps}
+					onOpenSuggestedReps={actions.handleOpenSuggestedRepsModal}
 					onScroll={actions.handlePagerScroll}
 					onScrollBeginDrag={actions.handlePagerScrollBeginDrag}
 					onScrollEnd={actions.handlePagerScrollEnd}
@@ -119,6 +122,11 @@ export const WorkoutSession = () => {
 				pendingSetsCount={state.pendingSetsCount}
 				onClose={actions.handleClosePendingSetsModal}
 				onGoToPendingSet={actions.handleGoToPendingSet}
+			/>
+
+			<SuggestedRepsModal
+				visible={state.isSuggestedRepsModalVisible}
+				onClose={actions.handleCloseSuggestedRepsModal}
 			/>
 		</Screen>
 	)

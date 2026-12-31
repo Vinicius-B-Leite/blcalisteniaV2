@@ -57,6 +57,20 @@ const toDomainWithExercises = async (
 	)
 }
 
+// A última a terminar entre as que atendem às condições. O banco devolve só ela.
+const findLastEnded = async (
+	...conditions: Q.Where[]
+): Promise<WorkoutSessionModel | null> => {
+	const [session] = await sessionsCollection()
+		.query(...conditions, Q.sortBy("end_date", Q.desc), Q.take(1))
+		.fetch()
+
+	if (!session) return null
+
+	const [lastSession] = await toDomainWithExercises([session])
+	return lastSession
+}
+
 export const WatermelonWorkoutSessionRepo: IWorkoutSessionRepo = {
 	createSession: async (params) => {
 		try {
@@ -128,23 +142,29 @@ export const WatermelonWorkoutSessionRepo: IWorkoutSessionRepo = {
 
 	getLastSessionEndedBetween: async ({ userId, start, end }) => {
 		try {
-			const [session] = await sessionsCollection()
-				.query(
-					Q.where("user_id", userId),
-					Q.where("end_date", Q.gte(start.getTime())),
-					Q.where("end_date", Q.lt(end.getTime())),
-					Q.sortBy("end_date", Q.desc),
-					Q.take(1),
-				)
-				.fetch()
-
-			if (!session) return null
-
-			const [lastSession] = await toDomainWithExercises([session])
-			return lastSession
+			return await findLastEnded(
+				Q.where("user_id", userId),
+				Q.where("end_date", Q.gte(start.getTime())),
+				Q.where("end_date", Q.lt(end.getTime())),
+			)
 		} catch (error) {
 			throw new AppError({
 				message: "Ocorreu um erro ao buscar o último treino feito",
+				property: "workoutSession",
+				statusCode: 500,
+			})
+		}
+	},
+
+	getLastSessionByWorkout: async ({ userId, workoutId }) => {
+		try {
+			return await findLastEnded(
+				Q.where("user_id", userId),
+				Q.where("workout_id", workoutId),
+			)
+		} catch (error) {
+			throw new AppError({
+				message: "Ocorreu um erro ao buscar a última sessão do treino",
 				property: "workoutSession",
 				statusCode: 500,
 			})

@@ -1,4 +1,5 @@
 import z from "zod"
+import { MAX_REPS } from "@/constants"
 
 export const schema = z.object({
 	exerciseName: z.string().min(1, "O nome do exercício é obrigatório"),
@@ -11,9 +12,10 @@ export const schema = z.object({
 	reps: z
 		.string()
 		.min(1, "Campo obrigatório")
-		.refine((val) => !isNaN(Number(val)) && Number(val) > 0, {
-			message: "Deve ser um número maior que 0",
-		}),
+		.refine(
+			(val) => /^\d+$/.test(val) && Number(val) > 0 && Number(val) <= MAX_REPS,
+			{ message: `Deve ser um número inteiro de 1 a ${MAX_REPS}` },
+		),
 	rest: z
 		.string()
 		.min(1, "Campo obrigatório")

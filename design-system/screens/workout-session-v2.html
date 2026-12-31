@@ -32,7 +32,6 @@
     .labels { display: grid; flex: none; grid-template-columns: 32px 1fr 72px 48px; align-items: center; gap: 12px; padding: 0 12px; margin-bottom: 8px; color: var(--text-variant); text-align: center; }
     /* "Feito ?": o toque vale na coluna inteira (rótulo e ícone) e um pouco além dela */
     .hint-btn { display: flex; align-items: center; justify-content: center; gap: 4px; margin: -16px 0 -8px; padding: 16px 0 8px; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; }
-    .hint-btn svg { flex: none; width: 12px; height: 12px; }
     /* descanso: painel inferior com o cronômetro em destaque; as ações são neutras */
     .rest { flex: none; align-items: center; gap: 4px; margin: 12px -20px calc(-1 * var(--safe-bottom)); padding: 16px 20px calc(var(--safe-bottom) + 4px); border-top: 1px solid var(--border-default); border-radius: var(--radius-16) var(--radius-16) 0 0; background: var(--surface-container); }
     .rest-time { color: var(--text-brand); font-variant-numeric: tabular-nums; }
@@ -176,16 +175,13 @@
   let active = 0, left = 0, timer = null, resting = null;
   let typing = null, skipped = null, undoTimer = null;
 
-  // No app, entra como ícone novo no Icon (help); aí passa para icons.js
-  const helpIcon = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="5.25" stroke-width=".75"/><path d="M4.75 4.75a1.25 1.25 0 1 1 1.9 1.07c-.4.25-.65.5-.65.93" stroke-width=".9"/><path d="M6 8.5v.01" stroke-width="1.1"/></svg>';
-
   // Cada página é um exercício inteiro: cartão e séries deslizam juntos
   $('pager').innerHTML = exercises.map((ex, e) => `<section class="col page">
     <div class="row between ex">
       <div class="col g8 grow"><p class="title-large-bold">${ex.name}</p><span class="body-small-reg c-variant">${ex.muscles}</span></div>
       <button class="icon-btn pressable" aria-label="Editar exercício ${ex.name}"><i data-icon="edit" data-size="20"></i></button>
     </div>
-    <div class="labels body-small-reg"><span>Série</span><span style="text-align:left">Meta</span><button class="hint-btn" aria-haspopup="dialog" aria-label="Feito. O que são as repetições sugeridas?"><span>Feito</span>${helpIcon}</button><span>OK</span></div>
+    <div class="labels body-small-reg"><span>Série</span><span style="text-align:left">Meta</span><button class="hint-btn" aria-haspopup="dialog" aria-label="Feito. O que são as repetições sugeridas?"><span>Feito</span><i data-icon="help" data-size="12"></i></button><span>OK</span></div>
     <div class="scroll-area col g8">${ex.sets.map((s, i) => `<div class="set-row" data-e="${e}" data-i="${i}">
       <span class="set-row-n body-small-bold">${i + 1}</span>
       <div class="col"><span class="body-large-bold">${s.reps} reps</span><span class="body-small-reg c-variant">${s.rest}s de descanso</span></div>

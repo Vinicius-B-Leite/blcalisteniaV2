@@ -94,6 +94,7 @@ notification  clock        dumbbells  play       return
 notes         arrowRightTop heart      eye        home
 calendar      user          leftArrow  x          trash
 search        edit          plus       attach     check
+help
 ```
 
 ## Testes

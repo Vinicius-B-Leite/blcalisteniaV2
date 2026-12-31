@@ -2,6 +2,7 @@ import {
 	addColumns,
 	createTable,
 	schemaMigrations,
+	unsafeExecuteSql,
 } from "@nozbe/watermelondb/Schema/migrations"
 
 export default schemaMigrations({
@@ -122,6 +123,16 @@ export default schemaMigrations({
 						},
 					],
 				}),
+			],
+		},
+		{
+			toVersion: 7,
+			steps: [
+				// Não há step para indexar uma coluna existente. O nome é o que o
+				// WatermelonDB gera a partir do isIndexed do schema.
+				unsafeExecuteSql(
+					'create index if not exists "workout_sessions_workout_id" on "workout_sessions" ("workout_id");',
+				),
 			],
 		},
 	],
