@@ -161,9 +161,14 @@
   // last: reps feitas na última sessão deste treino. Sem ela, a sugestão é a meta
   const set = (reps, rest, last, done) => ({ reps, rest, last, done, value: '' });
   const suggestion = s => s.last ?? s.reps;
+  const restText = seconds => {
+    if (!seconds) return 'Sem descanso';
+    const minutes = Math.floor(seconds / 60), rest = seconds % 60;
+    return [minutes && `${minutes}min`, rest && `${rest}s`].filter(Boolean).join(' ') + ' de descanso';
+  };
   const exercises = [
     { name: 'Barra fixa', muscles: 'Costas, Bíceps', sets: [set(12, 60, 11, true), set(12, 60, 10), set(10, 60, 9), set(8, 90)] },
-    { name: 'Remada australiana', muscles: 'Costas', sets: [set(15, 60, 14), set(15, 60, 12), set(12, 60, 12)] },
+    { name: 'Remada australiana', muscles: 'Costas', sets: [set(15, 60, 14), set(15, 60, 12), set(12, 0, 12)] },
     { name: 'Chin-up', muscles: 'Bíceps, Costas', sets: [set(8, 90), set(8, 90), set(6, 90)] }, // não foi feito no último treino
   ];
   exercises[0].sets[0].value = '11';
@@ -184,7 +189,7 @@
     <div class="labels body-small-reg"><span>Série</span><span style="text-align:left">Meta</span><button class="hint-btn" aria-haspopup="dialog" aria-label="Feito. O que são as repetições sugeridas?"><span>Feito</span><i data-icon="help" data-size="12"></i></button><span>OK</span></div>
     <div class="scroll-area col g8">${ex.sets.map((s, i) => `<div class="set-row" data-e="${e}" data-i="${i}">
       <span class="set-row-n body-small-bold">${i + 1}</span>
-      <div class="col"><span class="body-large-bold">${s.reps} reps</span><span class="body-small-reg c-variant">${s.rest}s de descanso</span></div>
+      <div class="col"><span class="body-large-bold">${s.reps} reps</span><span class="body-small-reg c-variant">${restText(s.rest)}</span></div>
       <input inputmode="numeric" maxlength="3" placeholder="${suggestion(s)}" value="${s.value}" aria-label="Repetições feitas na série ${i + 1}">
       <button aria-label="Série ${i + 1} concluída"><i data-icon="check" data-size="20"></i></button>
     </div>`).join('')}</div>
@@ -275,6 +280,7 @@
     forgetSkip();
     resting = { e, i };
     left = seconds;
+    if (left <= 0) return stopRest(true); // sem descanso
     timer = setInterval(() => { left -= 1; if (left <= 0) stopRest(true); else render(); }, 1000);
     requestAnimationFrame(() => showRow(pager.children[e].querySelector('.set-row.current')));
   }

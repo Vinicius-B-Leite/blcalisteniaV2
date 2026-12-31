@@ -48,8 +48,16 @@
       <a href="desktop-search-exercises.html" class="row between field-box" style="border-color:var(--border-dim)"><span class="c-variant">Buscar exercícios</span><i data-icon="arrow-right-top" data-size="20"></i></a>
       <div class="field"><label class="body-large-bold">Exercício selecionado</label>
         <div class="field-box"><input placeholder="Selecione um exercício" value=""></div></div>
-      <div class="row g8"><div class="col g8 grow" style="padding:12px;border-radius:16px;border:1px solid var(--border-dim);background:var(--surface-background)"><span class="body-small-bold center">Séries</span><div class="field-box"><input class="center" placeholder="0" value=""></div></div><div class="col g8 grow" style="padding:12px;border-radius:16px;border:1px solid var(--border-dim);background:var(--surface-background)"><span class="body-small-bold center">Repetições</span><div class="field-box"><input class="center" placeholder="0" value=""></div></div><div class="col g8 grow" style="padding:12px;border-radius:16px;border:1px solid var(--border-dim);background:var(--surface-background)"><span class="body-small-bold center">Descanso</span><div class="field-box"><input class="center" placeholder="0" value=""></div></div></div>
-      <div class="col g8"><button class="btn" disabled>Adicionar</button><button class="btn btn-ghost">Cancelar</button></div>
+      <div class="col g8">
+        <div class="row g8"><div class="col g8 grow" style="padding:12px;border-radius:16px;border:1px solid var(--border-dim);background:var(--surface-background)"><span class="body-small-bold center">Séries</span><div class="field-box"><input class="center" placeholder="0" value=""></div></div><div class="col g8 grow" style="padding:12px;border-radius:16px;border:1px solid var(--border-dim);background:var(--surface-background)"><span class="body-small-bold center">Repetições</span><div class="field-box"><input class="center" placeholder="0" value=""></div></div></div>
+        <div class="col g8" style="padding:12px;border-radius:16px;border:1px solid var(--border-dim);background:var(--surface-background)"><span class="body-small-bold center">Descanso (min:seg)</span>
+          <div class="field">
+            <div class="field-box"><input class="center" inputmode="numeric" data-mask="mm:ss" data-max="600" placeholder="00:00" value="" aria-label="Descanso em minutos e segundos"></div>
+            <span class="field-error body-small-reg center" role="alert" hidden>Máximo de 10:00</span>
+          </div>
+        </div>
+      </div>
+      <div class="col g8"><button class="btn" data-submit disabled>Adicionar</button><button class="btn btn-ghost">Cancelar</button></div>
     </div>
   </div>
 </div>
@@ -61,8 +69,16 @@
       
       <div class="field"><label class="body-large-bold">Exercício selecionado</label>
         <div class="field-box"><input placeholder="Selecione um exercício" value="Barra fixa"></div></div>
-      <div class="row g8"><div class="col g8 grow" style="padding:12px;border-radius:16px;border:1px solid var(--border-dim);background:var(--surface-background)"><span class="body-small-bold center">Séries</span><div class="field-box"><input class="center" placeholder="0" value="3"></div></div><div class="col g8 grow" style="padding:12px;border-radius:16px;border:1px solid var(--border-dim);background:var(--surface-background)"><span class="body-small-bold center">Repetições</span><div class="field-box"><input class="center" placeholder="0" value="12"></div></div><div class="col g8 grow" style="padding:12px;border-radius:16px;border:1px solid var(--border-dim);background:var(--surface-background)"><span class="body-small-bold center">Descanso</span><div class="field-box"><input class="center" placeholder="0" value="60"></div></div></div>
-      <div class="col g8"><button class="btn" >Salvar</button><button class="btn btn-ghost">Cancelar</button></div>
+      <div class="col g8">
+        <div class="row g8"><div class="col g8 grow" style="padding:12px;border-radius:16px;border:1px solid var(--border-dim);background:var(--surface-background)"><span class="body-small-bold center">Séries</span><div class="field-box"><input class="center" placeholder="0" value="3"></div></div><div class="col g8 grow" style="padding:12px;border-radius:16px;border:1px solid var(--border-dim);background:var(--surface-background)"><span class="body-small-bold center">Repetições</span><div class="field-box"><input class="center" placeholder="0" value="12"></div></div></div>
+        <div class="col g8" style="padding:12px;border-radius:16px;border:1px solid var(--border-dim);background:var(--surface-background)"><span class="body-small-bold center">Descanso (min:seg)</span>
+          <div class="field">
+            <div class="field-box"><input class="center" inputmode="numeric" data-mask="mm:ss" data-max="600" placeholder="00:00" value="01:30" aria-label="Descanso em minutos e segundos"></div>
+            <span class="field-error body-small-reg center" role="alert" hidden>Máximo de 10:00</span>
+          </div>
+        </div>
+      </div>
+      <div class="col g8"><button class="btn" data-submit>Salvar</button><button class="btn btn-ghost">Cancelar</button></div>
     </div>
   </div>
 </div>
@@ -91,5 +107,19 @@
 </div>
   <script src="../icons.js"></script>
   <script src="../app.js"></script>
+  <script src="../mask.js"></script>
+  <script>
+  // Adicionar e Salvar só liberam com tudo preenchido e sem erro
+  (function () {
+    document.querySelectorAll('.sheet').forEach(sheet => {
+      const submit = sheet.querySelector('[data-submit]');
+      if (!submit) return;
+      const visible = selector => [...sheet.querySelectorAll(selector)].filter(el => !el.closest('[hidden]'));
+      const update = () => { submit.disabled = visible('.field-box input').some(input => !input.value) || visible('.has-error').length > 0; };
+      sheet.addEventListener('input', update);
+      update();
+    });
+  })();
+  </script>
 </body>
 </html>

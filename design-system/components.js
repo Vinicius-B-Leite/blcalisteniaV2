@@ -117,8 +117,13 @@ borderRadius: radius.full,` },
         { title: 'preenchido', html: field('', 'Treino de costas') },
         { title: 'error', html: field(' has-error', '', 'O nome do treino é obrigatório') },
         { title: 'focus (definida, não aplicada)', html: field(' is-focus', 'Treino') },
+        { title: 'máscara mm:ss (falta implementar)', html: `<div class="field">
+  <label class="body-large-bold">Descanso (min:seg)</label>
+  <div class="field-box"><input inputmode="numeric" data-mask="mm:ss" data-max="600" placeholder="00:00" value="01:30"></div>
+  <span class="field-error body-small-reg" hidden>Máximo de 10:00</span>
+</div>` },
       ],
-      props: [['name', 'Path<T>', 'obrigatório'], ['control', 'Control<T>', '—'], ['variant', '"default" | "focus" | "error"', '"default"'], ['Field', 'TextInputProps', '—']],
+      props: [['name', 'Path<T>', 'obrigatório'], ['control', 'Control<T>', '—'], ['variant', '"default" | "focus" | "error"', '"default"'], ['Field', 'TextInputProps', '—'], ['Field.mask', '"mm:ss" (de INPUT_MASKS)', '—']],
       rn: `<Input.Root control={control} name="name">
   <Input.Label>Nome do treino</Input.Label>
   <Input.FieldWrapper>
@@ -126,7 +131,7 @@ borderRadius: radius.full,` },
   </Input.FieldWrapper>
   <Input.Error />
 </Input.Root>`,
-      notes: ['A variante "focus" está em InputVariants.ts, mas o InputRoot só alterna entre a padrão e "error". No app o campo não muda ao focar.'] },
+      notes: ['A variante "focus" está em InputVariants.ts, mas o InputRoot só alterna entre a padrão e "error". No app o campo não muda ao focar.', 'mask formata da direita para a esquerda enquanto a pessoa digita (90 → 00:90) e converte ao sair do campo (01:30). Sem mask, o campo não muda.'] },
 
     { id: 'markdown', group: 'Core', name: 'Markdown', path: BASE + 'core/Markdown', match: '.markdown, .markdown h2, .markdown p, .markdown ul, .markdown ol, .markdown li', desc: 'Texto longo escrito em markdown, como o dos artigos do Blog. É o único lugar do app que conhece a biblioteca de markdown.',
       notes: ['Só trata um nível de subtítulo (##), parágrafo, lista, lista numerada e negrito.'],
