@@ -40,6 +40,12 @@ describe("Article Screen (Integration)", () => {
 
 			expect(screen.getByTestId(IDS.CONTENT)).not.toHaveTextContent(/\*|#/)
 		})
+
+		it("should not tell to type the rest in seconds", () => {
+			renderArticle("quanto-descansar")
+
+			expect(screen.getByTestId(IDS.CONTENT)).not.toHaveTextContent(/digite 120/)
+		})
 	})
 
 	describe("go back", () => {

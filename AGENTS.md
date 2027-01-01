@@ -77,9 +77,9 @@ Antes de criar um componente, verifique se ele já existe em `src/ui/components/
 | ----------- | ---------------------------------------------------------------- | ------------------------------------------- |
 | `Button`    | `<Button.Root> <Button.Content /></Button.Root>`                 | Compound Pattern                            |
 | `Icon`      | `<Icon name="edit" size={20} variant="default" />`               | Ver nomes válidos abaixo                    |
-| `Input`     | `<Input.Root> <Input.Label /> <Input.Field /></Input.Root>`      | Compound Pattern; `Input.Error` para erros  |
+| `Input`     | `<Input.Root> <Input.Label /> <Input.Field /></Input.Root>`      | Compound Pattern; `Input.Error` para erros; `mask={INPUT_MASKS.MINUTES_SECONDS}` no `Input.Field` para `mm:ss` |
 | `Markdown`  | `<Markdown>{texto}</Markdown>`                                   | Só `##`, listas e negrito                   |
-| `Modal`     | `<Modal.Root> <Modal.Header /> <Modal.Content /></Modal.Root>`   | Compound Pattern                            |
+| `Modal`     | `<Modal.Root> <Modal.Header /> <Modal.Content /></Modal.Root>`   | Compound Pattern; `avoidKeyboard` sobe com o teclado |
 | `Pressable` | `<Pressable.Root onPress={...}> ... </Pressable.Root>`           | Use no lugar de `TouchableOpacity`          |
 | `Screen`    | `<Screen> ... </Screen>`                                         | Wrapper de tela com SafeArea e scroll       |
 | `Text`      | `<Text variant="..."> ... </Text>`                               | Nunca use `<Text>` nativo do RN diretamente |

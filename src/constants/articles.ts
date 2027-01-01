@@ -69,8 +69,6 @@ O tempo ideal é o menor que ainda deixa você fazer todas as séries com a form
 
 Às vezes ele vai ser de 1 minuto, às vezes de 5. Tudo bem: o descanso também serve para ajustar a intensidade. Com menos tempo, o mesmo treino fica mais difícil.
 
-No app, o descanso é em segundos: para 2 minutos, digite 120.
-
 ## Pouco tempo? Treine em pares
 
 Nesta técnica, conhecida como paired sets, você intercala dois exercícios de grupos musculares diferentes. Enquanto um grupo trabalha, o outro descansa.

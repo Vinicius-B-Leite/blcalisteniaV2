@@ -83,6 +83,17 @@ const exerciseWithOldGoal = {
 	sets: [{ id: "set-1", workoutExerciseId: "we-1", reps: 10.5, rest: 60 }],
 }
 
+// Descansos gravados antes de o formulário ter limite e exigir segundos inteiros
+const exerciseWithOldRest = {
+	...exercisesWithSets[0],
+	sets: [{ id: "set-1", workoutExerciseId: "we-1", reps: 10, rest: 720 }],
+}
+
+const exerciseWithDecimalRest = {
+	...exercisesWithSets[0],
+	sets: [{ id: "set-1", workoutExerciseId: "we-1", reps: 10, rest: 90.5 }],
+}
+
 const catalog: ExerciseModel[] = [
 	{
 		id: "exercise-1",
@@ -106,5 +117,7 @@ export const workoutDetailMocks = {
 	exercisesWithSets,
 	duplicatedExercise,
 	exerciseWithOldGoal,
+	exerciseWithOldRest,
+	exerciseWithDecimalRest,
 	catalog,
 }

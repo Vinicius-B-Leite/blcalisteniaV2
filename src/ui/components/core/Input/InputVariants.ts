@@ -99,6 +99,7 @@ export const inputVariants = (
 				},
 				input: {
 					...defaultVariant.field.input,
+					color: theme.content["text-default"],
 				},
 			},
 		},

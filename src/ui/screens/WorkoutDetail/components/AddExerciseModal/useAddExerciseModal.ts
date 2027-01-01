@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef } from "react"
 import { AccessibilityInfo, Platform } from "react-native"
 import { useForm } from "react-hook-form"
 import { AppError } from "@/errors"
+import { timeUtils } from "@/utils"
 
 const EMPTY_FORM: FormSchema = {
 	exerciseName: "",
@@ -24,6 +25,18 @@ const getAddErrorMessage = (error: unknown) => {
 	return isDuplicate
 		? "Este exercício já está no treino."
 		: "Erro ao adicionar. Tente de novo."
+}
+
+const getSets = ({ series, reps, rest }: FormSchema) =>
+	Array.from({ length: Number(series) }, () => ({
+		reps: Number(reps),
+		rest: timeUtils.parseMinutes(rest),
+	}))
+
+// No Android, quem anuncia é o accessibilityLiveRegion, que o iOS não tem
+const announceOnIOS = (message: string) => {
+	if (Platform.OS !== "ios") return
+	AccessibilityInfo.announceForAccessibility(message)
 }
 
 export const useAddExerciseModal = ({
@@ -71,12 +84,6 @@ export const useAddExerciseModal = ({
 		onClose()
 	}
 
-	const announceAddError = (error: unknown) => {
-		// No Android, quem anuncia é o accessibilityLiveRegion, que o iOS não tem
-		if (Platform.OS !== "ios") return
-		AccessibilityInfo.announceForAccessibility(getAddErrorMessage(error))
-	}
-
 	// Um toque que chega logo depois de fechar encontra o formulário já limpo. Validar
 	// assim deixaria os erros à mostra na próxima abertura
 	const isReadyToSubmit = () => schema.safeParse(form.getValues()).success
@@ -84,33 +91,23 @@ export const useAddExerciseModal = ({
 	const submitAdd = form.handleSubmit(async (formValues) => {
 		if (!currentWorkoutExercises?.id) return
 
-		const seriesCount = Number(formValues.series)
-		const sets = Array.from({ length: seriesCount }, () => ({
-			reps: Number(formValues.reps),
-			rest: Number(formValues.rest),
-		}))
 		try {
 			await addExercise({
 				exerciseId: currentWorkoutExercises?.id,
 				workoutId: workoutId,
-				sets: sets,
+				sets: getSets(formValues),
 			})
 			close()
 		} catch (error) {
-			announceAddError(error)
+			announceOnIOS(getAddErrorMessage(error))
 		}
 	})
 
 	const submitSave = form.handleSubmit(async (formValues) => {
 		if (!workoutExerciseId) return
 
-		const seriesCount = Number(formValues.series)
-		const sets = Array.from({ length: seriesCount }, () => ({
-			reps: Number(formValues.reps),
-			rest: Number(formValues.rest),
-		}))
 		try {
-			await updateSets({ workoutExerciseId, sets })
+			await updateSets({ workoutExerciseId, sets: getSets(formValues) })
 			close()
 		} catch {
 			// Error handled via useUpdateWorkoutExerciseSets onError callback
@@ -162,10 +159,10 @@ export const useAddExerciseModal = ({
 			exerciseName: editExercise.name,
 			series: sets.length > 0 ? String(sets.length) : "",
 			reps: sets.length > 0 ? String(sets[0].reps) : "",
-			rest: sets.length > 0 ? String(sets[0].rest) : "",
+			rest: sets.length > 0 ? timeUtils.formatMinutes(sets[0].rest) : "",
 		})
-		// Uma meta antiga fora do limite bloqueia o salvar: mostra o motivo ao abrir
-		if (sets.length > 0) form.trigger("reps")
+		// Um valor antigo fora do limite bloqueia o salvar: mostra o motivo ao abrir
+		if (sets.length > 0) form.trigger(["reps", "rest"])
 	}, [editExercise?.workoutExerciseId])
 
 	useEffect(() => {
@@ -174,6 +171,11 @@ export const useAddExerciseModal = ({
 	useEffect(() => {
 		applyInitialValuesOnEditMode()
 	}, [applyInitialValuesOnEditMode])
+
+	const restErrorMessage = form.formState.errors.rest?.message
+	useEffect(() => {
+		if (restErrorMessage) announceOnIOS(restErrorMessage)
+	}, [restErrorMessage])
 
 	const isFormValid = form.formState.isValid
 

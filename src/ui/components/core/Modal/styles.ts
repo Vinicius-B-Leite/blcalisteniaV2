@@ -3,11 +3,20 @@ import { spacings, ThemeType } from "@/themes/tokens"
 import { radius } from "@/themes/tokens"
 import { EdgeInsets } from "react-native-safe-area-context"
 
-export const createStyles = (theme: ThemeType, bottom: number = 0) =>
+export const createStyles = (
+	theme: ThemeType,
+	{ top, bottom }: Pick<EdgeInsets, "top" | "bottom"> = { top: 0, bottom: 0 },
+) =>
 	StyleSheet.create({
 		overlay: {
 			flex: 1,
 			backgroundColor: "rgba(0, 0, 0, 0.5)",
+		},
+		slidingArea: {
+			flex: 1,
+		},
+		keyboardAvoider: {
+			flex: 1,
 			justifyContent: "flex-end",
 		},
 		container: {
@@ -18,6 +27,14 @@ export const createStyles = (theme: ThemeType, bottom: number = 0) =>
 			paddingHorizontal: spacings.padding[20],
 			gap: spacings.gap[16],
 			paddingBottom: bottom + spacings.padding[16],
+		},
+		// Com o teclado aberto, o que não couber na tela rola
+		shrinkableContainer: {
+			flexShrink: 1,
+			marginTop: top,
+		},
+		scrollContent: {
+			gap: spacings.gap[16],
 		},
 		header: {
 			flexDirection: "row-reverse",

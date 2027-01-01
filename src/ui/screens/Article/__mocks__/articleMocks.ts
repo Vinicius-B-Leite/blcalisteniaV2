@@ -17,7 +17,7 @@ const articles = [
 			"O descanso faz parte do treino.",
 			"Comece com 2 a 4 minutos",
 			"2.Descanse 2 minutos e repita.",
-			"No app, o descanso é em segundos: para 2 minutos, digite 120.",
+			"Às vezes ele vai ser de 1 minuto, às vezes de 5.",
 			"Decida qual dos dois combina com a sua rotina e siga com ele.",
 		],
 	},

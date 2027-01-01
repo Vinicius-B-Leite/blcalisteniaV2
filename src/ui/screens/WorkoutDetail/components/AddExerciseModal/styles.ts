@@ -26,6 +26,7 @@ export const createStyles = (theme: ThemeType) =>
 		},
 		numberInputsRow: {
 			flexDirection: "row",
+			flexWrap: "wrap",
 			gap: spacings.gap[8],
 		},
 		numberInputContainer: {
@@ -37,11 +38,18 @@ export const createStyles = (theme: ThemeType) =>
 			backgroundColor: theme.surface.background,
 			borderColor: theme.border["default-dim"],
 		},
+		// Uma linha só para ele: "00:00" não cabe em um terço da largura
+		restInputContainer: {
+			flexBasis: "100%",
+		},
 		numberInputLabel: {
 			color: theme.content["text-default"],
 			textAlign: "center",
 		},
 		numberInputField: {
+			textAlign: "center",
+		},
+		restError: {
 			textAlign: "center",
 		},
 		bottomSection: {

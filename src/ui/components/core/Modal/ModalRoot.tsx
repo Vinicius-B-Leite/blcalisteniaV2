@@ -3,9 +3,12 @@ import {
 	TouchableWithoutFeedback,
 	Animated,
 	Dimensions,
+	KeyboardAvoidingView,
+	View,
 } from "react-native"
 import { Modal } from "./ModalTypes"
 import { ModalProvider } from "./ModalContext"
+import { ModalScroll } from "./ModalScroll"
 import { useAppTheme } from "../../../theme/hooks/useAppTheme"
 import { createStyles } from "./styles"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
@@ -18,10 +21,11 @@ export const ModalRoot = ({
 	onClose,
 	visible,
 	isCloseDisabled = false,
+	avoidKeyboard = false,
 }: Modal.RootProps) => {
 	const { theme } = useAppTheme()
 	const insets = useSafeAreaInsets()
-	const styles = createStyles(theme, insets.bottom)
+	const styles = createStyles(theme, insets)
 
 	const overlayOpacity = useRef(new Animated.Value(0)).current
 	const containerTranslateY = useRef(new Animated.Value(SCREEN_HEIGHT)).current
@@ -82,17 +86,37 @@ export const ModalRoot = ({
 			onRequestClose={handleClose}
 			statusBarTranslucent>
 			<ModalProvider value={{ onClose: handleClose }}>
-				<TouchableWithoutFeedback onPress={handleClose}>
+				{/* Sem accessible={false}, o leitor de tela lê o modal como um item só */}
+				<TouchableWithoutFeedback accessible={false} onPress={handleClose}>
 					<Animated.View style={[styles.overlay, { opacity: overlayOpacity }]}>
-						<TouchableWithoutFeedback>
-							<Animated.View
-								style={[
-									styles.container,
-									{ transform: [{ translateY: containerTranslateY }] },
-								]}>
-								{children}
-							</Animated.View>
-						</TouchableWithoutFeedback>
+						{/* A animação fica fora da folha: se a view animada mudar de tamanho com o
+						    teclado no meio da abertura, o iOS a devolve para fora da tela */}
+						<Animated.View
+							style={[
+								styles.slidingArea,
+								{ transform: [{ translateY: containerTranslateY }] },
+							]}>
+							<KeyboardAvoidingView
+								enabled={avoidKeyboard}
+								behavior="padding"
+								// O teclado já cobre a área segura de baixo
+								keyboardVerticalOffset={-insets.bottom}
+								style={styles.keyboardAvoider}>
+								<TouchableWithoutFeedback accessible={false}>
+									<View
+										style={[
+											styles.container,
+											avoidKeyboard && styles.shrinkableContainer,
+										]}>
+										{avoidKeyboard ? (
+											<ModalScroll>{children}</ModalScroll>
+										) : (
+											children
+										)}
+									</View>
+								</TouchableWithoutFeedback>
+							</KeyboardAvoidingView>
+						</Animated.View>
 					</Animated.View>
 				</TouchableWithoutFeedback>
 			</ModalProvider>

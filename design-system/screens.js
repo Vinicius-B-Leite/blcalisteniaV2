@@ -4,12 +4,12 @@
 window.SCREENS = [
   ['onboarding', 'Onboarding', ['default'], 'implementada', 'src/ui/screens/Onboarding'],
   ['home', 'Home', ['no-workout', 'not-started', 'in-progress', 'finished', 'loading'], 'implementada', 'src/ui/screens/Home'],
-  ['article', 'Artigo do Blog', ['default', 'rest', 'progress', 'not-found'], 'aprovada', 'src/ui/screens/Article'],
+  ['article', 'Artigo do Blog', ['default', 'rest', 'progress', 'not-found'], 'implementada', 'src/ui/screens/Article'],
   ['workout-list', 'Meus treinos', ['default', 'empty', 'loading', 'no-results', 'create', 'delete'], 'implementada', 'src/ui/screens/WorkoutList'],
-  ['workout-detail', 'Detalhes do treino', ['default', 'empty', 'loading', 'add-exercise', 'add-saving', 'add-error', 'add-duplicate', 'edit-exercise', 'rest-limit', 'delete-exercise', 'edit-workout'], 'aprovada', 'src/ui/screens/WorkoutDetail'],
+  ['workout-detail', 'Detalhes do treino', ['default', 'empty', 'loading', 'add-exercise', 'add-saving', 'add-error', 'add-duplicate', 'edit-exercise', 'rest-limit', 'delete-exercise', 'edit-workout'], 'implementada', 'src/ui/screens/WorkoutDetail'],
   ['choose-image', 'Escolha imagem', ['default'], 'implementada', 'src/ui/screens/ChooseImage'],
   ['search-exercises', 'Buscar exercícios', ['default', 'selected', 'loading', 'not-found', 'create', 'edit', 'delete'], 'implementada', 'src/ui/screens/SearchExercises'],
-  ['workout-session-v2', 'Sessão de treino', ['default', 'hint', 'resting', 'keyboard', 'swiping', 'pending-sets', 'loading', 'empty', 'exit', 'finish', 'finish-error'], 'aprovada', 'src/ui/screens/WorkoutSession'],
+  ['workout-session-v2', 'Sessão de treino', ['default', 'hint', 'resting', 'keyboard', 'swiping', 'pending-sets', 'loading', 'empty', 'exit', 'finish', 'finish-error'], 'implementada', 'src/ui/screens/WorkoutSession'],
   ['profile', 'Perfil', ['default'], 'implementada', 'src/app/(application)/(tabs)/profile.tsx'],
   ['maintenance', 'Manutenção', ['default'], 'aprovada'],
   // versão desktop: arquivos "desktop-*", na alternância Desktop do index.html

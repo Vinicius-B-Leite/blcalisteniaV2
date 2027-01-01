@@ -1,4 +1,12 @@
-import { Modal, Button, Text, Input, Icon, Pressable } from "@/components/core"
+import {
+	Modal,
+	Button,
+	Text,
+	Input,
+	Icon,
+	Pressable,
+	INPUT_MASKS,
+} from "@/components/core"
 import { View } from "react-native"
 import { useAppTheme } from "@/themes/hooks"
 import { createStyles } from "./styles"
@@ -31,6 +39,7 @@ export const AddExerciseModal = ({
 		<Modal.Root
 			visible={visible}
 			isCloseDisabled={states.isAdding}
+			avoidKeyboard
 			onClose={actions.handleClose}>
 			<Modal.Header />
 
@@ -57,7 +66,9 @@ export const AddExerciseModal = ({
 						</Pressable.Root>
 					)}
 
-					<Input.Root control={form.control} name="exerciseName">
+					{/* Sem disabled, o toque leva o foco para um campo que não edita, e o
+					    teclado não fecha mais ao tocar fora */}
+					<Input.Root control={form.control} name="exerciseName" disabled>
 						<Input.Label>Exercício selecionado</Input.Label>
 						<Input.FieldWrapper>
 							<Input.Field
@@ -116,22 +127,34 @@ export const AddExerciseModal = ({
 							</Input.Root>
 						</View>
 
-						<View style={styles.numberInputContainer}>
+						<View
+							style={[styles.numberInputContainer, styles.restInputContainer]}>
 							<Text
 								variant="body-small-bold"
 								style={styles.numberInputLabel}>
-								Descanso
+								Descanso (min:seg)
 							</Text>
-							<Input.Root control={form.control} name="rest">
+							{/* Sem accessible={false}, o leitor de tela para no grupo, e não no campo */}
+							<Input.Root
+								control={form.control}
+								name="rest"
+								accessible={false}>
 								<Input.FieldWrapper>
 									<Input.Field
-										keyboardType="numeric"
-										placeholder="0"
+										mask={INPUT_MASKS.MINUTES_SECONDS}
+										keyboardType="number-pad"
+										placeholder="00:00"
+										accessibilityLabel="Descanso em minutos e segundos"
 										testID={WORKOUT_DETAIL_SCREEN_TEST_IDS.REST_INPUT}
 										style={styles.numberInputField}
 									/>
 								</Input.FieldWrapper>
-								<Input.Error />
+								<Input.Error
+									style={styles.restError}
+									accessibilityRole="alert"
+									accessibilityLiveRegion="polite"
+									testID={WORKOUT_DETAIL_SCREEN_TEST_IDS.REST_ERROR}
+								/>
 							</Input.Root>
 						</View>
 					</View>

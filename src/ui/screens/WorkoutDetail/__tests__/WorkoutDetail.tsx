@@ -478,7 +478,7 @@ describe("Workout Detail Screen (Integration)", () => {
 				await waitForError("Este exercício já está no treino.")
 				expect(announce).toHaveBeenCalledWith("Este exercício já está no treino.")
 				expectSelectedExercise(pushUp.name)
-				expectSets({ series: "3", reps: "10", rest: "60" })
+				expectSets({ series: "3", reps: "10", rest: "01:00" })
 				expect(screen.getAllByTestId(IDS.EXERCISE_ITEM).length).toBe(1)
 			})
 
@@ -491,7 +491,7 @@ describe("Workout Detail Screen (Integration)", () => {
 
 				await waitForError("Erro ao adicionar. Tente de novo.")
 				expect(screen.queryByTestId(TOAST_ROOT_TEST_ID)).toBeFalsy()
-				expectSets({ series: "3", reps: "10", rest: "60" })
+				expectSets({ series: "3", reps: "10", rest: "01:00" })
 
 				await act(async () => press(IDS.ADD_CONFIRM_BUTTON))
 				await waitForModalToClose()
@@ -577,6 +577,166 @@ describe("Workout Detail Screen (Integration)", () => {
 		})
 	})
 
+	describe("rest", () => {
+		const [, benchPressInWorkout] = workoutDetailMocks.exercisesWithSets
+		const LIMIT_MESSAGE = "Máximo de 10:00"
+
+		describe("typing", () => {
+			beforeEach(async () => {
+				render(<WorkoutDetail />)
+				await screen.findByTestId(IDS.EMPTY_STATE)
+				await openAddModal()
+			})
+
+			it.each([
+				{ typed: "2", steps: ["00:02"], left: "00:02" },
+				{ typed: "90", steps: ["00:09", "00:90"], left: "01:30" },
+				{ typed: "120", steps: ["00:01", "00:12", "01:20"], left: "01:20" },
+				{ typed: "130", steps: ["00:01", "00:13", "01:30"], left: "01:30" },
+				{ typed: "600", steps: ["00:06", "00:60", "06:00"], left: "06:00" },
+				{ typed: "0", steps: ["00:00"], left: "00:00" },
+			])(
+				"should form the value of $typed at each number and only convert it to $left when leaving the field",
+				async ({ typed, steps, left }) => {
+					expect(await typeRest(typed)).toEqual(steps)
+
+					await leaveRest()
+
+					expect(getRest().props.value).toBe(left)
+				},
+			)
+
+			it("should ignore the numbers typed after the fourth", async () => {
+				expect((await typeRest("12345")).slice(-2)).toEqual(["12:34", "12:34"])
+			})
+
+			it("should erase number by number until the field is empty", async () => {
+				await typeRest("130")
+
+				expect(await eraseRest(3)).toEqual(["00:13", "00:01", ""])
+			})
+
+			it("should be empty again when the zero is erased", async () => {
+				await typeRest("0")
+
+				expect(await eraseRest(1)).toEqual([""])
+			})
+
+			it.each(["00:", "00"])(
+				"should be empty again when the rest is erased at once, leaving %s",
+				async (left) => {
+					await typeRest("5")
+
+					expect(await changeRest(left)).toBe("")
+				},
+			)
+
+			it("should not complain about the empty field when leaving it untouched", async () => {
+				await leaveRest()
+
+				expect(getRest().props.value).toBe("")
+				expect(screen.queryByTestId(IDS.REST_ERROR)).toBeFalsy()
+			})
+		})
+
+		describe("adding", () => {
+			beforeEach(async () => {
+				await asTestableRepository(ExerciseRepo).seed(workoutDetailMocks.catalog)
+				await renderWithSearch()
+				await chooseInSearch(pushUp.id)
+				fillSeriesAndReps()
+			})
+
+			it.each([
+				{ typed: "130", rest: 90 },
+				{ typed: "90", rest: 90 }, // ainda "00:90": a pessoa não saiu do campo
+				{ typed: "0", rest: 0 },
+				{ typed: "1000", rest: 600 },
+			])("should save $typed as $rest seconds in every set", async ({ typed, rest }) => {
+				await typeRest(typed)
+				await waitForEnabled(IDS.ADD_CONFIRM_BUTTON)
+
+				await act(async () => press(IDS.ADD_CONFIRM_BUTTON))
+				await waitForModalToClose()
+
+				expect(await getSavedRests()).toEqual([rest, rest, rest])
+			})
+
+			it("should require the rest after all its numbers are erased", async () => {
+				await typeRest("90")
+				await waitForEnabled(IDS.ADD_CONFIRM_BUTTON)
+
+				await eraseRest(2)
+
+				await waitForRestError("Campo obrigatório")
+				expect(isDisabled(IDS.ADD_CONFIRM_BUTTON)).toBe(true)
+			})
+
+			it("should not accept more than 10 minutes and announce the limit", async () => {
+				const announce = jest.spyOn(
+					AccessibilityInfo,
+					"announceForAccessibility",
+				)
+
+				await typeRest("1001")
+
+				await waitForRestError(LIMIT_MESSAGE)
+				expect(isDisabled(IDS.ADD_CONFIRM_BUTTON)).toBe(true)
+				expect(announce).toHaveBeenCalledWith(LIMIT_MESSAGE)
+			})
+
+			it("should show the limit while typing and keep it after the conversion", async () => {
+				expect((await typeRest("0999")).at(-1)).toBe("09:99")
+				await waitForRestError(LIMIT_MESSAGE)
+
+				await leaveRest()
+
+				expect(getRest().props.value).toBe("10:39")
+				await waitForRestError(LIMIT_MESSAGE)
+				expect(isDisabled(IDS.ADD_CONFIRM_BUTTON)).toBe(true)
+			})
+		})
+
+		describe("editing", () => {
+			it("should show the saved rest in minutes and seconds", async () => {
+				await openEditModal(benchPressInWorkout)
+
+				await waitFor(() => expect(getRest().props.value).toBe("01:30"))
+			})
+
+			it("should round down an old rest with a fraction of a second", async () => {
+				await openEditModal(workoutDetailMocks.exerciseWithDecimalRest)
+
+				await waitFor(() => expect(getRest().props.value).toBe("01:30"))
+				await waitForEnabled(IDS.SAVE_CONFIRM_BUTTON)
+			})
+
+			it("should keep the saved rest when only the reps change", async () => {
+				await openEditModal(benchPressInWorkout)
+				await waitForEnabled(IDS.SAVE_CONFIRM_BUTTON)
+				fireEvent.changeText(screen.getByTestId(IDS.REPS_INPUT), "12")
+
+				await act(async () => press(IDS.SAVE_CONFIRM_BUTTON))
+				await waitForModalToClose()
+
+				expect(await getSavedRests()).toEqual([90])
+			})
+
+			it("should tell why an old rest above the limit does not let the exercise be saved, until it is corrected", async () => {
+				await openEditModal(workoutDetailMocks.exerciseWithOldRest)
+
+				await waitForRestError(LIMIT_MESSAGE)
+				expect(getRest().props.value).toBe("12:00")
+				expect(isDisabled(IDS.SAVE_CONFIRM_BUTTON)).toBe(true)
+
+				expect(await eraseRest(1)).toEqual(["01:20"])
+
+				await waitForEnabled(IDS.SAVE_CONFIRM_BUTTON)
+				expect(screen.queryByTestId(IDS.REST_ERROR)).toBeFalsy()
+			})
+		})
+	})
+
 	describe("workout with a duplicated exercise", () => {
 		beforeEach(async () => {
 			await asTestableRepository(WorkoutExerciseRepo).seed(
@@ -593,7 +753,7 @@ describe("Workout Detail Screen (Integration)", () => {
 
 			await waitForExerciseCount(1)
 			press(IDS.EDIT_EXERCISE_BUTTON({ id: copy.id }))
-			await waitFor(() => expectSets({ series: "1", reps: "5", rest: "30" }))
+			await waitFor(() => expectSets({ series: "1", reps: "5", rest: "00:30" }))
 		})
 	})
 
@@ -626,7 +786,7 @@ describe("Workout Detail Screen (Integration)", () => {
 				expect(
 					screen.getByTestId(WORKOUT_DETAIL_SCREEN_TEST_IDS.REST_INPUT).props
 						.value,
-				).toBe("60")
+				).toBe("01:00")
 			})
 		})
 
@@ -1090,10 +1250,53 @@ async function chooseInSearch(id: string) {
 	await screen.findByTestId(IDS.ADD_CONFIRM_BUTTON)
 }
 
-function fillSets() {
+function fillSeriesAndReps() {
 	fireEvent.changeText(screen.getByTestId(IDS.SERIES_INPUT), "3")
 	fireEvent.changeText(screen.getByTestId(IDS.REPS_INPUT), "10")
-	fireEvent.changeText(screen.getByTestId(IDS.REST_INPUT), "60")
+}
+
+function fillSets() {
+	fillSeriesAndReps()
+	fireEvent.changeText(getRest(), "60")
+	fireEvent(getRest(), "blur")
+}
+
+function getRest() {
+	return screen.getByTestId(IDS.REST_INPUT)
+}
+
+// Número a número, a partir do valor que está no campo, como no aparelho.
+// Devolve o que apareceu a cada número
+async function typeRest(numbers: string) {
+	const steps: string[] = []
+	for (const number of numbers) {
+		steps.push(await changeRest(getRest().props.value + number))
+	}
+	return steps
+}
+
+async function eraseRest(count: number) {
+	const steps: string[] = []
+	for (let i = 0; i < count; i++) {
+		steps.push(await changeRest(getRest().props.value.slice(0, -1)))
+	}
+	return steps
+}
+
+async function changeRest(text: string): Promise<string> {
+	await act(async () => fireEvent.changeText(getRest(), text))
+	return getRest().props.value
+}
+
+async function leaveRest() {
+	await act(async () => fireEvent(getRest(), "blur"))
+}
+
+async function getSavedRests() {
+	const exercises = await WorkoutExerciseRepo.getExercisesWithSetsByWorkout(
+		workoutDetailMocks.workout.id,
+	)
+	return exercises.flatMap(({ sets }) => sets.map(({ rest }) => rest))
 }
 
 async function addExercise() {
@@ -1177,6 +1380,12 @@ async function pressAgainAfterClosing(testID: string) {
 
 async function waitForError(message: string) {
 	await waitFor(() => expect(queryError()?.props.children).toBe(message))
+}
+
+async function waitForRestError(message: string) {
+	await waitFor(() =>
+		expect(screen.queryByTestId(IDS.REST_ERROR)?.props.children).toBe(message),
+	)
 }
 
 async function waitForExerciseCount(count: number) {

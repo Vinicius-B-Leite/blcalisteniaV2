@@ -26,6 +26,7 @@ export const WORKOUT_SESSION_SCREEN_TEST_IDS = {
 
 	SET_ITEM: `${prefix}-set-item`, // estático, um por série — usar queryAllByTestId para contar
 	SET_ITEM_REPS: `${prefix}-set-item-reps`, // meta de reps, estático, um por série — checar .props.children por índice
+	SET_ITEM_REST: `${prefix}-set-item-rest`, // "1min 30s de descanso", estático, um por série — checar .props.children por índice
 	SET_ITEM_INPUT: ({ id }: { id: string }) => `${prefix}-set-item-input-${id}`, // reps feitas — checar .props.value; sugestão em .props.placeholder
 	SET_ITEM_CHECK_BUTTON: ({ id }: { id: string }) =>
 		`${prefix}-set-item-check-button-${id}`, // checar .props.accessibilityState?.checked

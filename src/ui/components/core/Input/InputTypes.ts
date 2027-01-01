@@ -9,6 +9,7 @@ import {
 } from "react-native"
 import { Control, FieldValues, Path } from "react-hook-form"
 import { Text } from "../Text/TextTypes"
+import { INPUT_MASKS } from "./InputMasks"
 import { inputVariantsKeys } from "./InputVariants"
 
 export namespace Input {
@@ -31,6 +32,7 @@ export namespace Input {
 			variant?: VariantsKeys
 			control?: Control<T>
 			name: Path<T>
+			disabled?: boolean // o toque não leva o foco para o campo
 		}
 	>
 
@@ -38,7 +40,16 @@ export namespace Input {
 
 	export type FieldWrapperProps = PropsWithChildren<ViewProps>
 
-	export type FieldProps = TextInputProps
+	export type Mask = (typeof INPUT_MASKS)[keyof typeof INPUT_MASKS]
+
+	export type MaskRule = {
+		format: (text: string) => string // a cada número digitado
+		normalize: (text: string) => string // ao sair do campo
+	}
+
+	export type FieldProps = TextInputProps & {
+		mask?: Mask
+	}
 
 	export type ErrorProps = PropsWithChildren<Partial<Text.Props>>
 

@@ -1,4 +1,5 @@
 import { MAX_REPS } from "@/constants"
+import { timeUtils } from "@/utils"
 import { SetRow } from "../SetRow"
 import { ExercisePager } from "./types"
 import { WORKOUT_SESSION_SCREEN_TEST_IDS } from "../../constants"
@@ -9,6 +10,9 @@ const getVariant = (isDone: boolean, isCurrent: boolean) => {
 	if (isDone) return "done"
 	return isCurrent ? "current" : "pending"
 }
+
+const getRestText = (rest: number) =>
+	rest < 1 ? "Sem descanso" : `${timeUtils.formatSeconds(rest)} de descanso`
 
 export const SetItem = ({
 	set,
@@ -31,7 +35,9 @@ export const SetItem = ({
 				<SetRow.Title testID={WORKOUT_SESSION_SCREEN_TEST_IDS.SET_ITEM_REPS}>
 					{set.reps} reps
 				</SetRow.Title>
-				<SetRow.Subtitle>{set.rest}s de descanso</SetRow.Subtitle>
+				<SetRow.Subtitle testID={WORKOUT_SESSION_SCREEN_TEST_IDS.SET_ITEM_REST}>
+					{getRestText(set.rest)}
+				</SetRow.Subtitle>
 			</SetRow.TextContainer>
 			<SetRow.Input
 				value={progress?.reps ?? ""}

@@ -1,5 +1,6 @@
 import z from "zod"
-import { MAX_REPS } from "@/constants"
+import { MAX_REPS, MAX_REST_SECONDS } from "@/constants"
+import { timeUtils } from "@/utils"
 
 export const schema = z.object({
 	exerciseName: z.string().min(1, "O nome do exercício é obrigatório"),
@@ -19,8 +20,8 @@ export const schema = z.object({
 	rest: z
 		.string()
 		.min(1, "Campo obrigatório")
-		.refine((val) => !Number.isNaN(Number(val)) && Number(val) >= 0, {
-			message: "Deve ser um número maior ou igual a 0",
+		.refine((val) => timeUtils.parseMinutes(val) <= MAX_REST_SECONDS, {
+			message: `Máximo de ${timeUtils.formatMinutes(MAX_REST_SECONDS)}`,
 		}),
 })
 

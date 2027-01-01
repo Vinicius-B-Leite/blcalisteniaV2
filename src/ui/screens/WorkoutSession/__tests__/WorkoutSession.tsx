@@ -59,6 +59,7 @@ const {
 	singleSetExercise,
 	multiMuscleExercise,
 	oldGoalsExercise,
+	restsExercise,
 	pastSessions,
 	suggestionSessions,
 } = workoutSessionMocks
@@ -152,6 +153,19 @@ describe("Workout Session Screen (Integration)", () => {
 			expect(goals[1].props.children).toContain(8)
 			expectSuggestions({ "set-1": "12", "set-2": "8", "set-3": "15" })
 			expect(getInput("set-1").props.value).toBe("")
+		})
+
+		it("should render the rest of each set in minutes and seconds", async () => {
+			await seedAndRender([restsExercise])
+
+			const rests = screen.getAllByTestId(IDS.SET_ITEM_REST)
+			expect(rests.map(({ props }) => props.children)).toEqual([
+				"1min 30s de descanso",
+				"2min de descanso",
+				"45s de descanso",
+				"Sem descanso",
+				"1min 30s de descanso",
+			])
 		})
 	})
 
@@ -775,6 +789,16 @@ describe("Workout Session Screen (Integration)", () => {
 			expectSetDone("set-2", false)
 			expectRestTime("01:00")
 			expect(screen.queryByTestId(IDS.EXERCISE_SWITCHER)).toBeFalsy()
+		})
+
+		it("should not leave the rest panel open after a set without rest", async () => {
+			await seedAndRender([restsExercise])
+
+			toggleSet("set-rest-0")
+
+			expectSetDone("set-rest-0", true)
+			expect(screen.queryByTestId(IDS.REST_PANEL)).toBeFalsy()
+			expect(screen.getByTestId(IDS.EXERCISE_SWITCHER)).toBeTruthy()
 		})
 
 		it("should allow completing sets in any order", async () => {

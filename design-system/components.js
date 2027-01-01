@@ -117,13 +117,13 @@ borderRadius: radius.full,` },
         { title: 'preenchido', html: field('', 'Treino de costas') },
         { title: 'error', html: field(' has-error', '', 'O nome do treino é obrigatório') },
         { title: 'focus (definida, não aplicada)', html: field(' is-focus', 'Treino') },
-        { title: 'máscara mm:ss (falta implementar)', html: `<div class="field">
+        { title: 'máscara mm:ss', html: `<div class="field">
   <label class="body-large-bold">Descanso (min:seg)</label>
   <div class="field-box"><input inputmode="numeric" data-mask="mm:ss" data-max="600" placeholder="00:00" value="01:30"></div>
   <span class="field-error body-small-reg" hidden>Máximo de 10:00</span>
 </div>` },
       ],
-      props: [['name', 'Path<T>', 'obrigatório'], ['control', 'Control<T>', '—'], ['variant', '"default" | "focus" | "error"', '"default"'], ['Field', 'TextInputProps', '—'], ['Field.mask', '"mm:ss" (de INPUT_MASKS)', '—']],
+      props: [['name', 'Path<T>', 'obrigatório'], ['control', 'Control<T>', '—'], ['disabled', 'boolean', 'false'], ['variant', '"default" | "focus" | "error"', '"default"'], ['Field', 'TextInputProps', '—'], ['Field.mask', '"mm:ss" (de INPUT_MASKS)', '—']],
       rn: `<Input.Root control={control} name="name">
   <Input.Label>Nome do treino</Input.Label>
   <Input.FieldWrapper>
@@ -160,7 +160,7 @@ borderRadius: radius.full,` },
       ${btn('Cancelar', ' btn-ghost', ' data-close')}
     </div>`) },
       ],
-      props: [['visible', 'boolean', 'obrigatório'], ['onClose', '() => void', 'obrigatório'], ['isCloseDisabled', 'boolean', 'false'], ['animationType', 'ModalProps["animationType"]', '—'], ['Title maxFontSizeMultiplier', 'number', '—']],
+      props: [['visible', 'boolean', 'obrigatório'], ['onClose', '() => void', 'obrigatório'], ['isCloseDisabled', 'boolean', 'false'], ['avoidKeyboard', 'boolean', 'false'], ['animationType', 'ModalProps["animationType"]', '—'], ['Title maxFontSizeMultiplier', 'number', '—']],
       rn: `<Modal.Root visible={visible} onClose={onClose}>
   <Modal.Header />
   <Modal.Title>Excluir treino</Modal.Title>
@@ -168,7 +168,7 @@ borderRadius: radius.full,` },
     {/* conteúdo */}
   </Modal.Content>
 </Modal.Root>`,
-      notes: ['Animação no app: fundo em fade de 300 ms, folha sobe com spring (damping 20, stiffness 90) e fecha em 250 ms. No HTML é uma aproximação.'] },
+      notes: ['Animação no app: fundo em fade de 300 ms, folha sobe com spring (damping 20, stiffness 90) e fecha em 250 ms. No HTML é uma aproximação.', 'avoidKeyboard faz a folha subir com o teclado, e o que não couber rola. Use quando houver campo perto do fim, como no modal de exercício.'] },
 
     { id: 'pressable', group: 'Core', name: 'Pressable', path: BASE + 'core/Pressable', match: '.pressable', desc: 'Toque com animação de escala e opacidade. Clique e segure para ver.',
       demos: [{ title: 'Pressable.Root', html: `<div class="card pressable">

@@ -110,6 +110,24 @@ const oldGoalsExercise: SeededExerciseWithSets = {
 	],
 }
 
+// Um descanso de cada formato. O quebrado é de antes de o formulário exigir segundos inteiros
+const restsExercise: SeededExerciseWithSets = {
+	id: "we-rests",
+	name: "Barra fixa",
+	musclesGroups: ["back"],
+	bannerUrl: null,
+	userId: null,
+	workoutId: "workout-1",
+	exerciseId: "exercise-rests",
+	sets: [
+		{ id: "set-rest-90", workoutExerciseId: "we-rests", reps: 10, rest: 90 },
+		{ id: "set-rest-120", workoutExerciseId: "we-rests", reps: 10, rest: 120 },
+		{ id: "set-rest-45", workoutExerciseId: "we-rests", reps: 10, rest: 45 },
+		{ id: "set-rest-0", workoutExerciseId: "we-rests", reps: 10, rest: 0 },
+		{ id: "set-rest-decimal", workoutExerciseId: "we-rests", reps: 10, rest: 90.5 },
+	],
+}
+
 // A pasta é a de uma instalação anterior: no iOS, ela muda quando o app é atualizado
 const workoutWithPhoto: WorkoutModel = {
 	...workout,
@@ -247,6 +265,7 @@ export const workoutSessionMocks = {
 	multiMuscleExercise,
 	singleSetExercise,
 	oldGoalsExercise,
+	restsExercise,
 	pastSessions,
 	suggestionSessions,
 	workoutWithPhoto,
