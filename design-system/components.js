@@ -204,11 +204,11 @@ borderRadius: radius.full,` },
       demos: [{ title: 'margens', box: 420, html: `<div class="screen" style="height:420px">
   <div class="grow center c-variant" style="border:1px dashed var(--text-brand);padding-top:24px">conteúdo</div>
 </div>` }],
-      props: [['scrollable', 'boolean', '—'], ['...ScrollViewProps', 'style, nestedScrollEnabled…', '—'], ['padding lateral', 'fixo', '20'], ['padding topo', 'fixo', 'max(safe area, 20) + 4'], ['padding base', 'fixo', 'max(safe area, 20) + tab bar']],
+      props: [['scrollable', 'boolean', '—'], ['...ScrollViewProps', 'style, nestedScrollEnabled…', '—'], ['padding lateral', 'fixo', '20'], ['padding topo', 'fixo', 'max(safe area, 20) + 4'], ['padding base', 'fixo', 'safe area + 20; com tab bar, 24 acima dela']],
       rn: `<Screen scrollable>
   {children}
 </Screen>`,
-      notes: ['O conteúdo sobe com o teclado quando o campo em uso está na tela, descontando a tab bar e a área segura, que o teclado cobre.'] },
+      notes: ['O fim da tela já vem com espaço até a barra do sistema e até a tab bar (bottomSpace.ts). A tela não soma nada.', 'O conteúdo sobe com o teclado quando o campo em uso está na tela, descontando a tab bar e a área segura, que o teclado cobre.'] },
 
     { id: 'skeleton', group: 'Core', name: 'Skeleton', path: BASE + 'core/Skeleton', match: '.skeleton', desc: 'Placeholder de carregamento com pulso de 800 ms.',
       demos: [
@@ -240,7 +240,7 @@ borderRadius: radius.full,` },
 <Toast.Root />
 
 Toast.show({ variant: "error", message: "Não foi possível salvar" })`,
-      notes: ['Texto branco sobre amarelo (warning) e verde (success) tem contraste baixo. Vale revisar no app.'] },
+      notes: ['Fica 20 acima da barra do sistema, como o fim das telas.', 'Texto branco sobre amarelo (warning) e verde (success) tem contraste baixo. Vale revisar no app.'] },
 
     { id: 'animated-splash', group: 'Molecules', name: 'AnimatedSplash', path: BASE + 'molecules/AnimatedSplash', match: '.animated-splash', desc: 'Abertura animada do app. Continua a splash nativa, que só aceita imagem parada: o BL dá lugar a uma pessoa na barra, que faz duas pull ups, vira o BL de novo e abre o app. Leva 2,5 segundos.',
       demos: [{ title: 'quatro momentos da animação', box: 200, html: `<div class="animated-splash row" style="gap:12px;padding:20px;justify-content:center;background:var(--surface-background)">
@@ -272,7 +272,7 @@ Toast.show({ variant: "error", message: "Não foi possível salvar" })`,
   <Tabs.Screen name="history" />
   <Tabs.Screen name="profile" />
 </Tabs>`,
-      notes: ['A barra flutua sobre a tela. Quem rola por baixo dela soma getTabBarSpace(insets) ao fim do conteúdo, como o Histórico.'] },
+      notes: ['A barra flutua sobre a tela. O Screen já deixa 24 entre ela e o conteúdo. Só quem rola por baixo dela, como o Histórico, usa getTabBarSpace(insets) no fim do conteúdo.'] },
 
     { id: 'workout-banner-card', group: 'Molecules', name: 'WorkoutBannerCard', path: BASE + 'molecules/WorkoutBannerCard', match: '.banner, .banner-overlay, .banner p, .banner .tag, .banner .fab-edit', detail: el => el.matches('.fab-edit') ? 'EditButton' : el.matches('.tag') ? 'Tag' : el.matches('p') ? 'Title / Subtitle' : '', desc: 'Card com imagem de fundo: Root, Content, TextContainer, Title, Subtitle, Tags, Tag e EditButton. Altura mínima de 30% da tela: cresce quando o conteúdo não cabe. Título e descrição vão até 2 linhas, e as etiquetas quebram de linha sem empurrar o botão.',
       demos: [{ title: 'com botão de editar', html: banner(true) }, { title: 'todos os dias da semana', html: banner(true, ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']) }, { title: 'sem botão', html: banner(false) }],

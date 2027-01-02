@@ -1,7 +1,7 @@
 import { View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { Button, Pressable, Text } from "@/components/core"
-import { spacings, useAppTheme } from "@/themes"
+import { Button, getScreenBottom, Pressable, Text } from "@/components/core"
+import { useAppTheme } from "@/themes"
 import { stylesTheme } from "./styles"
 import { RestPanelProps } from "./types"
 import { WORKOUT_SESSION_SCREEN_TEST_IDS } from "../../constants"
@@ -13,9 +13,9 @@ export const RestPanel = ({
 	onSkip,
 }: RestPanelProps) => {
 	const { theme } = useAppTheme()
-	const { bottom } = useSafeAreaInsets()
+	const insets = useSafeAreaInsets()
 	// Mesma margem inferior do Screen, para o painel encostar no fim da tela
-	const styles = stylesTheme(theme, Math.max(bottom, spacings.padding[20]))
+	const styles = stylesTheme(theme, getScreenBottom(insets))
 
 	return (
 		<View

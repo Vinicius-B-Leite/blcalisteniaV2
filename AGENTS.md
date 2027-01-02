@@ -90,7 +90,7 @@ Antes de criar um componente, verifique se ele já existe em `src/ui/components/
 | `Markdown`  | `<Markdown>{texto}</Markdown>`                                   | Só `##`, listas e negrito                   |
 | `Modal`     | `<Modal.Root> <Modal.Header /> <Modal.Content /></Modal.Root>`   | Compound Pattern; sobe com o teclado e rola até o campo em uso |
 | `Pressable` | `<Pressable.Root onPress={...}> ... </Pressable.Root>`           | Use no lugar de `TouchableOpacity`          |
-| `Screen`    | `<Screen> ... </Screen>`                                         | Wrapper de tela com SafeArea e scroll; sobe com o teclado. Não use `KeyboardAvoidingView` dentro dele: subiria duas vezes. Sem `scrollable`, o conteúdo precisa poder encolher (flex ou lista) |
+| `Screen`    | `<Screen> ... </Screen>`                                         | Wrapper de tela com SafeArea e scroll; já deixa o espaço do fim da tela até a tab bar e a barra do sistema (`bottomSpace.ts`), então a tela não soma nada; sobe com o teclado. Não use `KeyboardAvoidingView` dentro dele: subiria duas vezes. Sem `scrollable`, o conteúdo precisa poder encolher (flex ou lista) |
 | `Text`      | `<Text variant="..."> ... </Text>`                               | Nunca use `<Text>` nativo do RN diretamente |
 | `Header`    | `<Header.Root> <Header.GoBack /> <Header.Title /></Header.Root>` | Compound Pattern                            |
 | `Skeleton`  | `<Skeleton width={...} height={...} />`                          | Estado de carregamento                      |

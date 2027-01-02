@@ -1,3 +1,4 @@
+import { getTabBarBottom } from "@/components/core"
 import { ThemeType, spacings, radius } from "@/themes"
 import { EdgeInsets } from "react-native-safe-area-context"
 
@@ -7,15 +8,13 @@ const TAB_BAR_PADDING = spacings.padding[12]
 const TAB_BAR_BORDER = 1
 const TAB_BAR_HEIGHT = TAB_BAR_INDICATOR_SIZE + (TAB_BAR_PADDING + TAB_BAR_BORDER) * 2
 
-// Vai no tabBarStyle do navegador, que avisa o Screen. Sem isso, ele supõe a altura da
-// barra padrão do iOS, menor que esta, e a barra pode cobrir o fim das telas
-export const TAB_BAR_RESERVED_HEIGHT = TAB_BAR_HEIGHT + spacings.gap[2]
+// A altura da barra com o respiro até o conteúdo. Vai no tabBarStyle do navegador, que avisa
+// o Screen: sem isso, ele supõe a altura da barra padrão do iOS, menor que esta
+export const TAB_BAR_RESERVED_HEIGHT = TAB_BAR_HEIGHT + spacings.gap[24]
 
-// A barra flutua sobre a tela. Quem rola por baixo dela precisa saber até onde ela vai.
-export const getTabBarBottom = (insets: EdgeInsets) =>
-	Math.max(insets.bottom, spacings.padding[20])
+// Para a tela que rola por baixo da barra, e por isso não usa o espaço do Screen
 export const getTabBarSpace = (insets: EdgeInsets) =>
-	getTabBarBottom(insets) + TAB_BAR_HEIGHT
+	getTabBarBottom(insets) + TAB_BAR_RESERVED_HEIGHT
 
 export const createStyles = (theme: ThemeType, insets: EdgeInsets) => ({
 	container: {

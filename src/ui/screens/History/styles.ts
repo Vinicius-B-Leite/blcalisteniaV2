@@ -19,7 +19,7 @@ export const stylesTheme = (insets: EdgeInsets) =>
 		scrollContent: {
 			gap: spacings.gap[16],
 			paddingHorizontal: spacings.padding[20],
-			paddingBottom: getTabBarSpace(insets) + spacings.padding[24],
+			paddingBottom: getTabBarSpace(insets),
 		},
 		skeleton: {
 			height: SKELETON_HEIGHT,
