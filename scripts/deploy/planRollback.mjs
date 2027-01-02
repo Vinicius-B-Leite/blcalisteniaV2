@@ -1,6 +1,6 @@
 // Decide para onde o Rollback Prod volta: o update anterior ou, se não houver, o JavaScript que veio na build
+import { getLastDeploy } from "./lastDeploy.mjs"
 import {
-	LAST_DEPLOY,
 	listBuilds,
 	readApp,
 	readAppFrom,
@@ -18,12 +18,15 @@ const COPY_OF = /- group: ([\w-]+)" \(/
 
 const branch = process.env.GITHUB_REF_NAME
 const isMain = branch === "main"
-// A main pode já estar na próxima versão, ainda sem deploy. O que está no ar é o que a tag marca
-const app = isMain ? readAppFrom(LAST_DEPLOY) : readApp()
+const lastDeploy = isMain ? getLastDeploy() : "HEAD"
 
-if (!app) {
+if (!lastDeploy) {
 	stop("A main ainda não publicou nada em produção")
 }
+
+// A main pode já estar na próxima versão, ainda sem deploy ou com a build rodando
+const app = isMain ? readAppFrom(lastDeploy) : readApp()
+
 if (!isMain && branch !== `release/v${app.version}`) {
 	stop(`O rollback só roda na main ou em uma release/v*, e aqui a branch é ${branch}`)
 }

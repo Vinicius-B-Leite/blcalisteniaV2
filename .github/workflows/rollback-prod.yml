@@ -51,7 +51,7 @@ jobs:
         run: eas update:roll-back-to-embedded --channel production --runtime-version "$VERSION" --platform android --message "Rollback para a build" --non-interactive
 
       # Senão a release desta versão nasceria com o bug
-      - name: Voltar a marca do último deploy
+      - name: Voltar a marca do último update
         if: github.ref_name == 'main'
         env:
           COMMIT: ${{ steps.plan.outputs.commit }}

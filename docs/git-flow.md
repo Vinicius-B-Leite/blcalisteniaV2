@@ -61,6 +61,8 @@ Os quatro são manuais: aba **Actions** do GitHub → escolha o workflow → **R
 
 Por enquanto todos geram só Android.
 
+**Nenhum workflow espera a build terminar.** Ele fica verde quando o EAS recebe a build, o que não quer dizer que ela deu certo. Acompanhe na [lista de builds do EAS](https://expo.dev/accounts/viniciusbl21/projects/blcalistenia/builds).
+
 Os dois deploys param antes de publicar quando:
 
 - a parte nativa mudou e a versão não subiu, porque o update quebraria o app instalado;
@@ -72,7 +74,7 @@ O de produção também para se a `release/v*` escolhida ainda é a versão da `
 
 Enquanto a 1.0.0 é a única versão, não existe release: os updates saem da `main`. Quando o Deploy to Prod vai gerar a build da 1.1.0, ele cria a `release/v1.0.0`, porque dali em diante a `main` só atende a 1.1.0.
 
-Ela nasce no último commit publicado da 1.0.0, e não no último commit da `main`. Assim, tarefas que entraram na `main` e nunca foram publicadas ficam só na 1.1.0. Quem marca esse commit é a tag `production`, que anda a cada deploy feito pela `main`.
+Ela nasce no último commit publicado da 1.0.0, e não no último commit da `main`. Assim, tarefas que entraram na `main` e nunca foram publicadas ficam só na 1.1.0. Esse commit é o mais novo entre a tag `production`, que anda a cada update publicado pela `main`, e a tag da última build que o EAS concluiu.
 
 Cada build também ganha uma tag fixa, como `v1.0.0-build.1`.
 
@@ -106,7 +108,7 @@ Ele não apaga o update com bug nem republica esse update. Ele publica de novo o
 - **Rodar de novo volta mais um.** Ele pula o que já foi desfeito, então nunca cai de volta no update com bug. Sem update anterior, volta para o JavaScript que veio na build.
 - **A `main` continua com o bug.** O rollback não mexe no código. Corrija em um PR novo antes do próximo Deploy to Prod, ou o bug volta.
 - **O usuário também precisa abrir o app duas vezes:** uma para baixar e outra para ver corrigido.
-- **Ele espera na fila do Deploy to Prod.** Se for urgente e houver um deploy rodando, cancele o deploy no GitHub.
+- **Ele espera o Deploy to Prod que estiver rodando**, mas não a build. Com a build da 1.1.0 ainda no EAS, o rollback pela `main` desfaz o último update da 1.0.0.
 
 Ele para, e a saída é publicar uma correção, quando:
 
@@ -137,10 +139,10 @@ O Deploy to Dev não tem essa trava: quem valida pode perder os dados de teste.
 
 **O deploy parou dizendo que a parte nativa mudou.** Suba a versão na branch da tarefa e rode de novo.
 
-**Bug urgente na 1.0.0, com a 1.1.0 na `main` mas ainda sem deploy.** A `release/v1.0.0` ainda não existe. Crie a partir da tag e siga os passos acima. O deploy da 1.1.0 vai manter a sua branch:
+**Bug urgente na 1.0.0, com a 1.1.0 na `main` mas ainda sem deploy.** A `release/v1.0.0` ainda não existe. Crie a partir do último commit publicado e siga os passos acima. O deploy da 1.1.0 vai manter a sua branch:
 
 ```bash
-git fetch --force origin tag production && git push origin "production^{commit}:refs/heads/release/v1.0.0"
+git fetch --force --tags origin && COMMIT=$(node scripts/deploy/showLastDeploy.mjs) && git push origin "$COMMIT:refs/heads/release/v1.0.0"
 ```
 
 **Update ruim em produção.** Rode o Rollback Prod e mande a correção em um PR novo. Não reverta a `main`.
@@ -157,7 +159,7 @@ git config rerere.enabled true
 
 **A `develop` acumulou tarefas reprovadas.** Recrie a partir da `main`, avisando quem estiver usando.
 
-**A build falhou.** Rode o workflow de novo. Como a build não existe, ele tenta outra vez com a mesma versão.
+**A build falhou no EAS.** O workflow continua verde no GitHub, mas ela não conta como publicada. Corrija e rode o workflow de novo: ele tenta outra vez com a mesma versão.
 
 ## Configuração, uma vez só
 

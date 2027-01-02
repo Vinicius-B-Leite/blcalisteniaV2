@@ -27,6 +27,7 @@ jobs:
       action: ${{ steps.plan.outputs.action }}
       tag: ${{ steps.plan.outputs.tag }}
       new_release: ${{ steps.plan.outputs.new_release }}
+      release_commit: ${{ steps.plan.outputs.release_commit }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -44,9 +45,10 @@ jobs:
     uses: ./.github/workflows/ci.yml
 
   deploy:
-    name: ${{ needs.plan.outputs.action == 'build' && 'Gerar a build' || 'Publicar o update' }}
+    name: ${{ needs.plan.outputs.action == 'build' && 'Enviar a build' || 'Publicar o update' }}
     needs: [plan, ci]
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: write
     steps:
@@ -62,28 +64,30 @@ jobs:
         if: needs.plan.outputs.new_release
         env:
           NEW_RELEASE: ${{ needs.plan.outputs.new_release }}
+          COMMIT: ${{ needs.plan.outputs.release_commit }}
         run: |
-          COMMIT=$(git rev-parse "production^{commit}")
           if ! git push origin "$COMMIT:refs/heads/$NEW_RELEASE"; then
             echo "::error::Não consegui criar a $NEW_RELEASE. Crie no seu computador com: git fetch && git push origin $COMMIT:refs/heads/$NEW_RELEASE. Depois rode o deploy de novo"
             exit 1
           fi
 
-      - name: Gerar a build
+      # Não espera a build terminar. O próximo deploy pergunta ao EAS se ela deu certo
+      - name: Enviar a build para o EAS
         if: needs.plan.outputs.action == 'build'
-        run: eas build --profile production --platform android --non-interactive
+        run: eas build --profile production --platform android --non-interactive --no-wait
 
+      # Com --force, uma build que falhou pode ser refeita com a mesma versão
       - name: Marcar o commit da build
         if: needs.plan.outputs.action == 'build'
         env:
           TAG: ${{ needs.plan.outputs.tag }}
-        run: git push origin "HEAD:refs/tags/$TAG"
+        run: git push --force origin "HEAD:refs/tags/$TAG"
 
       - name: Publicar o update
         if: needs.plan.outputs.action == 'update'
         run: eas update --channel production --platform android --message "$(git log -1 --format=%s)" --non-interactive
 
-      # É daqui que sai a release desta versão, quando a próxima for publicada
-      - name: Marcar o último deploy
-        if: github.ref_name == 'main'
+      # A release desta versão vai sair daqui, ou da tag da build se ela for mais nova
+      - name: Marcar o último update
+        if: needs.plan.outputs.action == 'update' && github.ref_name == 'main'
         run: git push --force origin "HEAD:refs/tags/production"
