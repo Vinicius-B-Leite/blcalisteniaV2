@@ -1,0 +1,89 @@
+name: Deploy to Prod
+run-name: Deploy to Prod (${{ github.ref_name }})
+
+# Manual: escolha a main ou, para corrigir uma versão antiga, a release/v* dela
+on:
+  workflow_dispatch:
+
+# Um deploy por vez, sem cancelar o que já começou
+concurrency:
+  group: deploy-prod
+
+permissions:
+  contents: read
+
+env:
+  # O eas update não lê o env do eas.json
+  APP_VARIANT: production
+  HUSKY: 0
+  EXPO_NO_TELEMETRY: 1
+
+jobs:
+  plan:
+    name: Decidir entre build e update
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      action: ${{ steps.plan.outputs.action }}
+      tag: ${{ steps.plan.outputs.tag }}
+      new_release: ${{ steps.plan.outputs.new_release }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Precisa do histórico e das tags para saber qual foi o último deploy
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup-eas
+        with:
+          expo-token: ${{ secrets.EXPO_TOKEN }}
+      - id: plan
+        run: node scripts/deploy/planProd.mjs
+
+  # Dois PRs que passam sozinhos podem quebrar juntos na main
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: ${{ needs.plan.outputs.action == 'build' && 'Gerar a build' || 'Publicar o update' }}
+    needs: [plan, ci]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-eas
+        with:
+          expo-token: ${{ secrets.EXPO_TOKEN }}
+
+      # A partir daqui a main só atende a versão nova. A anterior ganha uma branch no último ponto publicado
+      - name: Criar a release da versão anterior
+        if: needs.plan.outputs.new_release
+        env:
+          NEW_RELEASE: ${{ needs.plan.outputs.new_release }}
+        run: |
+          COMMIT=$(git rev-parse "production^{commit}")
+          if ! git push origin "$COMMIT:refs/heads/$NEW_RELEASE"; then
+            echo "::error::Não consegui criar a $NEW_RELEASE. Crie no seu computador com: git fetch && git push origin $COMMIT:refs/heads/$NEW_RELEASE. Depois rode o deploy de novo"
+            exit 1
+          fi
+
+      - name: Gerar a build
+        if: needs.plan.outputs.action == 'build'
+        run: eas build --profile production --platform android --non-interactive
+
+      - name: Marcar o commit da build
+        if: needs.plan.outputs.action == 'build'
+        env:
+          TAG: ${{ needs.plan.outputs.tag }}
+        run: git push origin "HEAD:refs/tags/$TAG"
+
+      - name: Publicar o update
+        if: needs.plan.outputs.action == 'update'
+        run: eas update --channel production --platform android --message "$(git log -1 --format=%s)" --non-interactive
+
+      # É daqui que sai a release desta versão, quando a próxima for publicada
+      - name: Marcar o último deploy
+        if: github.ref_name == 'main'
+        run: git push --force origin "HEAD:refs/tags/production"

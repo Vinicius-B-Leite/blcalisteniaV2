@@ -1,0 +1,33 @@
+name: Preparar o EAS
+description: Instala as dependências e a CLI do EAS, já com o login feito
+
+inputs:
+  expo-token:
+    description: Token da conta do Expo (secret EXPO_TOKEN)
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Conferir o token
+      shell: bash
+      env:
+        TOKEN: ${{ inputs.expo-token }}
+      run: |
+        if [ -z "$TOKEN" ]; then
+          echo "::error::Falta o secret EXPO_TOKEN no GitHub. Veja docs/git-flow.md"
+          exit 1
+        fi
+
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 20
+        cache: yarn
+
+    - shell: bash
+      run: yarn install
+
+    - uses: expo/expo-github-action@v9
+      with:
+        eas-version: 16.9.0
+        token: ${{ inputs.expo-token }}

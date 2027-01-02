@@ -1,0 +1,41 @@
+name: Deploy to Dev
+
+# Manual: escolha a develop
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-dev
+
+permissions:
+  contents: read
+
+env:
+  # O eas update não lê o env do eas.json
+  APP_VARIANT: preview
+  HUSKY: 0
+  EXPO_NO_TELEMETRY: 1
+
+jobs:
+  deploy:
+    name: Publicar a develop
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-eas
+        with:
+          expo-token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Decidir entre build e update
+        id: plan
+        run: node scripts/deploy/planDev.mjs
+
+      - name: Gerar a build
+        if: steps.plan.outputs.action == 'build'
+        run: eas build --profile preview --platform android --non-interactive
+
+      - name: Publicar o update
+        if: steps.plan.outputs.action == 'update'
+        run: eas update --channel preview --platform android --message "$(git log -1 --format=%s)" --non-interactive
