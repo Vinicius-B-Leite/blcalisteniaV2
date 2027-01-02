@@ -1,0 +1,64 @@
+name: Rollback Prod
+run-name: Rollback Prod (${{ github.ref_name }})
+
+# Manual: desfaz o último update. Escolha a main ou, para uma versão antiga, a release/v* dela
+on:
+  workflow_dispatch:
+
+# A mesma fila do Deploy to Prod, para um não atropelar o outro
+concurrency:
+  group: deploy-prod
+
+permissions:
+  contents: write
+
+env:
+  # A CLI do EAS não lê o env do eas.json ao publicar
+  APP_VARIANT: production
+  HUSKY: 0
+  EXPO_NO_TELEMETRY: 1
+
+jobs:
+  rollback:
+    name: Desfazer o último update
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Precisa do histórico para comparar o banco dos dois updates
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-eas
+        with:
+          expo-token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Escolher para onde voltar
+        id: plan
+        run: node scripts/deploy/planRollback.mjs
+
+      # O fim da mensagem diz de qual update é a cópia. É assim que o próximo rollback não volta para o que foi desfeito
+      - name: Publicar de novo o update anterior
+        if: steps.plan.outputs.group
+        env:
+          GROUP: ${{ steps.plan.outputs.group }}
+        run: |
+          eas update:republish --group "$GROUP" --platform android --message "Rollback - group: $GROUP" --non-interactive
+
+      - name: Voltar para o JavaScript da build
+        if: ${{ !steps.plan.outputs.group }}
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: eas update:roll-back-to-embedded --channel production --runtime-version "$VERSION" --platform android --message "Rollback para a build" --non-interactive
+
+      # Senão a release desta versão nasceria com o bug
+      - name: Voltar a marca do último deploy
+        if: github.ref_name == 'main'
+        env:
+          COMMIT: ${{ steps.plan.outputs.commit }}
+        run: |
+          if ! git push --force origin "$COMMIT:refs/tags/production"; then
+            echo "::warning::O rollback foi feito, mas não consegui mover a tag production. Rode no seu computador: git fetch && git push --force origin $COMMIT:refs/tags/production"
+          fi
+
+      - name: Lembrar da correção
+        run: echo "::warning::O rollback não mexe no código. Corrija em um PR novo antes do próximo Deploy to Prod, ou o bug volta"
