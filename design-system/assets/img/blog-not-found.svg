@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Barra fixa vazia, com a garrafa esquecida no chão -->
+  <rect width="1200" height="675" fill="#1a1a1a"/>
+  <circle cx="600" cy="338" r="232" fill="#dd7700"/>
+  <rect y="540" width="1200" height="135" fill="#3e3a3a"/>
+  <path d="M330 550V184M870 550V184" stroke="#3e3a3a" stroke-width="28"/>
+  <path d="M284 170H916" stroke="#a0a0a0" stroke-width="18"/>
+  <rect x="716" y="470" width="42" height="86" rx="10" fill="#ffffff"/>
+  <rect x="716" y="502" width="42" height="24" fill="#a0a0a0"/>
+  <rect x="726" y="450" width="22" height="22" rx="4" fill="#1a1a1a"/>
+</svg>

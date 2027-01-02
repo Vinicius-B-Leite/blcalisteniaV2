@@ -1,35 +1,22 @@
-import { Image, View } from "react-native"
+import { View } from "react-native"
 import { Text, Icon } from "@/components/core"
 import { useAppTheme } from "@/themes"
+import { HOME_SCREEN_TEST_IDS } from "../../constants"
 import { stylesTheme } from "./styles"
 
 type HeaderProps = {
-	userName: string
 	onNotificationsPress: () => void
 }
 
-export const Header = ({ userName, onNotificationsPress }: HeaderProps) => {
+export const Header = ({ onNotificationsPress }: HeaderProps) => {
 	const { theme } = useAppTheme()
 	const styles = stylesTheme(theme)
 
 	return (
-		<View style={styles.row}>
-			<View style={styles.leftContent}>
-				<View style={styles.avatarContainer}>
-					<Image
-						source={{
-							uri:
-								"https://ui-avatars.com/api/?name=" +
-								encodeURIComponent(userName) +
-								"&background=DD7700&color=fff&size=96",
-						}}
-						style={styles.avatar}
-					/>
-				</View>
-				<View style={styles.textContainer}>
-					<Text variant="title-large-bold">Olá, {userName}!</Text>
-					<Text variant="title-small-reg">Vamos treinar hoje?</Text>
-				</View>
+		<View style={styles.row} testID={HOME_SCREEN_TEST_IDS.HEADER}>
+			<View style={styles.textContainer}>
+				<Text variant="title-large-bold">Olá!</Text>
+				<Text variant="title-small-reg">Vamos treinar hoje?</Text>
 			</View>
 
 			<Icon

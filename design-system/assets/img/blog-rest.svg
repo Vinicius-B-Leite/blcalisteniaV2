@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Pessoa sentada ao lado da barra, com uma garrafa de água -->
+  <rect width="1200" height="675" fill="#1a1a1a"/>
+  <circle cx="620" cy="318" r="232" fill="#dd7700"/>
+  <rect y="540" width="1200" height="135" fill="#3e3a3a"/>
+  <!-- barra fixa -->
+  <path d="M1040 540V97" stroke="#3e3a3a" stroke-width="26"/>
+  <path d="M424 84H1080" stroke="#a0a0a0" stroke-width="16"/>
+  <path d="M438 540V97" stroke="#3e3a3a" stroke-width="26"/>
+  <!-- perna de trás -->
+  <path d="M534 496L672 462L752 514" stroke="#6e432a" stroke-width="40"/>
+  <path d="M758 520H802" stroke="#d9d4cf" stroke-width="30"/>
+  <!-- tronco -->
+  <path d="M484 322Q512 300 540 326L562 484H494Z" fill="#ffffff" stroke="#ffffff" stroke-width="22"/>
+  <!-- perna da frente e short -->
+  <path d="M532 494L654 392L692 508" stroke="#8a5535" stroke-width="44"/>
+  <path d="M528 496L610 428" stroke="#2f2f2f" stroke-width="68"/>
+  <path d="M694 518H742" stroke="#ffffff" stroke-width="32"/>
+  <!-- cabeça com coque -->
+  <path d="M514 304L520 264" stroke="#7b4a2e" stroke-width="32"/>
+  <circle cx="478" cy="188" r="25" fill="#1a1a1a"/>
+  <circle cx="526" cy="230" r="44" fill="#8a5535"/>
+  <path d="M484 252c-16-40 4-70 42-70c24 0 40 12 44 32c-20 6-40 4-50-2c0 14-4 20-8 24c0 10-10 22-28 16Z" fill="#1a1a1a"/>
+  <!-- garrafa -->
+  <rect x="726" y="326" width="42" height="90" rx="10" fill="#ffffff"/>
+  <rect x="726" y="386" width="42" height="14" fill="#a0a0a0"/>
+  <rect x="736" y="306" width="22" height="22" rx="4" fill="#1a1a1a"/>
+  <!-- braço da frente, apoiado no joelho -->
+  <path d="M510 336L566 414L738 362" stroke="#8a5535" stroke-width="32"/>
+  <path d="M508 334L540 380" stroke="#ffffff" stroke-width="50"/>
+  <path d="M532 402L552 390" stroke="#d9d4cf" stroke-width="4"/>
+  <path d="M736 360H760" stroke="#8a5535" stroke-width="28"/>
+</svg>

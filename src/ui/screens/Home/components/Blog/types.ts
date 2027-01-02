@@ -1,13 +1,8 @@
-export namespace Blog {
-	export type Props = {
-		onSeeMorePress?: () => void
-	}
+import { ArticleModel } from "@/domains/Article"
 
+export namespace Blog {
 	export type CardProps = {
-		title: string
-		subtitle: string
-		likes: number
-		views: number
-		onPress?: () => void
+		article: ArticleModel
+		onPress: () => void
 	}
 }

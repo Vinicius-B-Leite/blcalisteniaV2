@@ -1,8 +1,6 @@
 import { StyleSheet } from "react-native"
 import { ThemeType, spacings, radius } from "@/themes"
 
-const AVATAR_SIZE = 48
-
 export const stylesTheme = (theme: ThemeType) =>
 	StyleSheet.create({
 		row: {
@@ -11,24 +9,8 @@ export const stylesTheme = (theme: ThemeType) =>
 			justifyContent: "space-between",
 			gap: spacings.padding[8],
 		},
-		leftContent: {
-			flexDirection: "row",
-			alignItems: "flex-start",
-			gap: spacings.padding[12],
-			flex: 1,
-		},
-		avatarContainer: {
-			width: AVATAR_SIZE,
-			height: AVATAR_SIZE,
-			borderRadius: AVATAR_SIZE / 2,
-			overflow: "hidden",
-			backgroundColor: theme.action["brand-background"],
-		},
-		avatar: {
-			width: AVATAR_SIZE,
-			height: AVATAR_SIZE,
-		},
 		textContainer: {
+			flex: 1,
 			flexDirection: "column",
 			gap: spacings.padding[4],
 		},

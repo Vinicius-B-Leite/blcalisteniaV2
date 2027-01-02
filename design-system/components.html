@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Componentes</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+  .page { max-width: 760px; margin: 0 auto; padding: 32px 24px 64px; }
+  .demo { display: flex; flex-direction: column; gap: 8px; }
+  .preview { width: 100%; max-width: 390px; padding: 20px; border: 1px solid var(--border-default); border-radius: var(--radius-16); }
+  /* transform faz modal, toast e tab bar (position: fixed) ficarem dentro da caixa */
+  .preview.box { position: relative; overflow: hidden; transform: translateZ(0); padding: 0; }
+  .box .overlay .sheet { max-height: 100%; padding-bottom: 24px; }
+  details summary { cursor: pointer; color: var(--text-variant); font-size: 12px; }
+  .code { position: relative; }
+  pre { overflow-x: auto; margin-top: 8px; padding: 12px; border-radius: var(--radius-8); background: var(--surface-container2); font: 400 12px/18px ui-monospace, Menlo, monospace; }
+  .copy { position: absolute; top: 14px; right: 8px; padding: 2px 10px; border: 1px solid var(--border-default); border-radius: var(--radius-8); background: var(--surface-container); color: var(--text-default); font: 400 12px/16px Inter; cursor: pointer; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { padding: 8px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border-default); }
+  th { color: var(--text-variant); font-weight: 400; }
+  .note { padding: 12px; border-left: 3px solid var(--caution); background: var(--surface-container); border-radius: var(--radius-8); }
+  .grid { display: flex; flex-wrap: wrap; gap: 16px; }
+  .overlay { animation: fade .3s ease-out; }
+  .sheet { animation: up .5s cubic-bezier(.2,.8,.2,1); }
+  .overlay.closing { animation: fade-out .25s ease-in forwards; }
+  .overlay.closing .sheet { animation: down .25s ease-in forwards; }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes up { from { transform: translateY(100%); } }
+  .toast-wrap { animation: up-toast .4s cubic-bezier(.34,1.4,.64,1); }
+  .toast-wrap.closing { animation: down-toast .3s ease-in forwards; }
+  @keyframes up-toast { from { transform: translateY(100px); } }
+  @keyframes fade-out { to { opacity: 0; } }
+  @keyframes down { to { transform: translateY(100%); } }
+  @keyframes down-toast { to { transform: translateY(100px); } }
+  .tabbar.animated nav { position: relative; }
+  .tabbar.animated a { z-index: 1; cursor: pointer; }
+  .tabbar.animated a.active { background: transparent; }
+  .indicator { position: absolute; top: 12px; left: 12px; width: 55px; height: 55px; border-radius: var(--radius-full); background: var(--brand-background); transition: transform .4s cubic-bezier(.3,1.2,.5,1); }
+  .tabbar.animated nav { border-width: 1px; }
+</style>
+</head>
+<body>
+<main class="page col g24" id="page"></main>
+<script src="icons.js"></script>
+<script src="components.js"></script>
+<script src="mask.js"></script>
+<script>
+(function () {
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const id = new URLSearchParams(location.search).get('c');
+  const c = window.COMPONENTS.find(x => x.id === id) || window.COMPONENTS[0];
+  const page = document.getElementById('page');
+  const code = text => `<div class="code"><button class="copy">Copiar</button><pre>${esc(text)}</pre></div>`;
+  const section = (title, body) => `<section class="col g12"><h2 class="title-large-bold">${title}</h2>${body}</section>`;
+
+  let html = window.parent === window ? '<a class="c-brand" href="index.html">← Design system</a>' : '';
+  html += `<header class="col g8"><h1 class="title">${c.name}</h1><p class="body-large-regular">${c.desc}</p><p class="body-small-reg c-variant">${c.path}</p></header>`;
+  (c.notes || []).forEach(n => { html += `<p class="note body-large-regular">${esc(n)}</p>`; });
+
+  if (c.kind === 'colors') {
+    const names = ['surface-background', 'surface-container', 'surface-container2', 'surface-brand', 'surface-brand-20', 'surface-brand-10', 'text-default', 'text-variant', 'text-brand', 'border-default', 'border-dim', 'brand-background', 'disabled-background', 'error', 'success', 'caution'];
+    const value = n => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim();
+    html += '<div class="grid">' + names.map(n => `<div class="col g4" style="width:160px"><div style="height:56px;border-radius:12px;border:1px solid #555;background:var(--${n})"></div><code class="caption-reg">--${n}</code><span class="caption-reg c-variant">${value(n)}</span></div>`).join('') + '</div>';
+  }
+  if (c.kind === 'icons') {
+    const camel = n => n.replace(/-(\w)/g, (_, l) => l.toUpperCase());
+    html += '<div class="grid">' + Object.keys(window.ICONS).map(n => `<div class="col g4" style="align-items:center;width:110px"><i data-icon="${n}" data-size="24"></i><span class="body-small-reg">${camel(n)}</span><span class="caption-reg c-variant">${n}</span></div>`).join('') + '</div>';
+  }
+  if (c.kind === 'spacing') {
+    const all = [...new Set(Object.values(c.groups).flat())].sort((a, b) => a - b);
+    html += section('Escala', `<table><tr><th>Valor</th><th>Tamanho</th>${Object.keys(c.groups).map(g => `<th>${g}</th>`).join('')}<th>No CSS</th></tr>${all.map(v => `<tr><td>${v}</td><td><div style="width:${v * 4}px;height:12px;border-radius:2px;background:var(--surface-brand)"></div></td>${Object.values(c.groups).map(g => `<td>${g.includes(v) ? '✓' : '—'}</td>`).join('')}<td><code>var(--space-${v})</code></td></tr>`).join('')}</table>`);
+  }
+  if (c.kind === 'radius') {
+    html += section('Escala', '<div class="grid">' + ['8', '12', '16', '24', 'full'].map(r => `<div class="col g8" style="align-items:center"><div style="width:96px;height:96px;background:var(--surface-brand-20);border:1px solid var(--surface-brand);border-radius:var(--radius-${r})"></div><code class="caption-reg">--radius-${r}</code></div>`).join('') + '</div>');
+  }
+  if (c.demos) {
+    html += section('Como fica', c.demos.map(d => `<div class="demo">
+      <p class="body-small-bold c-variant">${d.title}</p>
+      <div class="preview${d.box ? ' box' : ''}"${d.box ? ` style="height:${d.box}px"` : ''}>${d.html}</div>
+      <details><summary>Ver HTML</summary>${code(d.html)}</details>
+    </div>`).join(''));
+  }
+  if (c.props) {
+    html += section('Props no código', `<table><tr><th>Nome</th><th>Tipo</th><th>Padrão</th></tr>${c.props.map(r => `<tr>${r.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table>`);
+  }
+  if (c.rn) html += section('Uso no app (React Native)', code(c.rn));
+  page.innerHTML = html;
+
+  document.querySelectorAll('i[data-icon]').forEach(el => {
+    el.innerHTML = window.ICONS[el.dataset.icon] || '';
+    el.style.width = el.style.height = el.dataset.size + 'px';
+  });
+
+  function copy(text) {
+    const area = document.createElement('textarea');
+    area.value = text;
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand('copy');
+    area.remove();
+  }
+  // Fecha com a animação de saída antes de esconder
+  function hide(el) {
+    el.classList.add('closing');
+    el.addEventListener('animationend', function done(e) {
+      if (e.target !== el) return;
+      el.removeEventListener('animationend', done);
+      el.classList.remove('closing');
+      el.hidden = true;
+    });
+  }
+
+  let toastTimer;
+  page.addEventListener('click', e => {
+    const t = e.target;
+    const box = t.closest('.preview');
+    if (t.classList.contains('copy')) {
+      copy(t.nextElementSibling.textContent);
+      t.textContent = 'Copiado';
+      setTimeout(() => { t.textContent = 'Copiar'; }, 1500);
+      return;
+    }
+    if (!box) return;
+    if (t.closest('[data-open]')) {
+      box.querySelector('.overlay').hidden = false;
+      box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+    if (t.closest('[data-close]') || t.classList.contains('overlay')) hide(box.querySelector('.overlay'));
+    if (t.closest('[data-toast]')) {
+      const wrap = box.querySelector('.toast-wrap');
+      clearTimeout(toastTimer);
+      wrap.classList.remove('closing');
+      wrap.hidden = false;
+      toastTimer = setTimeout(() => hide(wrap), 3000);
+    }
+    const group = t.closest('[data-select]');
+    if (group && t !== group) {
+      if (group.dataset.select === 'one') [...group.children].forEach(o => o.classList.toggle('selected', o === t));
+      else t.classList.toggle('selected');
+    }
+    const tab = t.closest('.tabbar.animated a');
+    if (tab) {
+      const tabs = [...tab.parentNode.querySelectorAll('a')];
+      tabs.forEach(a => a.classList.toggle('active', a === tab));
+      tab.parentNode.querySelector('.indicator').style.transform = `translateX(${tabs.indexOf(tab) * 67}px)`;
+    }
+  });
+})();
+</script>
+</body>
+</html>

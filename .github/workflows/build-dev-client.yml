@@ -1,0 +1,26 @@
+name: Build Dev Client
+run-name: Build Dev Client (${{ github.ref_name }})
+
+# Manual: gera sempre uma build nova, da branch escolhida
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  HUSKY: 0
+  EXPO_NO_TELEMETRY: 1
+
+jobs:
+  build:
+    name: Gerar o dev client
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-eas
+        with:
+          expo-token: ${{ secrets.EXPO_TOKEN }}
+      - run: eas build --profile development --platform android --non-interactive

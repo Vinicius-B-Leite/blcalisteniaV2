@@ -6,6 +6,9 @@ export const buttonVariantsKeys = {
 	primary: "primary",
 	ghost: "ghost",
 	disabled: "disabled",
+	ghostDisabled: "ghostDisabled",
+	danger: "danger",
+	link: "link",
 }
 
 export const buttonVariants = (
@@ -24,6 +27,12 @@ export const buttonVariants = (
 		},
 	}
 
+	const ghostRoot = {
+		...defaultVariant.root,
+		borderWidth: 0,
+		borderColor: theme.content["text-default"],
+	}
+
 	return {
 		primary: {
 			root: {
@@ -35,11 +44,7 @@ export const buttonVariants = (
 			},
 		},
 		ghost: {
-			root: {
-				...defaultVariant.root,
-				borderWidth: 0,
-				borderColor: theme.content["text-default"],
-			},
+			root: ghostRoot,
 			content: {
 				...defaultVariant.content,
 			},
@@ -53,6 +58,41 @@ export const buttonVariants = (
 				...defaultVariant.content,
 				style: {
 					color: theme.content["always-white"],
+				},
+			},
+		},
+		// Sem fundo, como o ghost: só o texto fica cinza
+		ghostDisabled: {
+			root: ghostRoot,
+			content: {
+				...defaultVariant.content,
+				style: {
+					color: theme.content["text-variant"],
+				},
+			},
+		},
+		danger: {
+			root: {
+				...defaultVariant.root,
+				backgroundColor: theme.accent.error,
+			},
+			content: {
+				...defaultVariant.content,
+				style: {
+					color: theme.content["always-white"],
+				},
+			},
+		},
+		link: {
+			root: {
+				...defaultVariant.root,
+				backgroundColor: "transparent",
+			},
+			content: {
+				variant: "body-small-reg",
+				style: {
+					color: theme.content["text-brand"],
+					textDecorationLine: "underline",
 				},
 			},
 		},

@@ -1,0 +1,57 @@
+import { useCallback, useEffect, useRef, useState } from "react"
+import { timeUtils } from "@/utils"
+
+export const useRestTimer = (onFinish: () => void) => {
+	const [restSecondsLeft, setRestSecondsLeft] = useState(0)
+	const [isResting, setIsResting] = useState(false)
+	const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+	const onFinishRef = useRef(onFinish)
+	onFinishRef.current = onFinish
+
+	const clearTimer = useCallback(() => {
+		if (intervalRef.current) {
+			clearInterval(intervalRef.current)
+			intervalRef.current = null
+		}
+	}, [])
+
+	useEffect(() => clearTimer, [clearTimer])
+
+	const stop = useCallback(() => {
+		clearTimer()
+		setIsResting(false)
+		setRestSecondsLeft(0)
+	}, [clearTimer])
+
+	const start = useCallback(
+		(seconds: number) => {
+			clearTimer()
+			setRestSecondsLeft(seconds)
+			setIsResting(true)
+			intervalRef.current = setInterval(() => {
+				setRestSecondsLeft((prev) => prev - 1)
+			}, 1000)
+		},
+		[clearTimer],
+	)
+
+	const addSeconds = useCallback((seconds: number) => {
+		setRestSecondsLeft((prev) => prev + seconds)
+	}, [])
+
+	useEffect(() => {
+		if (isResting && restSecondsLeft <= 0) {
+			stop()
+			onFinishRef.current()
+		}
+	}, [isResting, restSecondsLeft, stop])
+
+	return {
+		restSecondsLeft,
+		restTime: timeUtils.formatMinutes(restSecondsLeft),
+		isResting,
+		start,
+		stop,
+		addSeconds,
+	}
+}

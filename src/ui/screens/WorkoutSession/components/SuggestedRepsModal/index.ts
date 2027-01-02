@@ -1,0 +1,1 @@
+export { SuggestedRepsModal } from "./SuggestedRepsModal"

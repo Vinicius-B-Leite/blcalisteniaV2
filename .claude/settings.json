@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch(domain:code.visualstudio.com)",
+      "Bash(git status *)",
+      "Bash(yarn test *)",
+      "Bash(yarn push-check *)"
+    ]
+  }
+}

@@ -1,7 +1,8 @@
-import { View, Image } from "react-native"
+import { Image, ScrollView, View } from "react-native"
 import { Text, Button } from "@/components/core"
 import { useStyles } from "@/themes"
 import { stylesTheme } from "./styles"
+import { WORKOUT_LIST_SCREEN_TEST_IDS } from "../../constants"
 
 type EmptyStateProps = {
 	handleOpenModal(): void
@@ -10,21 +11,24 @@ type EmptyStateProps = {
 export const EmptyState = ({ handleOpenModal }: EmptyStateProps) => {
 	const styles = useStyles(stylesTheme)
 	return (
-		<View style={styles.container}>
+		<ScrollView
+			showsVerticalScrollIndicator={false}
+			contentContainerStyle={styles.container}
+			testID={WORKOUT_LIST_SCREEN_TEST_IDS.EMPTY_STATE}>
 			<View style={styles.content}>
 				<View style={styles.imagesContainer}>
 					<Image
-						source={require("../../../../../assets/imgs/workout-banner-2.png")}
+						source={require("../../../../../assets/imgs/workout-banner-2.webp")}
 						style={[styles.image, styles.image1]}
 						resizeMode="cover"
 					/>
 					<Image
-						source={require("../../../../../assets/imgs/workout-banner-3.jpg")}
+						source={require("../../../../../assets/imgs/workout-banner-3.webp")}
 						style={[styles.image, styles.image2]}
 						resizeMode="cover"
 					/>
 					<Image
-						source={require("../../../../../assets/imgs/workout-banner-1.png")}
+						source={require("../../../../../assets/imgs/workout-banner-1.webp")}
 						style={[styles.image, styles.image3]}
 						resizeMode="cover"
 					/>
@@ -46,6 +50,6 @@ export const EmptyState = ({ handleOpenModal }: EmptyStateProps) => {
 					</Button.Root>
 				</View>
 			</View>
-		</View>
+		</ScrollView>
 	)
 }

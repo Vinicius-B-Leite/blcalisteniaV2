@@ -1,4 +1,3 @@
-import { Pressable } from "react-native"
 import { useAppTheme } from "@/themes"
 import { IconNotification } from "./components/IconNotification"
 import { Icon as IconType } from "./IconTypes"
@@ -15,6 +14,14 @@ import { IconCalendar } from "./components/IconCalendar"
 import { IconUser } from "./components/IconUser"
 import { IconLeftArrow } from "./components/IconLeftArrow"
 import { IconX } from "./components/IconX"
+import { IconTrash } from "./components/IconTrash"
+import { IconSearch } from "./components/IconSearch"
+import { IconEdit } from "./components/IconEdit"
+import { Pressable } from "../Pressable"
+import { IconPlus } from "./components/IconPlus"
+import { IconAttach } from "./components/IconAttach"
+import { IconCheck } from "./components/IconCheck"
+import { IconHelp } from "./components/IconHelp"
 
 export const IconMap = {
 	notification: IconNotification,
@@ -31,6 +38,13 @@ export const IconMap = {
 	user: IconUser,
 	leftArrow: IconLeftArrow,
 	x: IconX,
+	trash: IconTrash,
+	search: IconSearch,
+	edit: IconEdit,
+	plus: IconPlus,
+	attach: IconAttach,
+	check: IconCheck,
+	help: IconHelp,
 }
 
 export const Icon = ({
@@ -38,7 +52,9 @@ export const Icon = ({
 	size,
 	variant = "default",
 	onPress,
+	accessibilityLabel,
 	pressableStyle,
+	testID,
 }: IconType.Props) => {
 	const IconComponent = IconMap[name]
 	const { theme } = useAppTheme()
@@ -47,20 +63,34 @@ export const Icon = ({
 		default: {
 			color: theme.content["icon-default"],
 		},
+		secondary: {
+			color: theme.content["icon-variant"],
+		},
+		error: {
+			color: theme.content["text-error"],
+		},
+		brand: {
+			color: theme.surface.brand,
+		},
+		onBrand: {
+			color: theme.content["text-on-brand"],
+		},
 	}
 
 	const currentVariant = variants[variant]
 
 	if (onPress) {
 		return (
-			<Pressable
+			<Pressable.Root
 				onPress={onPress}
-				style={({ pressed }) => [pressableStyle, pressed && { opacity: 0.7 }]}
+				accessibilityRole="button"
+				accessibilityLabel={accessibilityLabel}
+				style={pressableStyle}
 				hitSlop={12}>
-				<IconComponent color={currentVariant.color} size={size} />
-			</Pressable>
+				<IconComponent color={currentVariant.color} size={size} testID={testID} />
+			</Pressable.Root>
 		)
 	}
 
-	return <IconComponent color={currentVariant.color} size={size} />
+	return <IconComponent color={currentVariant.color} size={size} testID={testID} />
 }

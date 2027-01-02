@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BL Calistenia · Design System</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { display: flex; height: 100vh; overflow: hidden; background: #111; color: var(--text-default); font: 400 14px/20px Inter, sans-serif; }
+  aside { width: 260px; flex: none; display: flex; flex-direction: column; gap: 16px; padding: 20px 12px; overflow-y: auto; background: var(--surface-background); border-right: 1px solid var(--border-default); }
+  h1 { font-size: 16px; line-height: 24px; padding: 0 12px; }
+  nav { display: flex; flex: 1 0 auto; flex-direction: column; gap: 2px; }
+  a { color: inherit; text-decoration: none; }
+  nav a { display: block; padding: 8px 12px; border-radius: var(--radius-8); }
+  nav a:hover { background: var(--surface-container); }
+  nav a.active { background: var(--surface-brand-20); color: var(--text-brand); font-weight: 700; }
+  .states { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 8px 12px; padding-left: 8px; border-left: 1px solid var(--border-default); }
+  nav .states a { padding: 4px 12px; font-size: 12px; line-height: 16px; color: var(--text-variant); }
+  nav .states a.active { background: var(--surface-container); color: var(--text-default); }
+  .tabs { display: flex; flex: none; gap: 4px; padding: 4px; border-radius: var(--radius-12); background: var(--surface-container2); }
+  .tabs a { flex: 1; text-align: center; padding: 6px 0; border-radius: var(--radius-8); color: var(--text-variant); }
+  .tabs a.active { background: var(--brand-background); color: var(--text-default); font-weight: 700; }
+  nav a .dot, .legend .dot { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; }
+  .dot.rascunho { background: var(--text-variant); }
+  .dot.aprovada { background: var(--caution); }
+  .dot.implementada { background: var(--success); }
+  .legend { margin-top: auto; padding: 12px 12px 0; border-top: 1px solid var(--border-default); color: var(--text-variant); font-size: 12px; line-height: 20px; }
+  .platform { display: flex; flex: none; gap: 4px; margin-bottom: 8px; }
+  nav .platform a { flex: 1; text-align: center; padding: 4px 0; border: 1px solid var(--border-default); color: var(--text-variant); font-size: 12px; line-height: 16px; }
+  nav .platform a.active { border-color: var(--surface-brand); }
+  .desktop .device::after { border-radius: var(--radius-12); box-shadow: 0 0 0 12px #111; }
+  .group { padding: 12px 12px 4px; color: var(--text-variant); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+  main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .bar { display: flex; justify-content: space-between; gap: 16px; padding: 16px 24px; }
+  .bar a { color: var(--text-brand); white-space: nowrap; }
+  .actions { display: flex; flex: none; align-items: center; gap: 16px; margin: -4px 0; }
+  .actions button { padding: 4px 12px; border: 1px solid var(--border-default); border-radius: var(--radius-8); background: none; color: var(--text-default); font: 400 14px/20px Inter; cursor: pointer; }
+  .actions button.active { border-color: var(--surface-brand); background: var(--surface-brand-20); color: var(--text-brand); font-weight: 700; }
+  .inspector { width: 300px; flex: none; overflow-y: auto; padding: 20px 16px; background: var(--surface-background); border-left: 1px solid var(--border-default); }
+  .inspector .muted { color: var(--text-variant); font-size: 12px; line-height: 16px; }
+  .badge { margin-bottom: 16px; padding: 12px; border: 1px solid var(--border-default); border-radius: var(--radius-12); background: var(--surface-container); }
+  .badge.component { border-color: var(--success); }
+  .badge a { display: inline-block; margin-top: 8px; color: var(--text-brand); }
+  .inspector dl > div { display: grid; grid-template-columns: 92px 1fr; gap: 8px; padding: 8px 0; border-top: 1px solid var(--border-default); }
+  .inspector dt { color: var(--text-variant); font-size: 12px; line-height: 20px; }
+  .inspector dd { min-width: 0; overflow-wrap: anywhere; }
+  .inspector code { font: 700 12px/20px ui-monospace, Menlo, monospace; }
+  .swatch { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border: 1px solid var(--text-variant); border-radius: 3px; vertical-align: -2px; }
+  .off { display: block; color: var(--caution); font-size: 11px; line-height: 16px; }
+  [hidden] { display: none !important; }
+  .stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; margin: 0 24px 24px; }
+  .device { position: relative; overflow: hidden; }
+  /* moldura por cima: a sombra cobre os cantos com a cor do fundo */
+  .device::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--border-default); border-radius: 40px; box-shadow: 0 0 0 40px #111; pointer-events: none; }
+  iframe { display: block; width: 390px; height: 844px; border: 0; transform-origin: 0 0; background: var(--surface-background); }
+  .wide .device { width: 100%; height: 100%; }
+  .wide .device::after { border-radius: var(--radius-16); }
+  .wide iframe { width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<aside>
+  <h1>BL Calistenia</h1>
+  <div class="tabs"><a id="tab-screens" href="#">Telas</a><a id="tab-components" href="#components">Componentes</a></div>
+  <nav id="list"></nav>
+</aside>
+<main>
+  <div class="bar"><strong id="title"></strong><div class="actions"><a id="back" hidden></a><button id="inspect" type="button" aria-pressed="false" title="Atalho: I (Esc desliga)">Inspecionar</button><a id="open" target="_blank">Abrir em nova aba ↗</a></div></div>
+  <div class="stage" id="stage"><div class="device" id="device"><iframe id="frame" title="Tela selecionada"></iframe></div></div>
+</main>
+<section class="inspector" id="inspector" hidden></section>
+<script src="screens.js"></script>
+<script src="components.js"></script>
+<script>
+  const LABELS = {
+    default: 'Padrão', empty: 'Vazio', loading: 'Carregando', 'no-results': 'Sem resultados', 'not-found': 'Não encontrado',
+    create: 'Modal: criar', edit: 'Modal: editar', delete: 'Modal: excluir', 'add-exercise': 'Modal: adicionar exercício', 'add-saving': 'Modal: salvando exercício', 'add-error': 'Modal: erro ao adicionar', 'add-duplicate': 'Modal: exercício já no treino',
+    'edit-exercise': 'Modal: editar exercício', 'rest-limit': 'Modal: descanso acima do limite', 'delete-exercise': 'Modal: excluir exercício', 'edit-workout': 'Modal: editar treino',
+    selected: 'Selecionado', resting: 'Descansando', exit: 'Modal: sair', finish: 'Modal: finalizar', 'finish-error': 'Modal: erro ao salvar', 'pending-sets': 'Modal: séries pendentes', error: 'Erro', swiping: 'Demonstração: deslizar', keyboard: 'Digitando', hint: 'Modal: repetições sugeridas', rest: 'Artigo: descanso', progress: 'Artigo: evolução',
+    'no-workout': 'Nenhum treino para hoje', 'not-started': 'Treino não iniciado', 'in-progress': 'Treino em andamento', finished: 'Já treinou hoje',
+    'today-not-started': 'Hoje: não treinou', 'today-incomplete': 'Hoje: incompleto', 'today-complete': 'Hoje: completo', 'today-unplanned': 'Hoje: sem treino marcado',
+    'past-complete': 'Passado: completo', 'past-incomplete': 'Passado: incompleto', 'past-missed': 'Passado: não treinou', 'past-unplanned': 'Passado: sem treino marcado',
+    'two-workouts': 'Dois treinos no dia', 'month-picker': 'Modal: escolher mês', 'first-month': 'Mês em que o usuário foi criado'
+  };
+  const STATUS = { rascunho: 'Rascunho', aprovada: 'Aprovada, falta implementar', implementada: 'Implementada' };
+  const $ = id => document.getElementById(id);
+  const label = s => LABELS[s] || s;
+  const urlOf = (file, state) => `screens/${file}.html?state=${state}`;
+
+  // Telas "desktop-*" são a versão desktop; cada uma tem a sua correspondente no mobile
+  const isDesktop = file => file.startsWith('desktop-');
+  const SIZE = file => isDesktop(file) ? [1440, 900] : [390, 844];
+  function counterpart(file, desktop) {
+    if (isDesktop(file) === desktop) return file;
+    const name = file.replace('desktop-', '').replace(/-v2$/, '');
+    const wanted = desktop ? 'desktop-' + name : (name === 'workout-session' ? 'workout-session-v2' : name);
+    return window.SCREENS.some(s => s[0] === wanted) ? wanted : (desktop ? 'desktop-home' : 'home');
+  }
+
+  // O endereço guarda a seleção: #tela/estado ou #components/nome
+  function current() {
+    const [file, state] = location.hash.slice(1).split('/');
+    if (file === 'components') {
+      const comp = window.COMPONENTS.find(x => x.id === state) || window.COMPONENTS.find(x => x.id === 'button');
+      return { file, comp };
+    }
+    const screen = window.SCREENS.find(s => s[0] === file) || window.SCREENS[0];
+    return { file: screen[0], title: screen[1], state: screen[2].includes(state) ? state : screen[2][0], status: screen[3] };
+  }
+
+  function screenList({ file, state }) {
+    const desktop = isDesktop(file);
+    const screens = window.SCREENS.filter(s => isDesktop(s[0]) === desktop);
+    const platform = '<div class="platform">' + [['Mobile', false], ['Desktop', true]].map(([name, value]) =>
+      `<a href="#${counterpart(file, value)}" class="${value === desktop ? 'active' : ''}">${name}</a>`).join('') + '</div>';
+    const list = screens.map(([f, t, states, status]) => {
+      const active = f === file;
+      const sub = active && states.length > 1
+        ? '<div class="states">' + states.map(s => `<a href="#${f}/${s}" class="${s === state ? 'active' : ''}">${label(s)}</a>`).join('') + '</div>'
+        : '';
+      const head = status === 'modelo' ? '<p class="group">Para começar</p>' : '';
+      const dot = STATUS[status] ? `<span class="dot ${status}"></span>` : '';
+      return `${head}<a href="#${f}" class="${active ? 'active' : ''}" title="${STATUS[status] || ''}">${dot}${t.replace(' · desktop', '')}</a>${sub}`;
+    }).join('');
+    const count = status => screens.filter(s => s[3] === status).length;
+    const legend = Object.entries(STATUS).map(([id, name]) => `<div><span class="dot ${id}"></span>${name} (${count(id)})</div>`).join('');
+    return `${platform}${list}<div class="legend">${legend}</div>`;
+  }
+
+  function componentList({ comp }) {
+    let group;
+    return window.COMPONENTS.map(x => {
+      const head = x.group !== group ? `<p class="group">${group = x.group}</p>` : '';
+      return `${head}<a href="#components/${x.id}" class="${x === comp ? 'active' : ''}">${x.name}</a>`;
+    }).join('');
+  }
+
+  function renderSidebar(sel) {
+    const isComponents = sel.file === 'components';
+    $('list').innerHTML = isComponents ? componentList(sel) : screenList(sel);
+    $('tab-screens').classList.toggle('active', !isComponents);
+    $('tab-components').classList.toggle('active', isComponents);
+    $('title').textContent = isComponents ? `${sel.comp.group} · ${sel.comp.name}` : [sel.title, label(sel.state), STATUS[sel.status]].filter(Boolean).join(' · ');
+    $('open').href = isComponents ? `components.html?c=${sel.comp.id}` : urlOf(sel.file, sel.state);
+  }
+
+  function fit() {
+    const { file } = current();
+    const wide = file === 'components';
+    const [width, height] = SIZE(file);
+    $('stage').classList.toggle('wide', wide);
+    $('stage').classList.toggle('desktop', isDesktop(file));
+    const scale = wide ? 1 : Math.min(1, $('stage').clientHeight / height, $('stage').clientWidth / width);
+    $('device').style.width = wide ? '' : width * scale + 'px';
+    $('device').style.height = wide ? '' : height * scale + 'px';
+    Object.assign($('frame').style, { width: wide ? '' : width + 'px', height: wide ? '' : height + 'px', transform: wide ? '' : `scale(${scale})` });
+  }
+
+  // Modo Inspecionar: a tela (iframe) manda os dados e o painel mostra
+  let inspecting = false, cameFrom = '';
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const EMPTY = '<p class="muted">Passe o mouse sobre a tela.<br><br>Contorno verde é componente: clique para abrir a página dele. Esc desliga.</p>';
+
+  function panel({ tag, text, component, inside, rows }) {
+    const head = component
+      ? `<div class="badge component"><span class="muted">Componente</span><br><strong>${esc(component.name)}</strong>${component.detail ? `<div class="muted">${esc(component.detail)}</div>` : ''}<a href="#components/${esc(component.id)}" data-open="${esc(component.id)}">Clique no elemento para abrir →</a></div>`
+      : `<div class="badge"><strong>Elemento comum</strong><div class="muted">&lt;${esc(tag)}&gt; · não é um componente</div></div>`;
+    const where = inside.length ? `<p class="muted" style="margin-bottom:12px">Dentro de: ${inside.map(c => esc(c.name)).join(' › ')}</p>` : '';
+    const quote = text ? `<p class="muted" style="margin-bottom:12px">“${esc(text)}”</p>` : '';
+    const list = rows.map(r => {
+      const swatch = r.swatch ? `<span class="swatch" style="background:${esc(r.swatch)}"></span>` : '';
+      const main = r.token ? `<code>${esc(r.token)}</code>` : esc(r.value);
+      return `<div><dt>${esc(r.label)}</dt><dd>${swatch}${main}${r.sub ? `<div class="muted">${esc(r.sub)}</div>` : ''}${r.off ? '<span class="off">fora dos tokens</span>' : ''}</dd></div>`;
+    }).join('');
+    return `${head}${where}${quote}<dl>${list}</dl>`;
+  }
+
+  const sendInspecting = () => $('frame').contentWindow.postMessage({ inspecting }, '*');
+  function refreshInspect() {
+    const onScreen = current().file !== 'components';
+    $('inspect').hidden = !onScreen;
+    $('inspect').classList.toggle('active', inspecting);
+    $('inspect').setAttribute('aria-pressed', inspecting);
+    $('inspector').hidden = !(inspecting && onScreen);
+    $('inspector').innerHTML = EMPTY;
+    $('back').hidden = onScreen || !cameFrom;
+  }
+  function setInspecting(value) {
+    if (current().file === 'components') return;
+    inspecting = value;
+    refreshInspect();
+    fit();
+    sendInspecting();
+  }
+  function openComponent(id) {
+    const sel = current();
+    cameFrom = location.hash || '#' + sel.file;
+    $('back').href = cameFrom;
+    $('back').textContent = `← Voltar para ${sel.title}`;
+    location.hash = 'components/' + id;
+  }
+  $('inspect').onclick = () => setInspecting(!inspecting);
+  $('inspector').addEventListener('click', e => {
+    const link = e.target.closest('[data-open]');
+    if (link) { e.preventDefault(); openComponent(link.dataset.open); }
+  });
+  function inspectKey(key) {
+    if (key === 'Escape') setInspecting(false);
+    else if (key === 'i' || key === 'I') setInspecting(!inspecting);
+  }
+  addEventListener('keydown', e => { if (!e.metaKey && !e.ctrlKey && !e.altKey) inspectKey(e.key); });
+  addEventListener('message', ({ source, data }) => {
+    if (source !== $('frame').contentWindow || !data || current().file === 'components') return;
+    if (data.inspectorReady) sendInspecting();
+    else if (data.inspect && inspecting) $('inspector').innerHTML = panel(data.inspect);
+    else if (data.openComponent && inspecting) openComponent(data.openComponent);
+    else if (data.inspectKey) inspectKey(data.inspectKey);
+  });
+
+  function show() {
+    const sel = current();
+    renderSidebar(sel);
+    refreshInspect();
+    fit();
+    const url = sel.file === 'components' ? `components.html?c=${sel.comp.id}` : urlOf(sel.file, sel.state);
+    // replace: o botão Voltar do navegador segue só a seleção da barra
+    $('frame').contentWindow.location.replace(new URL(url, location.href).href);
+  }
+
+  // Navegação feita dentro da tela (links, tab bar) atualiza a barra lateral
+  addEventListener('message', ({ source, data }) => {
+    if (source !== $('frame').contentWindow || !data || current().file === 'components') return;
+    if (!window.SCREENS.some(s => s[0] === data.screen)) return;
+    history.replaceState(null, '', '#' + data.screen + (data.state === 'default' ? '' : '/' + data.state));
+    renderSidebar(current());
+    fit();
+  });
+
+  addEventListener('hashchange', show);
+  addEventListener('resize', fit);
+  show();
+</script>
+</body>
+</html>

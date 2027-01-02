@@ -28,10 +28,13 @@ export const inputVariants = (
 				paddingHorizontal: spacings.padding[12],
 				gap: spacings.gap[8],
 				flexDirection: "row" as const,
+				alignItems: "center" as const,
 			},
 			input: {
 				flex: 1,
-				..._textVariants["body-large-regular"],
+				fontFamily: _textVariants["body-large-regular"].fontFamily,
+				fontSize: _textVariants["body-large-regular"].fontSize,
+				letterSpacing: _textVariants["body-large-regular"].letterSpacing,
 			},
 		},
 	}
@@ -70,7 +73,7 @@ export const inputVariants = (
 			field: {
 				container: {
 					...defaultVariant.field.container,
-					borderWidth: 2,
+					borderWidth: 1,
 					borderColor: theme.content["text-brand"],
 				},
 				input: {
@@ -91,11 +94,12 @@ export const inputVariants = (
 			field: {
 				container: {
 					...defaultVariant.field.container,
-					borderWidth: 2,
+					borderWidth: 1,
 					borderColor: theme.border.error,
 				},
 				input: {
 					...defaultVariant.field.input,
+					color: theme.content["text-default"],
 				},
 			},
 		},

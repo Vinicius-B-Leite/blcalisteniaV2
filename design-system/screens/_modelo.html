@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modelo de tela</title>
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="../components.css">
+</head>
+<!--
+  Como usar: copie este arquivo para screens/minha-tela.html, troque o conteúdo
+  e registre em screens.js com o status "rascunho".
+  Cada bloco com data-state só aparece nos estados listados (?state=nome).
+  Tela de uma das abas: use <body data-tab="home|workout|history|profile"> e <main class="screen with-tabs">.
+-->
+<body>
+<main class="screen">
+  <header class="header">
+    <a href="home.html"><i data-icon="left-arrow" data-size="24"></i></a>
+    <span class="header-title title-large-bold">Título da tela</span>
+  </header>
+
+  <!-- padrão (continua atrás do aviso de erro) -->
+  <div class="scroll-area col g12" data-state="default error">
+    <div class="card">
+      <div class="col g4 grow"><p class="body-small-bold">Item</p><p class="body-small-reg">Descrição do item</p></div>
+      <span class="icon-btn dim"><i data-icon="arrow-right-top" data-size="20"></i></span>
+    </div>
+    <div class="card">
+      <div class="col g4 grow"><p class="body-small-bold">Item</p><p class="body-small-reg">Descrição do item</p></div>
+      <span class="icon-btn dim"><i data-icon="arrow-right-top" data-size="20"></i></span>
+    </div>
+  </div>
+
+  <!-- carregando -->
+  <div class="col g12" data-state="loading">
+    <div class="skeleton" style="height:100px"></div>
+    <div class="skeleton" style="height:100px"></div>
+    <div class="skeleton" style="height:100px"></div>
+  </div>
+
+  <!-- vazio -->
+  <div class="grow col g24 center" data-state="empty" style="justify-content:center">
+    <h2 class="title">Nada por aqui ainda</h2>
+    <p>Explique o que a pessoa pode fazer para começar.</p>
+    <button class="btn">Ação principal</button>
+  </div>
+
+  <div data-state="default error" style="padding-top:16px">
+    <button class="btn">Ação principal</button>
+  </div>
+</main>
+
+<!-- erro: no app é um toast (Toast.show com variant "error") -->
+<div class="toast-wrap" data-state="error">
+  <div class="toast toast-error"><span>Não foi possível carregar</span></div>
+</div>
+  <script src="../icons.js"></script>
+  <script src="../app.js"></script>
+</body>
+</html>

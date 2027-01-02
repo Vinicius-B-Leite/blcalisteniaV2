@@ -12,16 +12,13 @@ export function HomeScreen() {
 	return (
 		<Screen nestedScrollEnabled scrollable>
 			<View style={styles.container}>
-				<Header
-					userName={states.userName}
-					onNotificationsPress={actions.handleNotificationsPress}
-				/>
+				<Header onNotificationsPress={actions.handleNotificationsPress} />
 
 				<CardCalendar />
 
 				<RecommendedWorkout />
 
-				<Blog onSeeMorePress={actions.handleSeeMoreBlog} />
+				<Blog />
 			</View>
 		</Screen>
 	)

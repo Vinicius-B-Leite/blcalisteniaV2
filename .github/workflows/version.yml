@@ -1,0 +1,25 @@
+name: Versão
+
+# Barra o PR que volta a versão do app ou do banco, que sobe a VERSION sem subir o BUILD_NUMBER
+# ou que muda a versão do banco sem a migration
+on:
+  pull_request:
+    branches: [main, "release/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Versão do app e do banco
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - env:
+          BASE_BRANCH: ${{ github.base_ref }}
+        run: |
+          git fetch --depth=1 origin "$BASE_BRANCH"
+          node scripts/deploy/checkVersion.mjs "$BASE_BRANCH" FETCH_HEAD

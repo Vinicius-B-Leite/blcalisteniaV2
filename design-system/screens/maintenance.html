@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manutenção</title>
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="../components.css">
+  <style>
+    /* Cena: barra fixa com a placa pendurada. Só retângulos, para virar View no app (sem SVG nem imagem). */
+    .scene { position: relative; overflow: hidden; background: var(--surface-container2); }
+    /* .rig acompanha a altura da cena: a placa cabe inteira também em telas baixas (iPhone SE) */
+    .rig { position: absolute; top: 38%; bottom: 0; left: 0; right: 0; }
+    .post { position: absolute; top: -40px; bottom: 0; width: 24px; background: var(--surface-container); border: 1px solid var(--border-default); }
+    .post.left { left: 48px; } .post.right { right: 48px; }
+    .bar { position: absolute; top: 0; left: 0; right: 0; height: 12px; background: var(--surface-brand); }
+    .clamp { position: absolute; top: -8px; width: 40px; height: 28px; border-radius: var(--radius-8); background: var(--surface-brand); }
+    .clamp.left { left: 40px; } .clamp.right { right: 40px; }
+    .hanger { position: absolute; top: -4px; left: 50%; width: 184px; margin-left: -92px; transform-origin: 50% 8px; animation: swing 3s ease-in-out infinite alternate; }
+    .strap { position: absolute; top: 0; width: 8px; height: 96px; border-radius: var(--radius-8); background: var(--text-variant); }
+    .strap.left { left: 32px; } .strap.right { right: 32px; }
+    .sign { position: relative; margin-top: 88px; padding: 24px 16px; border: 1px solid var(--border-default); border-radius: var(--radius-16); background: var(--surface-container); text-align: center; }
+    .fade { position: absolute; left: 0; right: 0; bottom: 0; height: 160px; background: linear-gradient(to top, var(--surface-background), transparent); }
+    @keyframes swing { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+    @media (prefers-reduced-motion: reduce) { .hanger { animation: none; } }
+  </style>
+</head>
+<!--
+  Tela de bloqueio: aparece no lugar do app inteiro, por isso não tem voltar nem tab bar.
+  Texto fixo e sem ação: quando a manutenção acaba, o app sai desta tela sozinho e segue para a Home.
+-->
+<body>
+<main class="col" style="height:100vh">
+  <div class="scene grow" aria-hidden="true">
+    <div class="rig">
+      <span class="post left"></span><span class="post right"></span>
+      <span class="bar"></span>
+      <span class="clamp left"></span><span class="clamp right"></span>
+    </div>
+    <div class="fade"></div>
+    <div class="rig">
+      <div class="hanger">
+        <span class="strap left"></span><span class="strap right"></span>
+        <p class="sign title">Em descanso</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col g24" style="padding:16px 20px calc(var(--safe-bottom) + 20px)">
+    <div class="col g8">
+      <h1 class="heading">Estamos em manutenção</h1>
+      <p class="body-large-regular">O app está parado para receber melhorias. Seus treinos continuam salvos.</p>
+    </div>
+
+    <div class="card" style="padding:12px">
+      <span class="icon-btn dim"><i data-icon="clock" data-size="20" class="c-brand"></i></span>
+      <div class="col g4 grow"><p class="body-small-reg c-variant">Previsão de volta</p><p class="body-large-bold">Em 5 minutos</p></div>
+    </div>
+  </div>
+</main>
+  <script src="../icons.js"></script>
+  <script src="../app.js"></script>
+</body>
+</html>
