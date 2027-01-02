@@ -14,6 +14,18 @@ A `develop` é descartável: nunca vai para a `main` e nunca é puxada para dent
 git switch develop && git pull && git merge origin/main && git push
 ```
 
+## Os três apps
+
+Cada ambiente é um app diferente. Os três ficam instalados lado a lado no celular, cada um com os seus dados.
+
+| App | Profile | Id | De onde vem |
+| --- | --- | --- | --- |
+| BL Calistenia | `production` | `com.viniciusbl21.blcalistenia` | Deploy to Prod |
+| DEV - BL Calistenia | `preview` | `com.viniciusbl21.blcalistenia.preview` | Deploy to Dev |
+| Local - BL Calistenia | `development` | `com.viniciusbl21.blcalistenia.dev` | Build Dev Client, `yarn ios` e `yarn android` |
+
+Não mude um id depois de publicar: para o celular e para a loja, seria outro app.
+
 ## Uma tarefa, do início ao fim
 
 1. Crie a branch a partir da `main`.
@@ -149,7 +161,9 @@ git config rerere.enabled true
 
 ## Configuração, uma vez só
 
-1. Crie a chave de assinatura do Android rodando `eas build --profile development --platform android` no terminal. Ela vale para os três profiles.
+1. Crie a chave de assinatura (keystore) do Android de cada app, com a `main` atualizada. O EAS guarda uma por id, e os workflows não conseguem criar:
+   - **development:** rode `eas build --profile development --platform android` e aceite gerar uma keystore nova. Isso já gera o dev client.
+   - **preview e production:** rode `eas credentials --platform android`, escolha o profile, depois **Keystore** e **Set up a new keystore**. Isso não gera build. Se já aparecer uma keystore, não crie outra.
 2. Crie um token em [expo.dev/settings/access-tokens](https://expo.dev/settings/access-tokens) e salve no GitHub como o secret `EXPO_TOKEN` (Settings → Secrets and variables → Actions → New repository secret).
 3. Leve os workflows para a `main`. O botão **Run workflow** só aparece quando o arquivo está nela.
 4. Nas regras da `main`, exija os checks `Tipos e design system`, `Testes`, `Bundle` e `Versão do app e do banco`.
