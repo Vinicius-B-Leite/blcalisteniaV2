@@ -20,6 +20,7 @@ jobs:
   deploy:
     name: Publicar a develop
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:
@@ -32,9 +33,9 @@ jobs:
         id: plan
         run: node scripts/deploy/planDev.mjs
 
-      - name: Gerar a build
+      - name: Enviar a build para o EAS
         if: steps.plan.outputs.action == 'build'
-        run: eas build --profile preview --platform android --non-interactive
+        run: eas build --profile preview --platform android --non-interactive --no-wait
 
       - name: Publicar o update
         if: steps.plan.outputs.action == 'update'

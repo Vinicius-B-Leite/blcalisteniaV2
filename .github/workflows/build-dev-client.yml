@@ -14,8 +14,9 @@ env:
 
 jobs:
   build:
-    name: Gerar o dev client
+    name: Enviar o dev client
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:
@@ -23,4 +24,5 @@ jobs:
       - uses: ./.github/actions/setup-eas
         with:
           expo-token: ${{ secrets.EXPO_TOKEN }}
-      - run: eas build --profile development --platform android --non-interactive
+      - name: Enviar a build para o EAS
+        run: eas build --profile development --platform android --non-interactive --no-wait

@@ -3,9 +3,6 @@ import { appendFileSync, readFileSync } from "node:fs"
 
 export const PLATFORM = "android"
 
-/** Tag que marca o último commit publicado em produção pela main */
-export const LAST_DEPLOY = "refs/tags/production"
-
 const CONFIG_FILE = "app.config.ts"
 const DATABASE_FOLDER = "src/infra/database/watermelon"
 const RUNNING_STATUSES = ["NEW", "IN_QUEUE", "IN_PROGRESS"]

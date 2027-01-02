@@ -1,8 +1,8 @@
 // Decide o que o Deploy to Prod faz: "build" ou "update", e se é hora de criar a release da versão anterior
 import { checkDatabase } from "./checkDatabase.mjs"
 import { chooseAction } from "./chooseAction.mjs"
+import { getLastDeploy, isAncestor } from "./lastDeploy.mjs"
 import {
-	LAST_DEPLOY,
 	compareVersions,
 	readApp,
 	readAppFrom,
@@ -15,16 +15,13 @@ import {
 const branch = process.env.GITHUB_REF_NAME
 const isMain = branch === "main"
 const app = readApp()
-const lastDeploy = readAppFrom(LAST_DEPLOY)
+const lastDeploy = isMain ? getLastDeploy() : null
 
 if (isMain) {
-	if (
-		lastDeploy &&
-		!succeeds("git", ["merge-base", "--is-ancestor", LAST_DEPLOY, "HEAD"])
-	) {
+	if (lastDeploy && !isAncestor(lastDeploy, "HEAD")) {
 		stop("Este commit é mais antigo que o último deploy. Rode de novo na main")
 	}
-	checkDatabase(LAST_DEPLOY, { canUpgrade: true })
+	checkDatabase(lastDeploy, { canUpgrade: true })
 } else {
 	if (branch !== `release/v${app.version}`) {
 		stop(
@@ -48,12 +45,11 @@ if (action === "build" && !isMain) {
 	)
 }
 
-const previousRelease =
-	isMain && lastDeploy && lastDeploy.version !== app.version
-		? `release/v${lastDeploy.version}`
-		: null
+const published = lastDeploy && readAppFrom(lastDeploy)
+const previousRelease = `release/v${published?.version}`
 const needsRelease =
-	previousRelease &&
+	published &&
+	published.version !== app.version &&
 	!succeeds("git", [
 		...["rev-parse", "--verify", `refs/remotes/origin/${previousRelease}`],
 	])
@@ -63,4 +59,5 @@ setOutputs({
 	tag: `v${app.version}-build.${app.buildNumber}`,
 	// Vazio quando a versão é a mesma, ou quando a release já existe
 	new_release: needsRelease ? previousRelease : "",
+	release_commit: needsRelease ? lastDeploy : "",
 })
