@@ -221,11 +221,12 @@ Toast.show({ variant: "error", message: "Não foi possível salvar" })`,
       notes: ['Texto branco sobre amarelo (warning) e verde (success) tem contraste baixo. Vale revisar no app.'] },
 
     { id: 'tabbar', group: 'Molecules', name: 'TabBar', path: BASE + 'molecules/TabBar', match: '.tabbar, .tabbar nav, .tabbar a', desc: 'Barra flutuante com indicador animado sobre a aba ativa. Clique nas abas.',
-      demos: [{ title: '3 abas registradas no app', box: 140, html: `<div class="tabbar animated" style="bottom:24px">
+      demos: [{ title: '4 abas registradas no app', box: 140, html: `<div class="tabbar animated" style="bottom:24px">
   <nav>
     <span class="indicator"></span>
     <a class="active">${i('home', 27.5)}</a>
     <a>${i('dumbbells', 27.5)}</a>
+    <a>${i('calendar', 27.5)}</a>
     <a>${i('user', 27.5)}</a>
   </nav>
 </div>` }],
@@ -233,9 +234,10 @@ Toast.show({ variant: "error", message: "Não foi possível salvar" })`,
       rn: `<Tabs tabBar={(props) => <TabBar {...props} />}>
   <Tabs.Screen name="home" />
   <Tabs.Screen name="workout" />
+  <Tabs.Screen name="history" />
   <Tabs.Screen name="profile" />
 </Tabs>`,
-      notes: ['A aba "history" está configurada no TabBar, mas não existe tela registrada para ela.'] },
+      notes: ['A barra flutua sobre a tela. Quem rola por baixo dela soma getTabBarSpace(insets) ao fim do conteúdo, como o Histórico.'] },
 
     { id: 'workout-banner-card', group: 'Molecules', name: 'WorkoutBannerCard', path: BASE + 'molecules/WorkoutBannerCard', match: '.banner, .banner-overlay, .banner p, .banner .tag, .banner .fab-edit', detail: el => el.matches('.fab-edit') ? 'EditButton' : el.matches('.tag') ? 'Tag' : el.matches('p') ? 'Title / Subtitle' : '', desc: 'Card com imagem de fundo: Root, Content, TextContainer, Title, Subtitle, Tags, Tag e EditButton. Altura de 30% da tela.',
       demos: [{ title: 'com botão de editar', html: banner(true) }, { title: 'sem botão', html: banner(false) }],

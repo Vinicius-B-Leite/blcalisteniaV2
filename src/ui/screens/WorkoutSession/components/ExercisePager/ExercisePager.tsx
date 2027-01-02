@@ -7,6 +7,7 @@ import { WORKOUT_SESSION_SCREEN_TEST_IDS } from "../../constants"
 
 export const ExercisePager = ({
 	pagerRef,
+	initialOffset,
 	exercises,
 	onToggleSet,
 	onScroll,
@@ -18,12 +19,14 @@ export const ExercisePager = ({
 
 	return (
 		<ScrollView
+			key={pageProps.pageWidth}
 			ref={pagerRef}
 			horizontal
 			pagingEnabled
 			showsHorizontalScrollIndicator={false}
 			keyboardShouldPersistTaps="handled"
 			scrollEventThrottle={16}
+			contentOffset={initialOffset}
 			onScroll={onScroll}
 			onScrollBeginDrag={onScrollBeginDrag}
 			onScrollEndDrag={onScrollEnd}

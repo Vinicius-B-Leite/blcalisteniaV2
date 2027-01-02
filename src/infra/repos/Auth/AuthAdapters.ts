@@ -5,6 +5,7 @@ export const authAdapters = {
 	toDomain: (data: UsersModel): AuthModel => ({
 		id: data.id,
 		name: data.name,
+		createdAt: data.createdAt,
 	}),
 
 	toDTO: (data: AuthModel): Partial<UsersModel> => ({

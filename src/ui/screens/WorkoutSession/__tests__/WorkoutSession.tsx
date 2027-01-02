@@ -64,6 +64,8 @@ const {
 	suggestionSessions,
 } = workoutSessionMocks
 
+const WINDOW_WIDTH = Dimensions.get("window").width
+
 let user: AuthModel
 
 const mockPush = jest.fn()
@@ -189,6 +191,14 @@ describe("Workout Session Screen (Integration)", () => {
 			expectSuggestions({ "set-3": "15", "set-4": "10", "set-5": "10" })
 		})
 
+		it("should suggest the goal for an exercise the last session has without sets", async () => {
+			await seedSessions([suggestionSessions.older, suggestionSessions.notDone])
+
+			await seedAndRender([pushUp, benchPress])
+
+			expectSuggestions({ "set-1": "10", "set-4": "10", "set-5": "10" })
+		})
+
 		it("should use the session that ended last", async () => {
 			await seedSessions([
 				suggestionSessions.endedLater,
@@ -244,7 +254,8 @@ describe("Workout Session Screen (Integration)", () => {
 
 			await saveAndExit()
 
-			expect(await getSavedReps()).toEqual([[10, 15]])
+			// O supino não foi feito
+			expect(await getSavedReps()).toEqual([[10, 15], []])
 		})
 
 		it("should suggest and save only reps that could be typed, whatever the goal", async () => {
@@ -530,6 +541,45 @@ describe("Workout Session Screen (Integration)", () => {
 			press(IDS.PREVIOUS_EXERCISE_BUTTON)
 
 			expect(getInput("set-1").props.value).toBe("9")
+		})
+	})
+
+	// Ao dobrar o aparelho ou dividir a tela
+	describe("window width change", () => {
+		const NEW_WIDTH = 1200
+
+		afterEach(() => resizeWindow(WINDOW_WIDTH))
+
+		it("should keep the open exercise", async () => {
+			await seedAndRender([pushUp, benchPress, squat])
+			swipeToPage(2)
+
+			// A rolagem do sistema vem antes de a tela saber a largura
+			scrollPagerTo(1, NEW_WIDTH)
+			expectPosition("3 de 3")
+			resizeWindow(NEW_WIDTH)
+
+			expectPosition("3 de 3")
+			expect(screen.getByTestId(IDS.EXERCISE_PAGER).props.contentOffset.x).toBe(
+				2 * NEW_WIDTH,
+			)
+
+			swipeToPage(1)
+
+			expectPosition("2 de 3")
+		})
+
+		// O campo em foco é remontado, e o aparelho não avisa que ele perdeu o foco
+		it("should leave the typing mode, keeping what was typed", async () => {
+			await seedAndRender([pushUp, benchPress])
+			fireEvent(getInput("set-1"), "focus")
+			typeReps("set-1", "9")
+
+			resizeWindow(NEW_WIDTH)
+
+			expect(screen.queryByTestId(IDS.KEYBOARD_BAR)).toBeFalsy()
+			expect(getInput("set-1").props.value).toBe("9")
+			expectSetDone("set-1", false)
 		})
 	})
 
@@ -1614,7 +1664,7 @@ describe("Workout Session Screen (Integration)", () => {
 			expect(session.workoutImageUrl).toBe(workoutWithDefaultBanner.imageUrl)
 		})
 
-		it("should save only the done sets, renumbered in the order of the plan", async () => {
+		it("should save every exercise of the plan, with only the done sets renumbered", async () => {
 			await seedAndRender([pushUp, benchPress, squat])
 			toggleSet("set-7") // segunda série do agachamento
 			toggleSet("set-3")
@@ -1639,8 +1689,23 @@ describe("Workout Session Screen (Integration)", () => {
 						[2, 15],
 					],
 				},
-				{ name: "Agachamento", position: 2, sets: [[1, 15]] },
+				{ name: "Supino", position: 2, sets: [] },
+				{ name: "Agachamento", position: 3, sets: [[1, 15]] },
 			])
+		})
+
+		// Sem séries não há como fazê-lo, e o treino apareceria sempre como incompleto
+		it("should leave out an exercise without sets in the plan", async () => {
+			await seedAndRender([{ ...benchPress, sets: [] }, pushUp])
+			toggleSet("set-1")
+
+			await saveAndExit()
+
+			const [session] = await getSavedSessions()
+			expect(session.exercises.map(({ name, position }) => [name, position])).toEqual([
+				["Flexão de braço", 1],
+			])
+			expect(session.plannedExercisesCount).toBe(1)
 		})
 
 		it("should save how many exercises the workout had when leaving before the end", async () => {
@@ -1650,7 +1715,7 @@ describe("Workout Session Screen (Integration)", () => {
 			await saveAndExit()
 
 			const [session] = await getSavedSessions()
-			expect(session.exercises.length).toBe(1)
+			expect(session.exercises.map(({ sets }) => sets.length)).toEqual([1, 0, 0])
 			expect(session.plannedExercisesCount).toBe(3)
 		})
 
@@ -2038,19 +2103,31 @@ function expectSessionTime(time: string) {
 	expect(screen.getByTestId(IDS.SESSION_TIMER_VALUE).props.children).toBe(time)
 }
 
-function getPagerScrollEvent(page: number) {
+function getPagerScrollEvent(page: number, layoutWidth?: number) {
 	const { width, height } = Dimensions.get("window")
 	return {
 		nativeEvent: {
 			contentOffset: { x: page * width, y: 0 },
 			contentSize: { width: width * 3, height },
-			layoutMeasurement: { width, height },
+			layoutMeasurement: { width: layoutWidth ?? width, height },
 		},
 	}
 }
 
-function scrollPagerTo(page: number) {
-	fireEvent.scroll(screen.getByTestId(IDS.EXERCISE_PAGER), getPagerScrollEvent(page))
+function scrollPagerTo(page: number, layoutWidth?: number) {
+	fireEvent.scroll(
+		screen.getByTestId(IDS.EXERCISE_PAGER),
+		getPagerScrollEvent(page, layoutWidth),
+	)
+}
+
+function resizeWindow(width: number) {
+	act(() => {
+		Dimensions.set({
+			window: { ...Dimensions.get("window"), width },
+			screen: { ...Dimensions.get("screen"), width },
+		})
+	})
 }
 
 function releaseDragAtPage(page: number) {

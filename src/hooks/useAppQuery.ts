@@ -57,6 +57,7 @@ export const useAppQuery = <T>(config: UseAppQueryParams<T>) => {
 
 	return {
 		isLoading,
+		isError, // continua verdadeiro com dados, quando é a atualização deles que falha
 		data,
 		refetch,
 		refetchIfStale,

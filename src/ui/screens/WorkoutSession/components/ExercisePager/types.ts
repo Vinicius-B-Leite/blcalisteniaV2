@@ -21,6 +21,7 @@ export namespace ExercisePager {
 
 	export type Props = SharedProps & {
 		pagerRef: RefObject<ScrollView | null>
+		initialOffset: { x: number; y: number }
 		exercises: ExerciseWithWorkoutSetsModel[]
 		onToggleSet: (exerciseIndex: number, set: WorkoutExerciseSetModel) => void
 		onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void

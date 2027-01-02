@@ -16,7 +16,7 @@ export type WorkoutSessionExerciseModel = {
 	musclesGroups: MuscleGroup[]
 	bannerUrl: string | null
 	position: number
-	sets: WorkoutSessionSetModel[]
+	sets: WorkoutSessionSetModel[] // só as feitas: vazio é o exercício não feito
 }
 
 // Cópia do que foi treinado. `workoutId` e `exerciseId` são só referência: o
@@ -32,5 +32,5 @@ export type WorkoutSessionModel = {
 	startDate: Date
 	endDate: Date
 	plannedExercisesCount: number | null // nulo nas sessões gravadas antes de o total existir
-	exercises: WorkoutSessionExerciseModel[]
+	exercises: WorkoutSessionExerciseModel[] // todos os do plano, feitos ou não
 }

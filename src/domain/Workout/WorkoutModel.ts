@@ -14,6 +14,11 @@ export type WorkoutModel = {
 	// exercises: Exercise[]
 }
 
+// A data de criação fica só aqui: o modelo do treino não a expõe
+export type WorkoutScheduleModel = Pick<WorkoutModel, "weekDaysFrequency"> & {
+	createdAt: Date
+}
+
 // `date` é o dia que a busca considerou como hoje. Quem exibe o resultado usa ela, e
 // não o relógio, para não mostrar um dia com o treino de outro.
 export type TodayWorkoutModel = { date: Date } & (

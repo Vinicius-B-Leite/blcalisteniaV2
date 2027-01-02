@@ -17,33 +17,33 @@ type UseFinishSessionParams = {
 	startDate: Date
 }
 
-// Só entra o que foi feito, e a numeração é refeita na ordem do plano
-const getDoneExercises = (
+// Entram todos os exercícios do plano, e o que não foi feito fica sem série. As séries são
+// só as feitas, com a numeração refeita. Um exercício sem séries no plano fica de fora: não
+// há como fazê-lo, e o treino nunca ficaria completo.
+const getSessionExercises = (
 	exercises: ExerciseWithWorkoutSetsModel[],
 	setsProgress: SetsProgress,
 ): CreateWorkoutSessionExerciseParams[] =>
 	exercises
-		.map((exercise) => ({
-			exercise,
-			doneSets: exercise.sets.filter((set) => setsProgress[set.id]?.isDone),
-		}))
-		.filter(({ doneSets }) => doneSets.length > 0)
-		.map(({ exercise, doneSets }, exerciseIndex) => ({
+		.filter((exercise) => exercise.sets.length > 0)
+		.map((exercise, exerciseIndex) => ({
 			exerciseId: exercise.id,
 			name: exercise.name,
 			musclesGroups: exercise.musclesGroups,
 			bannerUrl: exercise.bannerUrl ?? null,
 			position: exerciseIndex + 1,
-			sets: doneSets.map((set, setIndex) => {
-				const { reps, rest, isRestSkipped } = setsProgress[set.id]
-				return {
-					position: setIndex + 1,
-					plannedReps: set.reps,
-					plannedRest: set.rest,
-					reps: Number(reps),
-					rest: isRestSkipped ? 0 : rest,
-				}
-			}),
+			sets: exercise.sets
+				.filter((set) => setsProgress[set.id]?.isDone)
+				.map((set, setIndex) => {
+					const { reps, rest, isRestSkipped } = setsProgress[set.id]
+					return {
+						position: setIndex + 1,
+						plannedReps: set.reps,
+						plannedRest: set.rest,
+						reps: Number(reps),
+						rest: isRestSkipped ? 0 : rest,
+					}
+				}),
 		}))
 
 export const useFinishSession = ({
@@ -60,8 +60,8 @@ export const useFinishSession = ({
 	// O carregamento só desabilita o botão no próximo render: segura o segundo toque
 	const isSaveLockedRef = useRef(false)
 
-	const doneExercises = getDoneExercises(exercises, setsProgress)
-	const doneSetsCount = doneExercises.flatMap((exercise) => exercise.sets).length
+	const sessionExercises = getSessionExercises(exercises, setsProgress)
+	const doneSetsCount = sessionExercises.flatMap((exercise) => exercise.sets).length
 
 	const openExitModal = () => {
 		// O modal abre no rodapé, onde o teclado cobriria os botões
@@ -103,8 +103,8 @@ export const useFinishSession = ({
 				workoutImageUrl: workout.imageUrl,
 				startDate,
 				endDate: new Date(),
-				plannedExercisesCount: exercises.length,
-				exercises: doneExercises,
+				plannedExercisesCount: sessionExercises.length,
+				exercises: sessionExercises,
 			})
 		} catch {
 			isSaveLockedRef.current = false

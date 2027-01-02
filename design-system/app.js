@@ -37,7 +37,7 @@
 
   const tab = document.body.dataset.tab;
   if (tab) {
-    const tabs = [['home', 'home', 'home.html'], ['workout', 'dumbbells', 'workout-list.html'], ['profile', 'user', 'profile.html']];
+    const tabs = [['home', 'home', 'home.html'], ['workout', 'dumbbells', 'workout-list.html'], ['history', 'calendar', 'history.html'], ['profile', 'user', 'profile.html']];
     document.body.insertAdjacentHTML('beforeend', '<div class="tabbar"><nav>' + tabs.map(([id, icon, href]) =>
       `<a href="${href}" class="${id === tab ? 'active' : ''}"><i data-icon="${icon}" data-size="27.5"></i></a>`).join('') + '</nav></div>');
   }

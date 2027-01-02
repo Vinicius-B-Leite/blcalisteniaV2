@@ -224,6 +224,9 @@ export const useWorkoutSession = () => {
 		setTypingSetId((prev) => (prev === setId ? null : prev))
 	}
 
+	// A nova largura remonta os exercícios, e o campo em foco some sem disparar o blur
+	useEffect(() => setTypingSetId(null), [pager.states.pageWidth])
+
 	// No Android, fechar o teclado pelo botão voltar não tira o foco do campo. No iOS
 	// não pode valer: com teclado físico, o evento chega logo depois do foco.
 	useEffect(() => {
@@ -246,6 +249,7 @@ export const useWorkoutSession = () => {
 			isCompact: height <= COMPACT_SCREEN_MAX_HEIGHT,
 			activeExerciseIndex: pager.states.activeIndex,
 			pageWidth: pager.states.pageWidth,
+			pagerInitialOffset: pager.states.initialOffset,
 			setsProgress,
 			suggestedReps,
 			typingSetId,

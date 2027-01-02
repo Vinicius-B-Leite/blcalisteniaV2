@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Histórico</title>
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="../components.css">
+  <style>
+    button { border: 0; background: none; cursor: pointer; }
+    button:disabled { cursor: default; }
+
+    /* só o cabeçalho fica fixo: calendário e cards rolam juntos e passam por baixo da tab bar */
+    .content { margin: 0 -20px calc(-1 * var(--safe-bottom)); padding: 0 20px calc(var(--safe-bottom) + 81px + var(--space-24)); }
+
+    /* calendário: as semanas são separadas por uma linha só onde há dia */
+    .month-name { display: flex; align-items: center; align-self: center; gap: var(--space-4); padding: var(--space-8) var(--space-12); }
+    .month-name i { transform: rotate(-90deg); }
+    .week { display: grid; grid-template-columns: repeat(7, 1fr); }
+    .week-day { padding: var(--space-4) 0; text-align: center; color: var(--text-variant); }
+    .calendar { touch-action: pan-y; user-select: none; }
+    .day { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); padding: var(--space-6) 0 var(--space-8); border-top: 1px solid var(--border-default); }
+    .day.first-week { border-color: transparent; }
+    .day-number { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid transparent; border-radius: var(--radius-full); }
+    .day:disabled { color: var(--text-variant); }
+    .day.selected .day-number { border-color: var(--surface-brand); }
+    .day.today .day-number { background: var(--surface-brand); color: var(--always-white); }
+
+    /* ponto do dia e do exercício */
+    .dot { flex: none; width: 6px; height: 6px; border-radius: var(--radius-full); }
+    .dot.complete { background: var(--success); }
+    .dot.incomplete { background: var(--caution); }
+    .dot.missed { background: var(--error); }
+
+    /* card do treino feito no dia */
+    .session { flex-direction: column; align-items: stretch; gap: 0; }
+    .session-toggle { display: flex; align-items: center; gap: var(--space-12); width: 100%; text-align: left; }
+    .session-toggle .thumb { flex: none; width: 88px; height: 56px; }
+    .session-toggle .icon-btn i { transform: rotate(90deg); transition: transform .25s ease-in-out; }
+    .session.closed .session-toggle .icon-btn i { transform: rotate(-90deg); }
+    /* a altura vai de 0 à da lista; fechada, ela também some para o leitor de tela */
+    .collapse { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .25s ease-in-out, opacity .25s ease-in-out, visibility .25s; }
+    .collapse > div { min-height: 0; overflow: hidden; }
+    .session.closed .collapse { grid-template-rows: 0fr; opacity: 0; visibility: hidden; }
+    @media (prefers-reduced-motion: reduce) { .collapse, .session-toggle .icon-btn i { transition: none; } }
+    .exercises { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-12) var(--space-4) var(--space-4); list-style: none; }
+
+    /* modal de mês e ano */
+    .year { display: flex; align-items: center; justify-content: space-between; }
+    .year button { display: flex; padding: var(--space-8); }
+    .year button:disabled { color: var(--text-variant); }
+    .year .next i { transform: rotate(180deg); }
+    .months { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-8); }
+    .month { padding: var(--space-12) 0; border-radius: var(--radius-8); background: var(--surface-background); }
+    .month:disabled { background: transparent; color: var(--text-variant); }
+    .month.selected { background: var(--surface-brand-20); color: var(--text-brand); }
+  </style>
+</head>
+<body data-tab="history">
+<main class="screen">
+  <header class="header">
+    <a href="home.html" aria-label="Voltar"><i data-icon="left-arrow" data-size="24"></i></a>
+    <span class="header-title title-large-bold">Histórico</span>
+  </header>
+
+  <div class="scroll-area content col g16">
+    <!-- deslizar para o lado troca o mês; tocar no nome abre o modal -->
+    <section class="col calendar" id="calendar"></section>
+
+    <!-- dia selecionado -->
+    <section class="col g12" id="day" data-state="default today-not-started today-incomplete today-complete today-unplanned past-complete past-incomplete past-missed past-unplanned two-workouts month-picker first-month"></section>
+
+    <!-- carregando: o calendário já aparece, sem os pontos -->
+    <div class="skeleton" data-state="loading" style="height:168px"></div>
+
+    <!-- falhou: na tela, e não em toast, para os dias sem ponto não parecerem dias sem treino -->
+    <section class="col g12 center" data-state="error" style="align-items:center">
+      <p class="body-large-bold">Não foi possível carregar seu histórico.</p>
+      <button class="body-large-bold c-brand">Tentar de novo</button>
+    </section>
+  </div>
+</main>
+
+<div class="overlay" id="picker" data-state="month-picker">
+  <div class="sheet">
+    <div class="sheet-header"><button id="close-picker" aria-label="Fechar"><i data-icon="x" data-size="20"></i></button></div>
+    <h2 class="title-large-bold center">Escolha o mês</h2>
+    <div class="sheet-content" id="picker-content"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const state = new URLSearchParams(location.search).get('state') || 'default';
+  const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+
+  // ---------- dados de exemplo ----------
+  const WORKOUTS = {
+    A: { title: 'Treino A', image: 'banner-1.jpg', exercises: ['Barra fixa', 'Remada australiana', 'Elevação de pernas'] },
+    B: { title: 'Treino B', image: 'banner-2.jpg', exercises: ['Flexão', 'Paralelas', 'Agachamento'] },
+  };
+  // reps de cada exercício, na ordem do treino; null é o exercício não feito
+  const session = (workout, duration, ...reps) => ({ ...WORKOUTS[workout], duration, reps });
+  const fullA = () => session('A', '45min', [10, 9, 8], [12, 12, 10], [15, 12, 12]);
+  const fullB = () => session('B', '41min', [12, 10, 8], [10, 8, 8], [20, 18, 15]);
+
+  const october = {
+    today: '2026-10-29', // quinta
+    userCreatedAt: '2025-11-10',
+    // dias da semana marcados: A na segunda e na quinta, B na terça e na sexta
+    plans: [{ days: [1, 4], since: '2026-10-12' }, { days: [2, 5], since: '2026-10-12' }],
+    // os treinos do dia vão do mais recente ao mais antigo
+    sessions: {
+      '2026-10-12': [fullA()],
+      '2026-10-13': [fullB()],
+      '2026-10-16': [session('B', '15min', [12, 10, 8], null, null)],
+      '2026-10-20': [fullB(), session('A', '28min', [10, 8, 7], [12, 10, 9], null)],
+      '2026-10-23': [fullB()],
+      '2026-10-26': [fullA()],
+      '2026-10-27': [session('B', '30min', [12, 11, 9], [10, 9, 8], null)],
+    },
+  };
+  // usuário e treinos criados no mesmo dia, uma quinta; hoje já é o mês seguinte
+  const firstMonth = {
+    today: '2027-01-01',
+    userCreatedAt: '2026-12-17',
+    plans: [{ days: [1, 4], since: '2026-12-17' }, { days: [2, 5], since: '2026-12-17' }],
+    sessions: {
+      '2026-12-17': [fullA()],
+      '2026-12-21': [fullA()],
+      '2026-12-22': [fullB()],
+      '2026-12-28': [session('A', '20min', [10, 9, 8], null, null)],
+      '2026-12-29': [fullB()],
+    },
+  };
+
+  const data = state === 'first-month' ? firstMonth : october;
+  if (state === 'today-complete') data.sessions[data.today] = [fullA()];
+  if (state === 'today-incomplete') data.sessions[data.today] = [session('A', '15min', [10, 9, 8], null, null)];
+  if (state === 'today-unplanned') data.plans[0].days = [1];
+  const hasData = state !== 'loading' && state !== 'error';
+
+  let selected = {
+    'past-complete': '2026-10-23', 'past-incomplete': '2026-10-16', 'past-missed': '2026-10-22',
+    'past-unplanned': '2026-10-21', 'two-workouts': '2026-10-20', 'first-month': '2026-12-17',
+  }[state] || data.today;
+
+  // ---------- regras ----------
+  const pad = n => String(n).padStart(2, '0');
+  const toKey = (year, month, day) => `${year}-${pad(month + 1)}-${pad(day)}`;
+  const parse = key => { const [y, m, d] = key.split('-').map(Number); return { year: y, month: m - 1, day: d, weekDay: new Date(y, m - 1, d).getDay() }; };
+  const monthOf = key => key.slice(0, 7);
+  const isOpen = key => key >= data.userCreatedAt && key <= data.today;
+  const isDone = s => s.reps.every(Boolean);
+
+  function statusOf(key) {
+    const sessions = data.sessions[key];
+    if (sessions) return sessions.some(isDone) ? 'complete' : 'incomplete';
+    return data.plans.some(p => key >= p.since && p.days.includes(parse(key).weekDay)) ? 'missed' : 'unplanned';
+  }
+
+  const MESSAGES = {
+    past: {
+      complete: 'Parabéns! Você completou o treino nesse dia.', incomplete: 'Você não completou o treino nesse dia.',
+      missed: 'Você não treinou nesse dia.', unplanned: 'Nenhum treino marcado para esse dia.',
+    },
+    today: {
+      complete: 'Parabéns! Você completou o treino de hoje.', incomplete: 'Você ainda não completou o treino de hoje.',
+      missed: 'Você ainda não começou o treino de hoje.', unplanned: 'Nenhum treino marcado para hoje.',
+    },
+  };
+  // o que o leitor de tela diz depois da data
+  const STATUS_LABELS = { complete: 'treino completo', incomplete: 'treino incompleto', missed: 'treino não feito', unplanned: 'sem treino marcado' };
+
+  // Mesmo número do dia de hoje, preso ao que o mês tem e ao que pode ser tocado
+  function dayToSelect(year, month) {
+    const lastDay = new Date(year, month + 1, 0).getDate();
+    const key = toKey(year, month, Math.min(parse(data.today).day, lastDay));
+    return key < data.userCreatedAt ? data.userCreatedAt : key;
+  }
+  const canOpenMonth = (year, month) => {
+    const key = monthOf(toKey(year, month, 1));
+    return key >= monthOf(data.userCreatedAt) && key <= monthOf(data.today);
+  };
+
+  // ---------- desenho ----------
+  const icon = (name, size) => `<i data-icon="${name}" data-size="${size}"></i>`;
+  // na primeira vez quem desenha os ícones é o app.js
+  const paintIcons = root => window.ICONS && root.querySelectorAll('i[data-icon]').forEach(el => {
+    el.innerHTML = window.ICONS[el.dataset.icon];
+    el.style.width = el.style.height = el.dataset.size + 'px';
+  });
+
+  function renderCalendar() {
+    const { year, month } = parse(selected);
+    const offset = new Date(year, month, 1).getDay();
+    const days = Array.from({ length: new Date(year, month + 1, 0).getDate() }, (_, i) => {
+      const key = toKey(year, month, i + 1);
+      const open = isOpen(key);
+      const status = open && hasData ? statusOf(key) : 'unplanned';
+      const classes = ['day', 'body-large-regular', i + offset < 7 && 'first-week', key === data.today && 'today', key === selected && 'selected'].filter(Boolean).join(' ');
+      const label = `${key === data.today ? 'hoje, ' : ''}${i + 1} de ${MONTHS[month].toLowerCase()}${open && hasData ? ', ' + STATUS_LABELS[status] : ''}`;
+      return `<button class="${classes}" data-day="${key}" aria-label="${label}" aria-pressed="${key === selected}"${open ? '' : ' disabled'}${i === 0 ? ` style="grid-column:${offset + 1}"` : ''}>
+        <span class="day-number">${i + 1}</span><span class="dot ${status}"></span></button>`;
+    }).join('');
+
+    $('calendar').innerHTML = `
+      <button class="month-name body-large-bold" id="month-name" aria-label="${MONTHS[month]} de ${year}, escolher mês e ano">${MONTHS[month]} ${year}${icon('left-arrow', 16)}</button>
+      <div class="week" aria-hidden="true">${[...'DSTQQSS'].map(d => `<span class="week-day body-small-reg">${d}</span>`).join('')}</div>
+      <div class="week">${days}</div>`;
+    paintIcons($('calendar'));
+  }
+
+  const exerciseRow = (name, reps) => `<li class="row g8">
+      <span class="dot ${reps ? 'complete' : 'missed'}" role="img" aria-label="${reps ? 'feito' : 'não feito'}"></span>
+      <span class="body-small-reg grow truncate">${name}</span>
+      ${reps ? `<span class="body-small-reg c-variant">${reps.join(' · ')} reps</span>` : ''}
+    </li>`;
+
+  const exercisesLabel = s => {
+    const count = isDone(s) ? s.reps.length : `${s.reps.filter(Boolean).length}/${s.reps.length}`;
+    return `${count} ${s.reps.length === 1 ? 'exercício' : 'exercícios'}`;
+  };
+
+  const sessionCard = s => `<article class="card bordered session">
+      <button class="session-toggle" aria-expanded="true">
+        <img class="thumb" src="../assets/img/${s.image}" alt="">
+        <span class="col g4 grow"><span class="body-small-bold truncate">${s.title}</span><span class="body-small-reg">${exercisesLabel(s)} • ${s.duration}</span></span>
+        <span class="icon-btn">${icon('left-arrow', 16)}</span>
+      </button>
+      <div class="collapse"><div><ul class="exercises">${s.exercises.map((name, i) => exerciseRow(name, s.reps[i])).join('')}</ul></div></div>
+    </article>`;
+
+  function renderDay() {
+    const isToday = selected === data.today;
+    const status = statusOf(selected);
+    const sessions = data.sessions[selected] || [];
+    $('day').innerHTML = `<p class="body-large-bold center">${MESSAGES[isToday ? 'today' : 'past'][status]}</p>
+      ${sessions.map(sessionCard).join('')}
+      ${isToday && !sessions.length ? '<a class="body-large-bold c-brand center" href="workout-list.html" style="align-self:center;padding:8px">Escolher treino</a>' : ''}`;
+    paintIcons($('day'));
+  }
+
+  function renderPicker(year) {
+    const shown = parse(selected);
+    $('picker-content').innerHTML = `
+      <div class="year">
+        <button data-year="${year - 1}" aria-label="Ano anterior"${year > parse(data.userCreatedAt).year ? '' : ' disabled'}>${icon('left-arrow', 20)}</button>
+        <span class="body-large-bold">${year}</span>
+        <button class="next" data-year="${year + 1}" aria-label="Próximo ano"${year < parse(data.today).year ? '' : ' disabled'}>${icon('left-arrow', 20)}</button>
+      </div>
+      <div class="months">${MONTHS.map((name, month) => `<button class="month body-large-regular${year === shown.year && month === shown.month ? ' selected' : ''}" data-month="${month}"${canOpenMonth(year, month) ? '' : ' disabled'}>${name}</button>`).join('')}</div>`;
+    $('picker-content').dataset.year = year;
+    paintIcons($('picker-content'));
+  }
+
+  function render() { renderCalendar(); renderDay(); renderPicker(parse(selected).year); }
+
+  function openMonth(year, month) {
+    const shown = parse(selected);
+    const isShown = year === shown.year && month === shown.month;
+    if (isShown || !canOpenMonth(year, month)) return;
+    selected = dayToSelect(year, month);
+    render();
+  }
+
+  // ---------- toques ----------
+  $('calendar').addEventListener('click', e => {
+    if (e.target.closest('#month-name')) { renderPicker(parse(selected).year); $('picker').hidden = false; }
+    const day = e.target.closest('[data-day]');
+    if (day) { selected = day.dataset.day; render(); }
+  });
+  let startX = null;
+  $('calendar').addEventListener('pointerdown', e => { startX = e.clientX; });
+  addEventListener('pointerup', e => {
+    const moved = startX === null ? 0 : e.clientX - startX;
+    startX = null;
+    if (Math.abs(moved) < 60) return;
+    const next = parse(selected);
+    const date = new Date(next.year, next.month + (moved < 0 ? 1 : -1), 1);
+    openMonth(date.getFullYear(), date.getMonth());
+  });
+  $('day').addEventListener('click', e => {
+    const toggle = e.target.closest('.session-toggle');
+    if (toggle) toggle.setAttribute('aria-expanded', !toggle.parentElement.classList.toggle('closed'));
+  });
+  $('picker').addEventListener('click', e => {
+    const year = e.target.closest('[data-year]:not(#picker-content)');
+    const month = e.target.closest('[data-month]');
+    if (year) renderPicker(Number(year.dataset.year));
+    if (month) openMonth(Number($('picker-content').dataset.year), Number(month.dataset.month));
+    if (month || e.target === $('picker') || e.target.closest('#close-picker')) $('picker').hidden = true;
+  });
+
+  render();
+})();
+</script>
+  <script src="../icons.js"></script>
+  <script src="../app.js"></script>
+</body>
+</html>

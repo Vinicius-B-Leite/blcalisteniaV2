@@ -141,13 +141,13 @@ Model: `src/infra/database/watermelon/models/WorkoutSessionsModel.ts`
 
 Registro de um treino feito, gravado uma única vez, ao finalizar. É uma **cópia** do treino naquele momento: editar ou excluir o original não altera a sessão. Por isso `workout_id` é só uma referência em texto, sem relação, e nada exibido pode depender dele. Não existe status: toda sessão gravada é uma sessão finalizada.
 
-`planned_exercises_count` é quantos exercícios o treino tinha ao ser finalizado. O número de exercícios feitos não tem coluna: é a quantidade de linhas em `workout_session_exercises`. Ver [docs/specs/05-home-today-workout.md](../specs/05-home-today-workout.md).
+`planned_exercises_count` é quantos exercícios o treino tinha ao ser finalizado. O número de exercícios feitos não tem coluna: é a quantidade de linhas em `workout_session_exercises` com ao menos uma série. Ver [docs/specs/05-home-today-workout.md](../specs/05-home-today-workout.md) e [docs/specs/10-workout-history.md](../specs/10-workout-history.md).
 
 ### `workout_session_exercises`
 
 Model: `src/infra/database/watermelon/models/WorkoutSessionExercisesModel.ts`
 
-Exercícios da sessão, também copiados (`exercise_id` segue a mesma regra de `workout_id`). Só entram os que tiveram ao menos uma série feita. `position` começa em 1 e segue a ordem do plano.
+Exercícios da sessão, também copiados (`exercise_id` segue a mesma regra de `workout_id`). Entram todos os do plano que têm séries: o que não foi feito fica sem nenhuma linha em `workout_session_sets`. `position` começa em 1 e segue a ordem do plano. As sessões gravadas antes do histórico têm só os feitos.
 
 ### `workout_session_sets`
 
@@ -155,4 +155,4 @@ Model: `src/infra/database/watermelon/models/WorkoutSessionSetsModel.ts`
 
 Séries feitas, com a meta (`planned_reps`, `planned_rest`) e o realizado (`reps`, `rest`). `position` é refeita só com o que entrou: fazer a 1 e a 3 vira 1 e 2. `rest` é o descanso total da série, com os "+10"; vale `0` quando a pessoa pulou o descanso e na última série do treino.
 
-As decisões estão em [docs/specs/04-workout-session-persistence.md](../specs/04-workout-session-persistence.md).
+As decisões estão em [docs/specs/04-workout-session-persistence.md](../specs/04-workout-session-persistence.md), e a dos exercícios não feitos em [docs/specs/10-workout-history.md](../specs/10-workout-history.md).

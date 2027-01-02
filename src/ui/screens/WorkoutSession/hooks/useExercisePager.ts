@@ -1,4 +1,4 @@
-import { useRef, useState } from "react"
+import { useMemo, useRef, useState } from "react"
 import {
 	Keyboard,
 	NativeScrollEvent,
@@ -14,6 +14,11 @@ export const useExercisePager = (exerciseCount: number) => {
 	// Destino de uma rolagem disparada por código. Enquanto ela não chega, as
 	// páginas do caminho não podem virar a ativa.
 	const targetIndexRef = useRef<number | null>(null)
+	// Muda só com a largura, que também remonta a rolagem: ela recomeça no exercício aberto
+	const initialOffset = useMemo(
+		() => ({ x: activeIndex * pageWidth, y: 0 }),
+		[pageWidth],
+	)
 
 	const goToExercise = (index: number) => {
 		if (index < 0 || index >= exerciseCount || index === activeIndex) return
@@ -26,7 +31,14 @@ export const useExercisePager = (exerciseCount: number) => {
 	}
 
 	const handlePagerScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-		const page = Math.round(event.nativeEvent.contentOffset.x / pageWidth)
+		const { contentOffset, layoutMeasurement } = event.nativeEvent
+
+		// Ao dobrar o aparelho ou dividir a tela, o sistema muda a rolagem antes de as
+		// páginas terem a nova largura, e a posição seria lida como outro exercício
+		const isResizing = Math.abs(layoutMeasurement.width - pageWidth) >= 1
+		if (isResizing) return
+
+		const page = Math.round(contentOffset.x / pageWidth)
 
 		if (targetIndexRef.current !== null) {
 			if (page === targetIndexRef.current) targetIndexRef.current = null
@@ -49,7 +61,7 @@ export const useExercisePager = (exerciseCount: number) => {
 	}
 
 	return {
-		states: { activeIndex, pageWidth },
+		states: { activeIndex, pageWidth, initialOffset },
 		actions: {
 			goToExercise,
 			handlePagerScroll,

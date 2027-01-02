@@ -218,6 +218,15 @@ const suggestionSessions = {
 		endDate: "2025-02-10T11:00:00Z",
 		exercises: [{ exerciseId: "exercise-1", reps: [10, 9] }],
 	}),
+	// Encerrada antes do fim: o supino entra sem nenhuma série
+	notDone: createPastSession({
+		id: "not-done-session",
+		endDate: "2025-02-10T11:00:00Z",
+		exercises: [
+			{ exerciseId: "exercise-1", reps: [10, 9] },
+			{ exerciseId: "exercise-2", reps: [] },
+		],
+	}),
 	older: createPastSession({
 		id: "older-session",
 		endDate: "2025-02-01T11:00:00Z",

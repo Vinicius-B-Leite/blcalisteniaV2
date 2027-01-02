@@ -31,7 +31,10 @@ export const useCreateWorkoutSession = () => {
 		},
 		onSuccess: async ({ userId, workoutId }) => {
 			await Promise.all([
-				queryCacheService.invalidateCacheSingle([workoutQueryKeys.today]),
+				queryCacheService.invalidateCacheMultiple([
+					[workoutQueryKeys.today],
+					[workoutSessionQueryKeys.history],
+				]),
 				// Apaga em vez de invalidar: a próxima abertura do treino mostraria a sessão
 				// antiga e trocaria depois
 				queryCacheService.resetCacheSingle([

@@ -1,5 +1,6 @@
 import { useAppMutation } from "@/hooks"
 import { useWorkoutRepo, workoutQueryKeys } from "@/repos/Workout"
+import { workoutSessionQueryKeys } from "@/repos/WorkoutSession"
 import { WorkoutModel } from "../WorkoutModel"
 import { useImageStorage, useQueryCache } from "@/infra/services"
 import { handleError } from "@/utils"
@@ -66,6 +67,7 @@ export const useUpdateWorkout = () => {
 				[workoutQueryKeys.detail, { id: updatedWorkout.id }],
 				[workoutQueryKeys.all],
 				[workoutQueryKeys.today],
+				[workoutSessionQueryKeys.history],
 			])
 		},
 	})

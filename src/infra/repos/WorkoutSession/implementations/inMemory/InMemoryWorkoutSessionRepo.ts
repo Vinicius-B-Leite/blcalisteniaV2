@@ -1,4 +1,8 @@
-import { IWorkoutSessionRepo, WorkoutSessionModel } from "@/domains/WorkoutSession"
+import {
+	GetSessionsEndedBetweenParams,
+	IWorkoutSessionRepo,
+	WorkoutSessionModel,
+} from "@/domains/WorkoutSession"
 import { ITestableRepository } from "@/tests"
 
 const store: WorkoutSessionModel[] = []
@@ -6,12 +10,22 @@ let idCounter = 1
 let exerciseIdCounter = 1
 let setIdCounter = 1
 
-const findLastEnded = (sessions: WorkoutSessionModel[]): WorkoutSessionModel | null => {
-	const [lastSession] = [...sessions].sort(
-		(a, b) => b.endDate.getTime() - a.endDate.getTime(),
+const sortByLastEnded = (sessions: WorkoutSessionModel[]): WorkoutSessionModel[] =>
+	[...sessions].sort((a, b) => b.endDate.getTime() - a.endDate.getTime())
+
+const findEndedBetween = ({
+	userId,
+	start,
+	end,
+}: GetSessionsEndedBetweenParams): WorkoutSessionModel[] =>
+	sortByLastEnded(
+		store.filter(
+			(session) =>
+				session.userId === userId &&
+				session.endDate >= start &&
+				session.endDate < end,
+		),
 	)
-	return lastSession ?? null
-}
 
 export const InMemoryWorkoutSessionRepo: IWorkoutSessionRepo &
 	ITestableRepository<WorkoutSessionModel> = {
@@ -38,23 +52,17 @@ export const InMemoryWorkoutSessionRepo: IWorkoutSessionRepo &
 			.filter((session) => session.userId === userId)
 			.sort((a, b) => b.startDate.getTime() - a.startDate.getTime()),
 
-	getLastSessionEndedBetween: async ({ userId, start, end }) =>
-		findLastEnded(
-			store.filter(
-				(session) =>
-					session.userId === userId &&
-					session.endDate >= start &&
-					session.endDate < end,
-			),
-		),
+	getLastSessionEndedBetween: async (params) => findEndedBetween(params)[0] ?? null,
+
+	getSessionsEndedBetween: async (params) => findEndedBetween(params),
 
 	getLastSessionByWorkout: async ({ userId, workoutId }) =>
-		findLastEnded(
+		sortByLastEnded(
 			store.filter(
 				(session) =>
 					session.userId === userId && session.workoutId === workoutId,
 			),
-		),
+		)[0] ?? null,
 
 	seed: async (data) => {
 		store.push(...data)

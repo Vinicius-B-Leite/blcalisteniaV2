@@ -3,11 +3,21 @@ import { EdgeInsets } from "react-native-safe-area-context"
 
 export const TAB_BAR_INDICATOR_SIZE = 55
 export const TAB_GAP = spacings.gap[12]
+const TAB_BAR_PADDING = spacings.padding[12]
+const TAB_BAR_BORDER = 1
+
+// A barra flutua sobre a tela. Quem rola por baixo dela precisa saber até onde ela vai.
+export const getTabBarBottom = (insets: EdgeInsets) =>
+	Math.max(insets.bottom, spacings.padding[20])
+export const getTabBarSpace = (insets: EdgeInsets) =>
+	getTabBarBottom(insets) +
+	TAB_BAR_INDICATOR_SIZE +
+	(TAB_BAR_PADDING + TAB_BAR_BORDER) * 2
 
 export const createStyles = (theme: ThemeType, insets: EdgeInsets) => ({
 	container: {
 		position: "absolute" as const,
-		bottom: Math.max(insets.bottom, spacings.padding[20]),
+		bottom: getTabBarBottom(insets),
 		left: 0,
 		right: 0,
 		alignItems: "center" as const,
@@ -16,10 +26,10 @@ export const createStyles = (theme: ThemeType, insets: EdgeInsets) => ({
 		flexDirection: "row" as const,
 		backgroundColor: theme.surface.container,
 		borderRadius: radius.full,
-		borderWidth: 1,
+		borderWidth: TAB_BAR_BORDER,
 		borderColor: theme.border.default,
-		paddingHorizontal: spacings.padding[12],
-		paddingVertical: spacings.padding[12],
+		paddingHorizontal: TAB_BAR_PADDING,
+		paddingVertical: TAB_BAR_PADDING,
 		gap: TAB_GAP,
 		alignItems: "center" as const,
 		position: "relative" as const,

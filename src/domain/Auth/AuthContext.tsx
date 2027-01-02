@@ -22,7 +22,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 	const auth = sessionAuth === undefined ? (getCurrentUser.data ?? null) : sessionAuth
 
 	const loginAsGuest = async () => {
-		const guestUser: Omit<AuthModel, "id"> = {
+		const guestUser: Pick<AuthModel, "name"> = {
 			name: "Vini",
 		}
 		const createdUser = await signInAsGuest.execute({ name: guestUser.name })

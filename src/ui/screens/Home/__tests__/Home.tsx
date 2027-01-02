@@ -266,17 +266,31 @@ describe("Home Screen (Integration)", () => {
 			expectOption("duration", label)
 		})
 
-		it("should not react to the press nor announce the details as a button", async () => {
+		it("should not count the exercises saved without a done set", async () => {
+			await seedSessions({
+				exercises: createSessionExercises(3, 1),
+				plannedExercisesCount: 3,
+			})
+
+			await renderHome("finished")
+
+			expectOption("exercises", "1/3 exercícios")
+		})
+
+		it("should open the history asking for today, from an option announced as a button", async () => {
 			await seedSessions({})
 			await renderHome("finished")
 
 			pressOption("details")
 
-			expect(mockPush).not.toHaveBeenCalled()
-			expect(mockNavigate).not.toHaveBeenCalled()
+			expect(mockNavigate).toHaveBeenCalledTimes(1)
+			expect(mockNavigate).toHaveBeenCalledWith({
+				pathname: "/(application)/(tabs)/history",
+				params: { showToday: "true" },
+			})
 			expect(
 				screen.getByTestId(getOptionId("details")).props.accessibilityRole,
-			).toBeUndefined()
+			).toBe("button")
 		})
 	})
 

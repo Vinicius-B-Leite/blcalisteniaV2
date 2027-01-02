@@ -1,5 +1,9 @@
 import { Q } from "@nozbe/watermelondb"
-import { IWorkoutSessionRepo, WorkoutSessionModel } from "@/domains/WorkoutSession"
+import {
+	GetSessionsEndedBetweenParams,
+	IWorkoutSessionRepo,
+	WorkoutSessionModel,
+} from "@/domains/WorkoutSession"
 import { AppError } from "@/errors"
 import { database } from "@/infra/database"
 import WorkoutSessionExercisesModel from "@/infra/database/watermelon/models/WorkoutSessionExercisesModel"
@@ -56,6 +60,12 @@ const toDomainWithExercises = async (
 		),
 	)
 }
+
+const endedBetween = ({ userId, start, end }: GetSessionsEndedBetweenParams) => [
+	Q.where("user_id", userId),
+	Q.where("end_date", Q.gte(start.getTime())),
+	Q.where("end_date", Q.lt(end.getTime())),
+]
 
 // A última a terminar entre as que atendem às condições. O banco devolve só ela.
 const findLastEnded = async (
@@ -140,16 +150,28 @@ export const WatermelonWorkoutSessionRepo: IWorkoutSessionRepo = {
 		}
 	},
 
-	getLastSessionEndedBetween: async ({ userId, start, end }) => {
+	getLastSessionEndedBetween: async (params) => {
 		try {
-			return await findLastEnded(
-				Q.where("user_id", userId),
-				Q.where("end_date", Q.gte(start.getTime())),
-				Q.where("end_date", Q.lt(end.getTime())),
-			)
+			return await findLastEnded(...endedBetween(params))
 		} catch (error) {
 			throw new AppError({
 				message: "Ocorreu um erro ao buscar o último treino feito",
+				property: "workoutSession",
+				statusCode: 500,
+			})
+		}
+	},
+
+	getSessionsEndedBetween: async (params) => {
+		try {
+			const sessions = await sessionsCollection()
+				.query(...endedBetween(params), Q.sortBy("end_date", Q.desc))
+				.fetch()
+
+			return await toDomainWithExercises(sessions)
+		} catch (error) {
+			throw new AppError({
+				message: "Ocorreu um erro ao buscar o histórico de treinos",
 				property: "workoutSession",
 				statusCode: 500,
 			})

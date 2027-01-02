@@ -84,6 +84,23 @@ export const WatermelonWorkoutRepo: IWorkoutRepo = {
 		}
 	},
 
+	getWorkoutSchedules: async (createdBefore) => {
+		try {
+			const workouts = await database.collections
+				.get<WorkoutsModel>("workouts")
+				.query(Q.where("created_at", Q.lt(createdBefore.getTime())))
+				.fetch()
+
+			return workouts.map(workoutAdapters.toSchedule)
+		} catch (error) {
+			throw new AppError({
+				message: "Ocorreu um erro ao buscar os dias dos treinos",
+				property: "workout",
+				statusCode: 500,
+			})
+		}
+	},
+
 	createWorkout: async (params) => {
 		try {
 			let createdWorkout: WorkoutsModel | undefined

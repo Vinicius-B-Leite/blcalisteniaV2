@@ -1,5 +1,6 @@
 import { useAppMutation } from "@/hooks"
 import { useWorkoutRepo, workoutQueryKeys } from "@/repos/Workout"
+import { workoutSessionQueryKeys } from "@/repos/WorkoutSession"
 import { WorkoutModel } from "../WorkoutModel"
 import { useQueryCache } from "@/infra/services"
 import { handleError } from "@/utils"
@@ -18,6 +19,7 @@ export const useCreateWorkout = () => {
 				await queryCacheService.invalidateCacheMultiple([
 					[workoutQueryKeys.all],
 					[workoutQueryKeys.today],
+					[workoutSessionQueryKeys.history],
 				])
 			},
 		},

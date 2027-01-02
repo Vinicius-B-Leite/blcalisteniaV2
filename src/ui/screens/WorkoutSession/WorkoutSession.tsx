@@ -52,6 +52,7 @@ export const WorkoutSession = () => {
 
 				<ExercisePager
 					pagerRef={refs.pagerRef}
+					initialOffset={state.pagerInitialOffset}
 					exercises={state.exercises}
 					pageWidth={state.pageWidth}
 					setsProgress={state.setsProgress}

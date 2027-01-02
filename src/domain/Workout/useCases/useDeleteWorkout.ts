@@ -1,5 +1,6 @@
 import { useAppMutation } from "@/hooks"
 import { useWorkoutRepo, workoutQueryKeys } from "@/repos/Workout"
+import { workoutSessionQueryKeys } from "@/repos/WorkoutSession"
 import { useImageStorage, useQueryCache } from "@/infra/services"
 import { handleError } from "@/utils"
 import { ComumParamsUseCase } from "@/types/comumParamsUseCase"
@@ -30,6 +31,7 @@ export const useDeleteWorkout = ({ onError }: ComumParamsUseCase) => {
 			await queryCacheService.invalidateCacheMultiple([
 				[workoutQueryKeys.all],
 				[workoutQueryKeys.today],
+				[workoutSessionQueryKeys.history],
 			])
 		},
 	})

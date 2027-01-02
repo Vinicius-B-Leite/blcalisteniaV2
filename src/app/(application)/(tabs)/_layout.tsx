@@ -8,6 +8,7 @@ const TabLayout = () => {
 			screenOptions={{ headerShown: false }}>
 			<Tabs.Screen name="home" />
 			<Tabs.Screen name="workout" />
+			<Tabs.Screen name="history" />
 			<Tabs.Screen name="profile" />
 		</Tabs>
 	)

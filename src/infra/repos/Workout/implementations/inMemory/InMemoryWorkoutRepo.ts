@@ -6,7 +6,15 @@ import { PaginatedResult } from "@/types/pagination"
 
 const store: WorkoutModel[] = []
 
+// Fora do modelo do treino, como no contrato. É o momento em que ele entrou aqui
+const createdAtById = new Map<string, Date>()
+
 let idCounter = 1
+
+const insert = (workout: WorkoutModel) => {
+	store.push(workout)
+	createdAtById.set(workout.id, new Date())
+}
 
 export const InMemoryWorkoutRepo: IWorkoutRepo & ITestableRepository = {
 	getAllWorkouts: async (params: GetWorkoutsParams): Promise<PaginatedResult<WorkoutModel>> => {
@@ -56,10 +64,18 @@ export const InMemoryWorkoutRepo: IWorkoutRepo & ITestableRepository = {
 	getLatestWorkoutByWeekDay: async (weekDay) =>
 		store.filter((w) => w.weekDaysFrequency.includes(weekDay)).at(-1) ?? null,
 
+	getWorkoutSchedules: async (createdBefore) =>
+		store
+			.map(({ id, weekDaysFrequency }) => ({
+				weekDaysFrequency,
+				createdAt: createdAtById.get(id) ?? new Date(),
+			}))
+			.filter(({ createdAt }) => createdAt < createdBefore),
+
 	createWorkout: async (params) => {
 		try {
 			const newWorkout: WorkoutModel = { ...params, id: String(idCounter++) }
-			store.push(newWorkout)
+			insert(newWorkout)
 			return newWorkout
 		} catch (error) {
 			throw new AppError({
@@ -81,6 +97,7 @@ export const InMemoryWorkoutRepo: IWorkoutRepo & ITestableRepository = {
 				})
 			}
 			store.splice(index, 1)
+			createdAtById.delete(id)
 		} catch (error) {
 			if (error instanceof AppError) {
 				throw error
@@ -119,7 +136,7 @@ export const InMemoryWorkoutRepo: IWorkoutRepo & ITestableRepository = {
 
 	seed: async (data) => {
 		for (const workout of data) {
-			store.push({
+			insert({
 				...workout,
 				id: workout.id || String(idCounter++),
 			})
@@ -128,6 +145,7 @@ export const InMemoryWorkoutRepo: IWorkoutRepo & ITestableRepository = {
 
 	clear: async () => {
 		store.length = 0
+		createdAtById.clear()
 		idCounter = 1
 	},
 }

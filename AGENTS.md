@@ -18,9 +18,16 @@ Separação estrita em 3 camadas — nunca pule camadas:
 
 | Camada         | Caminho                      | Responsabilidade                                                             |
 | -------------- | ---------------------------- | ---------------------------------------------------------------------------- |
-| Domain         | `src/domain/{Feature}/`      | Tipos (`Model`), interface do repositório (`IRepo`), hooks de use-case       |
+| Domain         | `src/domain/{Feature}/`      | Tipos (`Model`), interface do repositório (`IRepo`), use cases e regras      |
 | Infrastructure | `src/infra/repos/{Feature}/` | Implementações do repositório (inMemory + Watermelon), query keys, provider  |
 | UI             | `src/ui/screens/{Screen}/`   | Componente da tela, sub-componentes, `constants.ts` (test IDs), `__tests__/` |
+
+Em `src/domain/{Feature}/`, a lógica se divide em duas pastas:
+
+- `useCases/` — hooks que buscam ou gravam dados com React Query
+- `rules/` — regras de negócio em funções puras, sem React nem repositório (ex: `getHistoryDay`). Crie uma quando a regra é usada em mais de um lugar ou é complexa o bastante para merecer um nome. Textos e formatos ficam na tela ou em `src/utils`
+
+Detalhes da camada Domain: [docs/arch/domain/README.md](docs/arch/domain/README.md)
 
 Cada Feature em `src/infra/repos/{Feature}/` contém:
 

@@ -5,7 +5,7 @@ import {
 	useGetTodayWorkout,
 	WeekDaysFrequency,
 } from "@/domains/Workout"
-import { WorkoutSessionModel } from "@/domains/WorkoutSession"
+import { getDoneExercises, WorkoutSessionModel } from "@/domains/WorkoutSession"
 import { useAppScreenFocus } from "@/hooks"
 import { dateUtils, timeUtils, workoutUtils } from "@/utils"
 import { CardCalendar } from "./types"
@@ -16,8 +16,9 @@ const NOT_TRAINED_OPTION: CardCalendar.OptionProps = {
 	label: "0min",
 }
 
-const getExercisesLabel = ({ exercises, plannedExercisesCount }: WorkoutSessionModel) => {
-	const doneCount = exercises.length
+const getExercisesLabel = (session: WorkoutSessionModel) => {
+	const { plannedExercisesCount } = session
+	const doneCount = getDoneExercises(session).length
 	const count =
 		plannedExercisesCount === null
 			? `${doneCount}`
@@ -60,6 +61,13 @@ export const useCardCalendar = () => {
 		router.navigate({
 			pathname: "/(application)/(tabs)/workout",
 			params: { openCreateModal: "true" },
+		})
+	}
+
+	const handleSeeDetails = () => {
+		router.navigate({
+			pathname: "/(application)/(tabs)/history",
+			params: { showToday: "true" },
 		})
 	}
 
@@ -107,7 +115,12 @@ export const useCardCalendar = () => {
 						iconName: "dumbbells",
 						label: getExercisesLabel(today.session),
 					},
-					{ id: "details", iconName: "notes", label: "Ver detalhes" },
+					{
+						id: "details",
+						iconName: "notes",
+						label: "Ver detalhes",
+						onPress: handleSeeDetails,
+					},
 				]
 		}
 	}

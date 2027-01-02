@@ -809,30 +809,34 @@ describe("Workout Detail Screen (Integration)", () => {
 			).toBeFalsy()
 		})
 
-		it("should keep save button disabled when series is set to an invalid value", async () => {
-			render(<WorkoutDetail />)
-			await screen.findByTestId(WORKOUT_DETAIL_SCREEN_TEST_IDS.EXERCISE_ITEM)
+		// Um número quebrado geraria menos séries do que o pedido, ou nenhuma
+		it.each(["0", "0.5", "2.5"])(
+			"should keep save button disabled when series is %s",
+			async (series) => {
+				render(<WorkoutDetail />)
+				await screen.findByTestId(WORKOUT_DETAIL_SCREEN_TEST_IDS.EXERCISE_ITEM)
 
-			fireEvent.press(
-				screen.getByTestId(
-					WORKOUT_DETAIL_SCREEN_TEST_IDS.EDIT_EXERCISE_BUTTON({ id: "we-1" }),
-				),
-			)
+				fireEvent.press(
+					screen.getByTestId(
+						WORKOUT_DETAIL_SCREEN_TEST_IDS.EDIT_EXERCISE_BUTTON({ id: "we-1" }),
+					),
+				)
 
-			await screen.findByTestId(WORKOUT_DETAIL_SCREEN_TEST_IDS.SAVE_CONFIRM_BUTTON)
+				await screen.findByTestId(WORKOUT_DETAIL_SCREEN_TEST_IDS.SAVE_CONFIRM_BUTTON)
 
-			fireEvent.changeText(
-				screen.getByTestId(WORKOUT_DETAIL_SCREEN_TEST_IDS.SERIES_INPUT),
-				"0",
-			)
+				fireEvent.changeText(
+					screen.getByTestId(WORKOUT_DETAIL_SCREEN_TEST_IDS.SERIES_INPUT),
+					series,
+				)
 
-			await waitFor(() => {
-				expect(
-					screen.getByTestId(WORKOUT_DETAIL_SCREEN_TEST_IDS.SAVE_CONFIRM_BUTTON)
-						.props.accessibilityState?.disabled,
-				).toBeTruthy()
-			})
-		})
+				await waitFor(() => {
+					expect(
+						screen.getByTestId(WORKOUT_DETAIL_SCREEN_TEST_IDS.SAVE_CONFIRM_BUTTON)
+							.props.accessibilityState?.disabled,
+					).toBeTruthy()
+				})
+			},
+		)
 
 		it("should enable save button when all fields have valid values", async () => {
 			render(<WorkoutDetail />)
