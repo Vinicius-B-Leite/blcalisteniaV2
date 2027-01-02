@@ -48,6 +48,7 @@
 <script src="mask.js"></script>
 <script>
 (function () {
+  document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark';
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const id = new URLSearchParams(location.search).get('c');
   const c = window.COMPONENTS.find(x => x.id === id) || window.COMPONENTS[0];

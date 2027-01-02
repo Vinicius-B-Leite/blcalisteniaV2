@@ -20,7 +20,11 @@ export function OnboardingScreen() {
 			<StatusBar style={"light"} />
 
 			<LinearGradient
-				colors={[states.theme.surface.background, "transparent"]}
+				// A mesma cor sem opacidade: "transparent" é preto, e escureceria o meio do degradê
+				colors={[
+					states.theme.surface.background,
+					`${states.theme.surface.background}00`,
+				]}
 				start={{ x: 0, y: 1 }}
 				end={{ x: 0, y: 0 }}
 				style={styles.linearGradient}

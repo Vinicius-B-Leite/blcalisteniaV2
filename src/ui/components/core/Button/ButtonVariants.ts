@@ -41,6 +41,9 @@ export const buttonVariants = (
 			},
 			content: {
 				...defaultVariant.content,
+				style: {
+					color: theme.content["text-on-brand"],
+				},
 			},
 		},
 		ghost: {

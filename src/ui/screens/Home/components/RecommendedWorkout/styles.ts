@@ -34,6 +34,10 @@ export const stylesTheme = (theme: ThemeType) =>
 		textContainer: {
 			flex: 1,
 		},
+		// Sobre a foto, que é a mesma nos dois temas
+		bannerText: {
+			color: theme.content["always-white"],
+		},
 		navButton: {
 			paddingHorizontal: spacings.padding[8],
 			paddingVertical: spacings.padding[8],

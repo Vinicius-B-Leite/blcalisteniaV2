@@ -1,8 +1,8 @@
-/* Espelho de src/ui/theme/tokens. O app usa o tema escuro (ThemeProvider). */
+/* Espelho de src/ui/theme/tokens. O tema escuro é o padrão; o claro vale com data-theme="light". */
 @font-face { font-family: Inter; font-weight: 400; src: url(assets/fonts/Inter_18pt-Regular.ttf); }
 @font-face { font-family: Inter; font-weight: 700; src: url(assets/fonts/Inter_18pt-Bold.ttf); }
 
-:root {
+:root, [data-theme="dark"] {
   /* surface */
   --surface-background: #262626;
   --surface-container: #2f2f2f;

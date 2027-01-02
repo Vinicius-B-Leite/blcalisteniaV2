@@ -12,7 +12,7 @@ export const WorkoutBannerCardEditButton = ({
 			accessibilityRole="button"
 			accessibilityLabel="Editar treino"
 			{...variant.editButton}>
-			<Icon name="edit" size={24} />
+			<Icon name="edit" size={24} variant="onBrand" />
 		</Pressable.Root>
 	)
 }

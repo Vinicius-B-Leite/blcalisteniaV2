@@ -40,18 +40,13 @@ export const WorkoutCard = ({
 					/>
 				)}
 				<View style={styles.infoContainer}>
-					<Text variant="body-small-bold" style={styles.title}>
-						{title}
-					</Text>
+					<Text variant="body-small-bold">{title}</Text>
 					<Text
 						variant="body-small-reg"
-						style={styles.subtitle}
 						testID={WORKOUT_LIST_SCREEN_TEST_IDS.EXERCISE_COUNT({ id })}>
 						{getExerciseCountLabel(exerciseCount)}
 					</Text>
-					<Text variant="body-small-reg" style={styles.subtitle}>
-						{CATEGORY_LABELS[category]}
-					</Text>
+					<Text variant="body-small-reg">{CATEGORY_LABELS[category]}</Text>
 				</View>
 			</View>
 

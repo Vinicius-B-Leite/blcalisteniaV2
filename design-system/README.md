@@ -8,6 +8,9 @@ No `index.html`, a alternância **Mobile | Desktop** troca a versão. As telas d
 ## Desktop
 No `index.html`, a alternância **Mobile | Desktop** troca a versão. As telas desktop são `screens/desktop-*.html` (1440×900), usam `desktop.css` e `<body class="desktop" data-platform="desktop" data-nav="home|workout|profile">`. Os tokens e componentes são os mesmos do mobile.
 
+## Tema
+O botão **Tema: escuro / claro** do `index.html` troca o tema das telas e dos componentes, e a chave "Modo escuro" da tela Perfil faz o mesmo. A escolha fica salva no navegador. Para abrir uma tela em um tema sem mudar a escolha, use `?theme=light` no endereço dela.
+
 ## Inspecionar
 No `index.html`, o botão **Inspecionar** (ou a tecla `I`) funciona como o "inspecionar elemento" do navegador: passe o mouse na tela e o painel à direita mostra os estilos pelos nomes dos tokens. Valor que não vem de um token aparece como "fora dos tokens". Componentes têm contorno verde e o clique abre a página deles. `Esc` desliga.
 

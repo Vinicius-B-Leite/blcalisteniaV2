@@ -48,6 +48,12 @@ export const toastVariants = (
 			},
 			message: {
 				...defaultVariant.message,
+				// O verde e o amarelo são claros, e neles vale a cor padrão. No vermelho, o texto
+				// escuro do tema claro não daria para ler
+				style: [
+					defaultVariant.message.style,
+					{ color: theme.content["always-white"] },
+				],
 			},
 		},
 		warning: {
