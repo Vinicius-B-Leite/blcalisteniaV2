@@ -1,10 +1,24 @@
-// Máscara do Input. Uso: <input data-mask="mm:ss" data-max="600">, dentro de .field.
+// Máscaras do Input, dentro de .field. Uso: <input data-mask="mm:ss" data-max="600"> ou <input data-mask="name">
+//
+// name: só letras, espaço, hífen e apóstrofo, até 50. Ao sair do campo, tira os espaços das pontas.
+//
+// mm:ss
 // Digitando, só formata, da direita para a esquerda (90 → 00:90). Ao sair do campo, converte (00:90 → 01:30).
 // data-max é o limite em segundos: acima dele, mostra o .field-error do campo.
 (function () {
   const SELECTOR = 'input[data-mask="mm:ss"]';
   const toSeconds = text => { const [minutes, seconds] = text.split(':').map(Number); return minutes * 60 + seconds; };
   const toText = total => [Math.floor(total / 60), total % 60].map(n => String(n).padStart(2, '0')).join(':');
+
+  const NAME_SELECTOR = 'input[data-mask="name"]';
+  // O acento separado (\p{M}) só vale depois de uma letra: alguns emojis deixam um caractere invisível desse tipo
+  const formatName = text => (text.match(/\p{L}\p{M}*|[ '’-]/gu) ?? []).join('').slice(0, 50);
+  document.addEventListener('input', ev => {
+    if (ev.target.matches(NAME_SELECTOR)) ev.target.value = formatName(ev.target.value);
+  }, true);
+  document.addEventListener('focusout', ev => {
+    if (ev.target.matches(NAME_SELECTOR)) ev.target.value = ev.target.value.trim();
+  });
 
   function format(text) {
     const typed = text.replace(/\D/g, '');

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Editar perfil</title>
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="../components.css">
+</head>
+<body>
+<main class="screen">
+  <!-- voltar descarta o que foi digitado, sem perguntar -->
+  <header class="header">
+    <a href="profile.html" aria-label="Voltar"><i data-icon="left-arrow" data-size="24"></i></a>
+    <h1 class="header-title title-large-bold">Editar perfil</h1>
+  </header>
+
+  <div class="scroll-area" style="padding-top:var(--space-16)">
+    <div class="field">
+      <label class="body-large-bold" for="name">Nome completo</label>
+      <div class="field-box"><input id="name" data-mask="name" placeholder="Seu nome" autocomplete="name" autocapitalize="words"></div>
+    </div>
+  </div>
+
+  <div class="col g12" style="padding-top:var(--space-16)">
+    <!-- fica na tela, e não em um toast, que cobriria o botão de tentar de novo -->
+    <p class="body-small-bold c-error center" id="error" role="alert" hidden>Erro ao salvar. Tente de novo.</p>
+    <button class="btn" id="save">Salvar alterações</button>
+  </div>
+</main>
+  <script src="../icons.js"></script>
+  <script src="../app.js"></script>
+  <script src="../mask.js"></script>
+  <script>
+    const state = new URLSearchParams(location.search).get('state') || 'default';
+    const input = document.getElementById('name'), save = document.getElementById('save'), error = document.getElementById('error');
+
+    // Sem nome informado, o campo abre vazio, e não com "Visitante"
+    const savedName = state === 'no-name' ? '' : 'Matheus Nascimento';
+    input.value = ['changed', 'saving', 'save-error'].includes(state) ? 'Matheus Oliveira' : savedName;
+
+    const canSave = () => input.value.trim() !== '' && input.value.trim() !== savedName;
+
+    function render(saving) {
+      input.disabled = saving;
+      save.disabled = saving || !canSave();
+      save.innerHTML = saving ? '<span class="spinner"></span>' : 'Salvar alterações';
+      if (saving) save.setAttribute('aria-label', 'Salvando');
+      else save.removeAttribute('aria-label');
+    }
+
+    input.addEventListener('input', () => render(false));
+
+    // Salvar leva um instante e volta para o Perfil, que já mostra o nome novo
+    save.addEventListener('click', () => {
+      error.hidden = true;
+      render(true);
+      setTimeout(() => { location.href = 'profile.html?name=' + encodeURIComponent(input.value.trim()); }, 800);
+    });
+
+    error.hidden = state !== 'save-error';
+    render(state === 'saving');
+  </script>
+</body>
+</html>

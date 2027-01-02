@@ -1,30 +1,26 @@
 import { View } from "react-native"
-import { Text, Icon } from "@/components/core"
+import { Text } from "@/components/core"
 import { useAppTheme } from "@/themes"
+import { growLines } from "@/themes/utils/growLines"
 import { HOME_SCREEN_TEST_IDS } from "../../constants"
-import { stylesTheme } from "./styles"
+import { styles } from "./styles"
 
 type HeaderProps = {
-	onNotificationsPress: () => void
+	firstName: string | null // null: a pessoa ainda não informou o nome
 }
 
-export const Header = ({ onNotificationsPress }: HeaderProps) => {
-	const { theme } = useAppTheme()
-	const styles = stylesTheme(theme)
+export const Header = ({ firstName }: HeaderProps) => {
+	const { fontScale } = useAppTheme()
 
 	return (
-		<View style={styles.row} testID={HOME_SCREEN_TEST_IDS.HEADER}>
-			<View style={styles.textContainer}>
-				<Text variant="title-large-bold">Olá!</Text>
-				<Text variant="title-small-reg">Vamos treinar hoje?</Text>
-			</View>
-
-			<Icon
-				onPress={onNotificationsPress}
-				pressableStyle={styles.bellButton}
-				name="notification"
-				size={26}
-			/>
+		<View style={styles.container} testID={HOME_SCREEN_TEST_IDS.HEADER}>
+			<Text
+				variant="title-large-bold"
+				numberOfLines={growLines(1, fontScale)}
+				testID={HOME_SCREEN_TEST_IDS.GREETING}>
+				{firstName ? `Olá, ${firstName}!` : "Olá!"}
+			</Text>
+			<Text variant="title-small-reg">Vamos treinar hoje?</Text>
 		</View>
 	)
 }

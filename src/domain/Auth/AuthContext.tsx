@@ -1,18 +1,21 @@
 import { createContext, useContext, useState } from "react"
-import { useLogout, useGetCurrentUser, useSignInAsGuest } from "./useCases"
+// Direto dos arquivos: os outros use cases usam este contexto, e o index faria um ciclo
+import { useGetCurrentUser } from "./useCases/useGetCurrentUser"
+import { useSignInAsGuest } from "./useCases/useSignInAsGuest"
 import { AuthModel } from "./AuthModel"
+import { GUEST_NAME } from "./rules"
 
 type AuthContextType = {
 	auth: AuthModel | null
+	// Para os use cases que mudam o usuário: gravar só no banco não muda o que as telas mostram
+	setAuth(auth: AuthModel | null): void
 	loginAsGuest(): Promise<void>
 	isLoadingAuth: boolean
-	logout: () => Promise<void>
 }
 export const AuthContext = createContext({} as AuthContextType)
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 	const signInAsGuest = useSignInAsGuest()
-	const _logout = useLogout()
 	const getCurrentUser = useGetCurrentUser()
 
 	// undefined: ninguém entrou nem saiu desde que o app abriu, e vale o usuário salvo.
@@ -22,29 +25,20 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 	const auth = sessionAuth === undefined ? (getCurrentUser.data ?? null) : sessionAuth
 
 	const loginAsGuest = async () => {
-		// O nome é obrigatório no banco, mas o app ainda não pergunta o da pessoa
-		const guestUser: Pick<AuthModel, "name"> = {
-			name: "Visitante",
-		}
-		const createdUser = await signInAsGuest.execute({ name: guestUser.name })
+		const createdUser = await signInAsGuest.execute({ name: GUEST_NAME })
 
 		if (createdUser) {
 			setSessionAuth(createdUser)
 		}
 	}
 
-	const logout = async () => {
-		await _logout.execute()
-		setSessionAuth(null)
-	}
-
 	return (
 		<AuthContext.Provider
 			value={{
 				auth,
+				setAuth: setSessionAuth,
 				loginAsGuest,
 				isLoadingAuth: getCurrentUser.isLoading,
-				logout,
 			}}>
 			{children}
 		</AuthContext.Provider>

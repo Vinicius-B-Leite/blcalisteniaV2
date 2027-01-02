@@ -16,17 +16,20 @@
 <body data-tab="home">
 <main class="screen scroll">
   <div class="col g24">
-    <div class="row between g8">
-      <div class="col g4 grow"><p class="title-large-bold">Olá!</p><p class="title-small-reg">Vamos treinar hoje?</p></div>
-      <span class="icon-btn" style="padding:12px;background:transparent"><i data-icon="notification" data-size="26"></i></span>
+    <!-- só o primeiro nome, em uma linha. Quem ainda não informou o nome vê "Olá!" -->
+    <div class="col g4">
+      <p class="title-large-bold truncate" data-state="default no-workout not-started in-progress finished loading">Olá, Matheus!</p>
+      <p class="title-large-bold truncate" data-state="no-name">Olá!</p>
+      <p class="title-large-bold truncate" data-state="long-name">Olá, Maximilianoalexandrinofernandesdealbuquerque!</p>
+      <p class="title-small-reg">Vamos treinar hoje?</p>
     </div>
     <!-- carregando: o card inteiro, com a mesma altura dele -->
     <div class="skeleton" data-state="loading" style="height:266px"></div>
-    <section class="col g12" data-state="default no-workout not-started in-progress finished" style="padding:12px;border-radius:16px;background:var(--surface-brand-10)">
+    <section class="col g12" data-state="default no-workout not-started in-progress finished no-name long-name" style="padding:12px;border-radius:16px;background:var(--surface-brand-10)">
       <!-- abre com o dia atual no centro. No começo da semana, começa no domingo; no fim, sobra espaço depois do sábado -->
       <div><p class="title-small-bold">Essa semana</p><div class="hscroll g4" id="week" style="margin-top:12px;position:relative"><div class="col g16" style="align-items:center;flex:none;padding:8px;border-radius:24px;background:var(--surface-background)"><span class="title-small-bold">Dom</span><span class="title-small-bold" style="padding:4px 12px;border-radius:99px;border:1px solid var(--border-default);background:var(--surface-container)">27</span></div><div class="col g16" style="align-items:center;flex:none;padding:8px;border-radius:24px;background:var(--surface-background)"><span class="title-small-bold">Seg</span><span class="title-small-bold" style="padding:4px 12px;border-radius:99px;border:1px solid var(--border-default);background:var(--surface-container)">28</span></div><div class="col g16" style="align-items:center;flex:none;padding:8px;border-radius:24px;background:var(--surface-background)"><span class="title-small-bold">Ter</span><span class="title-small-bold" style="padding:4px 12px;border-radius:99px;border:1px solid var(--border-default);background:var(--surface-container)">29</span></div><div class="col g16" style="align-items:center;flex:none;padding:8px;border-radius:24px;background:var(--surface-background)"><span class="title-small-bold">Qua</span><span class="title-small-bold" style="padding:4px 12px;border-radius:99px;border:1px solid var(--border-default);background:var(--surface-container)">30</span></div><div class="col g16" style="align-items:center;flex:none;padding:8px;border-radius:24px;background:var(--surface-background)"><span class="title-small-bold">Qui</span><span class="title-small-bold" style="padding:4px 12px;border-radius:99px;border:1px solid var(--border-default);background:var(--surface-container)">31</span></div><div class="col g16" style="align-items:center;flex:none;padding:8px;border-radius:24px;background:var(--surface-background)"><span class="title-small-bold">Sex</span><span class="title-small-bold" style="padding:4px 12px;border-radius:99px;border:1px solid var(--border-default);background:var(--surface-container)">1</span></div><div class="col g16" id="today" style="align-items:center;flex:none;padding:8px;border-radius:24px;background:var(--surface-brand)"><span class="title-small-bold">Sáb</span><span class="title-small-bold" style="padding:4px 12px;border-radius:99px;border:1px solid var(--border-default);background:var(--surface-container)">2</span></div></div></div>
       <!-- nenhum treino para hoje: não há treino criado, nenhum é de hoje, ou deu erro ao buscar -->
-      <div class="options" data-state="default no-workout">
+      <div class="options" data-state="default no-workout no-name long-name">
         <div class="option"><span class="option-icon"><i data-icon="clock" data-size="30"></i></span><span class="body-small-bold">0min</span></div>
         <div class="option"><span class="option-icon"><i data-icon="dumbbells" data-size="30"></i></span><span class="body-small-bold">Criar treino</span></div>
       </div>
