@@ -1,14 +1,7 @@
-import { View } from "react-native"
-import { Screen, Text } from "@/components/core"
+import { Profile } from "@/screens"
 
-const Profile = () => {
-	return (
-		<Screen>
-			<View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-				<Text variant="body-large-bold">Perfil</Text>
-			</View>
-		</Screen>
-	)
+const ProfileTab = () => {
+	return <Profile />
 }
 
-export default Profile
+export default ProfileTab

@@ -43,7 +43,7 @@ export namespace Input {
 	export type Mask = (typeof INPUT_MASKS)[keyof typeof INPUT_MASKS]
 
 	export type MaskRule = {
-		format: (text: string) => string // a cada número digitado
+		format: (text: string) => string // a cada letra ou número digitado
 		normalize: (text: string) => string // ao sair do campo
 	}
 

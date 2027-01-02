@@ -6,13 +6,13 @@ import { stylesTheme } from "./styles"
 import { useHome } from "./useHome"
 
 export function HomeScreen() {
-	const { actions, states, refs } = useHome()
+	const { states } = useHome()
 	const styles = useStyles((theme) => stylesTheme(theme, states.insets))
 
 	return (
 		<Screen nestedScrollEnabled scrollable>
 			<View style={styles.container}>
-				<Header onNotificationsPress={actions.handleNotificationsPress} />
+				<Header firstName={states.firstName} initials={states.initials} />
 
 				<CardCalendar />
 

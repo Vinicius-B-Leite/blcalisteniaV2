@@ -21,6 +21,9 @@ export interface IImageStorage {
 
 	deleteImage: (imageUrl: string) => Promise<void>
 
+	// Todas as cópias que o app guarda. As fotos da galeria não são tocadas
+	deleteAllImages: () => Promise<void>
+
 	isAppDirectoryImage: (imageUrl: string) => boolean
 
 	isLocalImage: (imageUrl: string) => boolean

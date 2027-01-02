@@ -18,6 +18,13 @@ export const InMemoryAuthRepo: IAuthRepo = {
 		return currentUser
 	},
 
+	updateName: async ({ id, name }) => {
+		if (currentUser?.id !== id) throw new Error("User not found")
+
+		currentUser = { ...currentUser, name }
+		return currentUser
+	},
+
 	logout: async () => {
 		currentUser = null
 	},

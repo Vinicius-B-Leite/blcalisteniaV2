@@ -7,6 +7,8 @@ import { AppError } from "@/errors"
 const fileSystemService: IFileSystemService = FileSystemService
 
 const BASE_IMAGES_DIR = `${fileSystemService.documentDirectory}images/`
+// O expo-image-picker copia para cá cada foto escolhida, mesmo que ela não seja salva
+const PICKED_IMAGES_DIR = `${fileSystemService.cacheDirectory}ImagePicker/`
 
 console.log(BASE_IMAGES_DIR)
 
@@ -107,6 +109,13 @@ export const ExpoImageService: IImageStorage = {
 				property: "imageUrl",
 				statusCode: 500,
 			})
+		}
+	},
+
+	deleteAllImages: async (): Promise<void> => {
+		for (const directory of [BASE_IMAGES_DIR, PICKED_IMAGES_DIR]) {
+			const { exists } = await fileSystemService.getInfoAsync(directory)
+			if (exists) await fileSystemService.delete(directory)
 		}
 	},
 

@@ -2,7 +2,7 @@
 import { timeUtils } from "../../../../utils/time"
 import { Input } from "./InputTypes"
 
-export const INPUT_MASKS = { MINUTES_SECONDS: "mm:ss" } as const
+export const INPUT_MASKS = { MINUTES_SECONDS: "mm:ss", PERSON_NAME: "name" } as const
 
 const MINUTES_SECONDS_DIGITS = 4
 
@@ -24,9 +24,23 @@ const formatMinutesSeconds = (text: string): string => {
 const normalizeMinutesSeconds = (text: string): string =>
 	text ? timeUtils.formatMinutes(timeUtils.parseMinutes(text)) : text
 
+const PERSON_NAME_MAX_LENGTH = 50
+
+// Letras de qualquer idioma, espaço, hífen e apóstrofo, que o teclado do iPhone digita curvo.
+// O acento (\p{M}) pode chegar separado, e só vale depois de uma letra: alguns emojis deixam
+// para trás um caractere invisível desse mesmo tipo
+const PERSON_NAME_PARTS = /\p{L}\p{M}*|[ '’-]/gu
+
+const formatPersonName = (text: string): string =>
+	(text.match(PERSON_NAME_PARTS) ?? []).join("").slice(0, PERSON_NAME_MAX_LENGTH)
+
 export const inputMasks: Record<Input.Mask, Input.MaskRule> = {
 	[INPUT_MASKS.MINUTES_SECONDS]: {
 		format: formatMinutesSeconds,
 		normalize: normalizeMinutesSeconds,
+	},
+	[INPUT_MASKS.PERSON_NAME]: {
+		format: formatPersonName,
+		normalize: (text) => text.trim(),
 	},
 }

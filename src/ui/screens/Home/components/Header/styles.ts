@@ -1,27 +1,29 @@
 import { StyleSheet } from "react-native"
-import { ThemeType, spacings, radius } from "@/themes"
+import { radius, spacings, ThemeType } from "@/themes"
+
+// A altura das duas linhas da saudação
+const AVATAR_SIZE = 52
 
 export const stylesTheme = (theme: ThemeType) =>
 	StyleSheet.create({
-		row: {
+		container: {
 			flexDirection: "row",
 			alignItems: "center",
-			justifyContent: "space-between",
-			gap: spacings.padding[8],
+			gap: spacings.gap[12],
 		},
-		textContainer: {
+		avatar: {
+			width: AVATAR_SIZE,
+			height: AVATAR_SIZE,
+			alignItems: "center",
+			justifyContent: "center",
+			borderRadius: radius.full,
+			backgroundColor: theme.surface.brand,
+		},
+		initials: {
+			color: theme.content["text-on-brand"],
+		},
+		greeting: {
 			flex: 1,
-			flexDirection: "column",
-			gap: spacings.padding[4],
-		},
-		bellButton: {
-			padding: spacings.padding[12],
-			borderRadius: radius["full"],
-			borderColor: theme.border.default,
-			borderWidth: 1,
-			borderStyle: "solid",
-		},
-		bellButtonPressed: {
-			opacity: 0.7,
+			gap: spacings.gap[4],
 		},
 	})

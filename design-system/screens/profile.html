@@ -6,12 +6,90 @@
   <title>Perfil</title>
   <link rel="stylesheet" href="../tokens.css">
   <link rel="stylesheet" href="../components.css">
+  <style>
+    .person { align-items: center; padding: var(--space-24) 0; }
+    .person .avatar { width: 74px; height: 92px; margin-bottom: var(--space-4); color: var(--surface-brand); }
+    /* até 2 linhas, e o que passar termina em "…" */
+    .person .name { display: -webkit-box; max-width: 100%; overflow: hidden; overflow-wrap: anywhere; text-align: center; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .edit { padding: var(--space-8) var(--space-24); border-radius: var(--radius-full); background: var(--surface-container2); }
+    .options { border: 1px solid var(--border-default); border-radius: var(--radius-8); background: var(--surface-container); }
+    .option { gap: var(--space-8); width: 100%; min-height: 56px; padding: var(--space-8) var(--space-16); border: 0; background: transparent; text-align: left; }
+  </style>
 </head>
 <body data-tab="profile">
-<main class="screen with-tabs">
-  <div class="col grow" style="justify-content:center;align-items:center"><p class="body-large-bold">Perfil</p></div>
+<main class="screen scroll">
+  <header class="header">
+    <a href="home.html" aria-label="Voltar"><i data-icon="left-arrow" data-size="24"></i></a>
+    <h1 class="header-title title-large-bold">Perfil</h1>
+  </header>
+
+  <section class="col g12 person">
+    <!-- avatar padrão, igual para todos até existir foto -->
+    <svg class="avatar" viewBox="0 0 74 92" fill="currentColor" aria-hidden="true"><circle cx="37" cy="18.5" r="18.5"/><path d="M37 51C57.5 51 74 59.5 74 73C74 87 65 92 37 92C9 92 0 87 0 73C0 59.5 16.5 51 37 51Z"/></svg>
+    <p class="title-large-bold name" id="name"></p>
+    <a class="body-large-regular edit pressable" id="edit" href="edit-profile.html">Editar perfil</a>
+  </section>
+
+  <section class="options">
+    <!-- o app usa sempre o tema escuro: a chave fica ligada e não reage ao toque até a troca de tema existir (#27) -->
+    <div class="row option">
+      <i data-icon="theme" data-size="24"></i>
+      <span class="body-large-regular grow">Modo escuro</span>
+      <button class="toggle" role="switch" aria-checked="true" aria-label="Modo escuro" disabled></button>
+    </div>
+    <button class="row option pressable" id="exit-open" aria-haspopup="dialog">
+      <i data-icon="logout" data-size="24" class="c-error"></i>
+      <span class="body-large-regular c-error grow">Sair da conta</span>
+    </button>
+  </section>
 </main>
+
+<!-- enquanto apaga, não fecha. O erro fica dentro do modal: o toast do app apareceria atrás dele -->
+<div class="overlay" id="exit" data-state="exit exiting exit-error">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="exit-title">
+    <div class="sheet-header"><span class="pressable" id="exit-close" role="button" aria-label="Fechar"><i data-icon="x" data-size="20"></i></span></div>
+    <h2 class="title-large-bold center" id="exit-title">Deseja realmente sair da conta?</h2>
+    <p class="body-small-reg center">Seus treinos, exercícios criados e histórico serão apagados e não poderão ser recuperados.</p>
+    <p class="body-small-bold c-error center" id="exit-failed" role="alert">Erro ao sair. Tente de novo.</p>
+    <div class="col g12">
+      <button class="btn btn-danger" id="exit-confirm">Sair</button>
+      <button class="btn btn-ghost" id="exit-cancel">Cancelar</button>
+    </div>
+  </div>
+</div>
   <script src="../icons.js"></script>
   <script src="../app.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search), state = params.get('state') || 'default';
+    const $ = id => document.getElementById(id);
+
+    // ?name= vem do Editar perfil, ao salvar
+    const names = { 'no-name': 'Visitante', 'long-name': 'Maximiliano Alexandrino Fernandes de Albuquerque' };
+    $('name').textContent = params.get('name') || names[state] || 'Matheus Nascimento';
+    if (state === 'no-name') $('edit').href = 'edit-profile.html?state=no-name';
+
+    let exiting = false;
+    function renderExit(isExiting) {
+      exiting = isExiting;
+      $('exit-confirm').disabled = $('exit-cancel').disabled = exiting;
+      $('exit-confirm').innerHTML = exiting ? '<span class="spinner"></span>' : 'Sair';
+      if (exiting) $('exit-confirm').setAttribute('aria-label', 'Saindo');
+      else $('exit-confirm').removeAttribute('aria-label');
+    }
+    const close = () => { if (!exiting) $('exit').hidden = true; };
+
+    $('exit-open').onclick = () => { $('exit-failed').hidden = true; $('exit').hidden = false; };
+    $('exit-close').onclick = $('exit-cancel').onclick = close;
+    $('exit').onclick = ev => { if (ev.target === ev.currentTarget) close(); };
+    // Apagar leva um instante e volta para o Onboarding
+    $('exit-confirm').onclick = () => {
+      $('exit-failed').hidden = true;
+      renderExit(true);
+      setTimeout(() => { location.href = 'onboarding.html'; }, 800);
+    };
+
+    $('exit-failed').hidden = state !== 'exit-error';
+    renderExit(state === 'exiting');
+  </script>
 </body>
 </html>
