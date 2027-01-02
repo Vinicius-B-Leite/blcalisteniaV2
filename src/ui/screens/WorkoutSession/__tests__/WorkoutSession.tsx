@@ -31,9 +31,8 @@ import {
 	TextProps,
 	TouchableWithoutFeedback,
 } from "react-native"
-import { ExpoConfig } from "expo/config"
 import { AndroidConfig } from "expo/config-plugins"
-import appConfig from "../../../../../app.json"
+import appConfig from "../../../../../app.config"
 
 // Overrides the global expo-router mock (jest.setup.ts) so this suite can also
 // stub `useLocalSearchParams`.
@@ -592,10 +591,7 @@ describe("Workout Session Screen (Integration)", () => {
 			} as unknown as AndroidConfig.Manifest.AndroidManifest
 
 			// O mesmo passo que o Expo usa para gerar o AndroidManifest.xml
-			AndroidConfig.Orientation.setAndroidOrientation(
-				appConfig.expo as Pick<ExpoConfig, "orientation">,
-				manifest,
-			)
+			AndroidConfig.Orientation.setAndroidOrientation(appConfig, manifest)
 
 			expect(mainActivity.$).toHaveProperty(
 				["android:screenOrientation"],
@@ -604,11 +600,11 @@ describe("Workout Session Screen (Integration)", () => {
 		})
 
 		it("should lock the app in portrait, including on iPad", () => {
-			const { orientation, ios } = appConfig.expo
+			const { orientation, ios } = appConfig
 
 			expect(orientation).toBe("portrait")
-			expect(ios.requireFullScreen).toBe(true)
-			expect(ios.infoPlist["UISupportedInterfaceOrientations~ipad"]).toEqual([
+			expect(ios?.requireFullScreen).toBe(true)
+			expect(ios?.infoPlist?.["UISupportedInterfaceOrientations~ipad"]).toEqual([
 				"UIInterfaceOrientationPortrait",
 				"UIInterfaceOrientationPortraitUpsideDown",
 			])
