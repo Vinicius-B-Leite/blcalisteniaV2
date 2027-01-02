@@ -10,11 +10,16 @@ import {
 	QueryCacheService,
 } from "@/infra/services"
 import * as SplashScreen from "expo-splash-screen"
-import { useEffect } from "react"
 import { useDatabaseSeed } from "@/infra/database"
 import { AddWorkoutExerciseProvider } from "src/providers/addWorkoutExercise"
 import { useFonts } from "expo-font"
 import { Toast } from "@/components/core/Toast"
+import { AnimatedSplash } from "@/components/molecules/AnimatedSplash"
+
+// Quem esconde a splash nativa é a AnimatedSplash, quando já está desenhada
+SplashScreen.preventAutoHideAsync()
+// Sai de uma vez: no Android ela some aos poucos, e o BL parado ficaria por cima do animado
+SplashScreen.setOptions({ duration: 0, fade: false })
 
 if (__DEV__) {
 	import("../../ReactotronConfig")
@@ -50,27 +55,20 @@ const Routes = () => {
 	const { auth, isLoadingAuth } = useAuth()
 	const { isSeeding } = useDatabaseSeed()
 
-	useEffect(() => {
-		SplashScreen.preventAutoHideAsync()
-	}, [])
-
-	useEffect(() => {
-		if (!isLoadingAuth && !isSeeding && loaded) {
-			SplashScreen.hide()
-		}
-	}, [isLoadingAuth, isSeeding, loaded])
-
-	if (isLoadingAuth || isSeeding) {
-		return null
-	}
+	const isLoading = isLoadingAuth || isSeeding
 
 	return (
-		<Stack>
-			<Stack.Screen name="index" options={{ headerShown: false }} />
-			<Stack.Protected guard={!!auth?.id}>
-				<Stack.Screen options={{ headerShown: false }} name="(application)" />
-			</Stack.Protected>
-		</Stack>
+		<>
+			{!isLoading && (
+				<Stack>
+					<Stack.Screen name="index" options={{ headerShown: false }} />
+					<Stack.Protected guard={!!auth?.id}>
+						<Stack.Screen options={{ headerShown: false }} name="(application)" />
+					</Stack.Protected>
+				</Stack>
+			)}
+			<AnimatedSplash isAppReady={!isLoading && loaded} />
+		</>
 	)
 }
 

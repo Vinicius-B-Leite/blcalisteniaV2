@@ -242,6 +242,19 @@ borderRadius: radius.full,` },
 Toast.show({ variant: "error", message: "Não foi possível salvar" })`,
       notes: ['Texto branco sobre amarelo (warning) e verde (success) tem contraste baixo. Vale revisar no app.'] },
 
+    { id: 'animated-splash', group: 'Molecules', name: 'AnimatedSplash', path: BASE + 'molecules/AnimatedSplash', match: '.animated-splash', desc: 'Abertura animada do app. Continua a splash nativa, que só aceita imagem parada: o BL dá lugar a uma pessoa na barra, que faz duas pull ups, vira o BL de novo e abre o app. Leva 2,5 segundos.',
+      demos: [{ title: 'quatro momentos da animação', box: 200, html: `<div class="animated-splash row" style="gap:12px;padding:20px;justify-content:center;background:var(--surface-background)">
+` + [
+        '<use href="#splash-bl"/>',
+        '<rect x="-46" y="-36" width="92" height="5" rx="2.5" fill="var(--always-white)"/><g stroke="var(--surface-brand)" fill="var(--surface-brand)" stroke-linejoin="round" stroke-linecap="round"><circle cy="-22" r="7" stroke="none"/><path stroke-width="6.5" d="M-9.500 -1H9.500L6 22H-6Z"/><path stroke-width="6" d="M-3.300 23V46M3.300 23V46"/><path fill="none" stroke-width="5.300" d="M-11 -1L-18 -16L-21.500 -33M11 -1L18 -16L21.500 -33"/></g>',
+        '<rect x="-46" y="-36" width="92" height="5" rx="2.5" fill="var(--always-white)"/><g stroke="var(--surface-brand)" fill="var(--surface-brand)" stroke-linejoin="round" stroke-linecap="round"><circle cy="-51" r="7" stroke="none"/><path stroke-width="6.5" d="M-9.500 -30H9.500L6 -7H-6Z"/><path stroke-width="6" d="M-3.300 -6V17M3.300 -6V17"/><path fill="none" stroke-width="5.300" d="M-11 -31L-18.500 -17L-21.500 -33M11 -31L18.500 -17L21.500 -33"/></g>',
+        '<use href="#splash-bl"/>',
+      ].map((frame, n) => `  <svg width="68" height="140" viewBox="-50 -72 100 144" aria-hidden="true">${n ? '' : '<defs><text id="splash-bl" text-anchor="middle" y="12" font-weight="900" font-size="44" letter-spacing="-2" fill="var(--surface-brand)">BL</text></defs>'}${frame}</svg>`).join('\n') + `
+</div>` }],
+      props: [['isAppReady', 'boolean', '— (com false, o BL espera na tela no fim da animação)']],
+      rn: `<AnimatedSplash isAppReady={!isLoading && loaded} />`,
+      notes: ['Fica só no _layout do app, por cima de todas as telas. É ela que esconde a splash nativa, depois de já estar desenhada.', 'O BL tem o mesmo tamanho da imagem nativa (imageWidth no app.config.ts). Se mudar um, mude o outro.', 'Com "reduzir movimento" ligado no celular, não há pull up: o BL só some.'] },
+
     { id: 'tabbar', group: 'Molecules', name: 'TabBar', path: BASE + 'molecules/TabBar', match: '.tabbar, .tabbar nav, .tabbar a', desc: 'Barra flutuante com indicador animado sobre a aba ativa. Clique nas abas.',
       demos: [{ title: '4 abas registradas no app', box: 140, html: `<div class="tabbar animated" style="bottom:24px">
   <nav>
