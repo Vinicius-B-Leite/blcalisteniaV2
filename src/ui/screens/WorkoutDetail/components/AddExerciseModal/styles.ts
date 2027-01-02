@@ -24,23 +24,26 @@ export const createStyles = (theme: ThemeType) =>
 		searchButtonText: {
 			color: theme.content["text-variant"],
 		},
-		numberInputsRow: {
-			flexDirection: "row",
-			flexWrap: "wrap",
+		// O descanso fica embaixo, em uma linha só para ele: "00:00" não cabe em um terço da
+		// largura. Não use porcentagem para isso: no Android o modal nasce com largura zero, e o
+		// flexBasis calculado ali não é refeito
+		numberInputs: {
 			gap: spacings.gap[8],
 		},
-		numberInputContainer: {
+		numberInputsRow: {
+			flexDirection: "row",
+			gap: spacings.gap[8],
+		},
+		column: {
 			flex: 1,
+		},
+		numberInputContainer: {
 			gap: spacings.gap[8],
 			padding: spacings.padding[12],
 			borderRadius: radius[16],
 			borderWidth: 1,
 			backgroundColor: theme.surface.background,
 			borderColor: theme.border["default-dim"],
-		},
-		// Uma linha só para ele: "00:00" não cabe em um terço da largura
-		restInputContainer: {
-			flexBasis: "100%",
 		},
 		numberInputLabel: {
 			color: theme.content["text-default"],
