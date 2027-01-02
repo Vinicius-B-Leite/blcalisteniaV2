@@ -36,7 +36,7 @@ export const WorkoutList = () => {
 				keyExtractor={(item) => item.id}
 				gap={spacings.gap[12]}
 				estimatedItemSize={ESTIMATED_CARD_HEIGHT}
-				showsVerticalScrollIndicator
+				contentContainerStyle={styles.listContent}
 				onEndReached={actions.onEndReached}
 				isRefreshing={states.isRefetchingWorkouts}
 				onRefresh={actions.onRefresh}
