@@ -6,15 +6,20 @@ const VERSION = "1.0.0"
 // Número interno da loja, igual no Android e no iOS. Some 1 a cada build de produção, sem nunca voltar
 const BUILD_NUMBER = 1
 
-// Nome que aparece no celular. Cada profile do eas.json escolhe o seu pelo APP_VARIANT.
-// O EAS_BUILD_PROFILE não serve: só existe no servidor, e a CLI também lê o nome aqui para achar o projeto do iOS
-const APP_NAMES: Record<string, string> = {
-	development: "Local - BL Calistenia",
-	preview: "DEV - BL Calistenia",
-	production: "BL Calistenia",
+// Um app por ambiente. Com ids diferentes, os três ficam instalados lado a lado, cada um com os seus dados.
+// Não mude um id depois de publicar: para o celular e para a loja, seria outro app
+const APPS: Record<string, { name: string; idSuffix: string }> = {
+	development: { name: "Local - BL Calistenia", idSuffix: ".dev" },
+	preview: { name: "DEV - BL Calistenia", idSuffix: ".preview" },
+	production: { name: "BL Calistenia", idSuffix: "" },
 }
 
-const APP_ID = "com.viniciusbl21.blcalistenia"
+// Cada profile do eas.json escolhe o seu app pelo APP_VARIANT. Fora do EAS (yarn ios, yarn android), vale o local.
+// O EAS_BUILD_PROFILE não serve: só existe no servidor, e a CLI também lê o nome e o id aqui
+const VARIANT = process.env.APP_VARIANT ?? "development"
+const app = APPS[VARIANT]
+
+const APP_ID = `com.viniciusbl21.blcalistenia${app.idSuffix}`
 const EAS_PROJECT_ID = "79c44fa8-3255-4a98-b3ce-12287e2e1ec5"
 const ROUTER_ROOT = "./src/app"
 
@@ -22,11 +27,10 @@ const ROUTER_ROOT = "./src/app"
 const BACKGROUND_COLOR = "#262626"
 
 const config: ExpoConfig = {
-	// Fora do EAS (yarn ios, yarn android) não há profile, então vale o nome local
-	name: APP_NAMES[process.env.APP_VARIANT ?? "development"],
+	name: app.name,
 	slug: "blcalistenia",
 	version: VERSION,
-	scheme: "com.blcalistenia",
+	scheme: `com.blcalistenia${app.idSuffix}`,
 	orientation: "portrait",
 	icon: "./assets/icon.png",
 	userInterfaceStyle: "light",
@@ -62,6 +66,8 @@ const config: ExpoConfig = {
 		bundler: "metro",
 	},
 	plugins: [
+		// O link do QR code do yarn start. Só no app de desenvolvimento, ou o celular poderia abrir outro dos três
+		["expo-dev-client", { addGeneratedScheme: VARIANT === "development" }],
 		["expo-font"],
 		["expo-router", { root: ROUTER_ROOT }],
 		[

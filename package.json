@@ -11,7 +11,7 @@
 		"prepare": "husky",
 		"push-check": "tsc --noEmit",
 		"git-diff": "git diffsave > diff.txt",
-		"open-db": "DB=\"$(xcrun simctl get_app_container booted com.viniciusbl21.blcalistenia data)/Documents/watermelon.db\" && open -a \"Beekeeper Studio\" \"$DB\" --args \"$DB\"",
+		"open-db": "DB=\"$(xcrun simctl get_app_container booted com.viniciusbl21.blcalistenia.dev data)/Documents/watermelon.db\" && open -a \"Beekeeper Studio\" \"$DB\" --args \"$DB\"",
 		"open-design": "open design-system/index.html"
 	},
 	"dependencies": {
