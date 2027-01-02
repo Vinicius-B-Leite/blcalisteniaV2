@@ -503,8 +503,8 @@ describe("Workout List Screen (Integration)", () => {
 			focusFieldOf(screenArea)
 			await openKeyboard()
 
-			// A margem de baixo da tela, de 20, o teclado pode cobrir
-			expect(getPaddingBottom(screenArea)).toBe(KEYBOARD_HEIGHT - 20)
+			// O teclado pode cobrir o fim da tela: 10 da área segura e 20 de margem
+			expect(getPaddingBottom(screenArea)).toBe(KEYBOARD_HEIGHT - 30)
 		})
 
 		it("should not shrink for a field of another screen", async () => {

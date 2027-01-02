@@ -1,17 +1,17 @@
 import { StyleSheet } from "react-native"
 import { ThemeType, radius, spacings } from "@/themes"
 
-export const stylesTheme = (theme: ThemeType, bottomInset: number) => {
+export const stylesTheme = (theme: ThemeType, screenBottom: number) => {
 	return StyleSheet.create({
 		container: {
 			alignItems: "center",
 			gap: spacings.gap[4],
 			marginTop: spacings.margin[12],
 			marginHorizontal: -spacings.padding[20],
-			marginBottom: -bottomInset,
+			marginBottom: -screenBottom,
 			paddingTop: spacings.padding[16],
 			paddingHorizontal: spacings.padding[20],
-			paddingBottom: bottomInset + spacings.padding[4],
+			paddingBottom: screenBottom,
 			borderTopWidth: 1,
 			borderColor: theme.border.default,
 			borderTopLeftRadius: radius[16],

@@ -33,7 +33,7 @@
     /* "Feito ?": o toque vale na coluna inteira (rótulo e ícone) e um pouco além dela */
     .hint-btn { display: flex; align-items: center; justify-content: center; gap: 4px; margin: -16px 0 -8px; padding: 16px 0 8px; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; }
     /* descanso: painel inferior com o cronômetro em destaque; as ações são neutras */
-    .rest { flex: none; align-items: center; gap: 4px; margin: 12px -20px calc(-1 * var(--safe-bottom)); padding: 16px 20px calc(var(--safe-bottom) + 4px); border-top: 1px solid var(--border-default); border-radius: var(--radius-16) var(--radius-16) 0 0; background: var(--surface-container); }
+    .rest { flex: none; align-items: center; gap: 4px; margin: 12px -20px calc(-1 * var(--screen-bottom)); padding: 16px 20px var(--screen-bottom); border-top: 1px solid var(--border-default); border-radius: var(--radius-16) var(--radius-16) 0 0; background: var(--surface-container); }
     .rest-time { color: var(--text-brand); font-variant-numeric: tabular-nums; }
     .rest .row { width: 100%; gap: 12px; margin-top: 8px; }
     .rest .icon-btn { width: 48px; height: 48px; font: 700 12px Inter; }
@@ -41,7 +41,7 @@
     .screen .icon-btn { width: 48px; height: 48px; justify-content: center; }
 
     /* teclado: no celular é o do sistema; aqui é desenhado para conferir o espaço que ele ocupa */
-    .kb { flex: none; margin: 8px -20px calc(-1 * var(--safe-bottom)); background: var(--surface-container2); }
+    .kb { flex: none; margin: 8px -20px calc(-1 * var(--screen-bottom)); background: var(--surface-container2); }
     .kb-bar { justify-content: space-between; padding: 0 8px 0 20px; min-height: 48px; border-top: 1px solid var(--border-default); background: var(--surface-container); }
     .kb-bar .btn { width: auto; min-height: 48px; padding: 8px 16px; color: var(--text-brand); }
     .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 6px 6px var(--safe-bottom); }
