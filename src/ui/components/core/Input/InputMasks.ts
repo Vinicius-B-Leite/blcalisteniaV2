@@ -11,7 +11,7 @@ const formatMinutesSeconds = (text: string): string => {
 	const typed = text.replace(/\D/g, "")
 	// "00" e "000" só aparecem ao apagar o que restava de "00:05": o campo volta a
 	// ficar vazio. Um "0" sozinho foi digitado, e vale como zero
-	if (/^(|00|000)$/.test(typed)) return ""
+	if (/^(0{2,3})?$/.test(typed)) return ""
 
 	const digits = typed
 		.replace(/^0+/, "")

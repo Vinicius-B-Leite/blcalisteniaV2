@@ -5,7 +5,7 @@ import { EdgeInsets } from "react-native-safe-area-context"
 
 export const createStyles = (
 	theme: ThemeType,
-	{ top, bottom }: Pick<EdgeInsets, "top" | "bottom"> = { top: 0, bottom: 0 },
+	{ top = 0, bottom = 0 }: Partial<EdgeInsets> = {},
 ) =>
 	StyleSheet.create({
 		overlay: {
