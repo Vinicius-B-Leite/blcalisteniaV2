@@ -1,11 +1,11 @@
 import { View, Image, Animated } from "react-native"
-import { useStyles } from "@/themes"
+import { useAppTheme, useStyles } from "@/themes"
+import { growLines } from "@/themes/utils/growLines"
 import { stylesTheme } from "./styles"
 import { ExerciseCard as ExerciseCardTypes } from "./types"
 import { Text, Icon, Pressable, Skeleton } from "@/components/core"
 import { useExerciseCard } from "./useExerciseCard"
 import { MUSCLES_GROUP_LABELS } from "@/constants"
-import { useState, useEffect } from "react"
 import { SEARCH_EXERCISES_SCREEN_TEST_IDS } from "../../constants"
 
 export function ExerciseCard({
@@ -20,31 +20,15 @@ export function ExerciseCard({
 	onEdit,
 	onDelete,
 }: ExerciseCardTypes.Props) {
-	const [imageError, setImageError] = useState(false)
-	const [isLoading, setIsLoading] = useState(!!bannerUrl)
-
-	//TODO: MELHORAR ISSO AQUI DPS, TLVZ EM CASO DE ERRO USAR IMAGEM DEFAULT
-	useEffect(() => {
-		if (!bannerUrl) return setImageError(true)
-
-		Image.getSize(
-			bannerUrl,
-			() => setIsLoading(false),
-			() => {
-				setImageError(true)
-				setIsLoading(false)
-			},
-		)
-	}, [bannerUrl])
-
 	const styles = useStyles(stylesTheme)
-	const { states } = useExerciseCard(isSelected)
+	const { fontScale } = useAppTheme()
+	const { states } = useExerciseCard({ id, isSelected, bannerUrl })
 
 	const musclesGroupsLabels = musclesGroups
 		?.map((muscle) => MUSCLES_GROUP_LABELS[muscle].toLowerCase())
 		?.join(", ")
 
-	if (isLoading) {
+	if (states.isBannerLoading) {
 		return <Skeleton style={styles.loadingItem} />
 	}
 
@@ -53,8 +37,15 @@ export function ExerciseCard({
 			style={styles.container}
 			testID={SEARCH_EXERCISES_SCREEN_TEST_IDS.EXERCISE_ITEM}>
 			<View style={styles.content}>
-				{bannerUrl && !imageError && !isLoading && (
+				{/* TODO: MELHORAR ISSO AQUI DPS, TLVZ EM CASO DE ERRO USAR IMAGEM DEFAULT */}
+				{bannerUrl && states.hasBanner && (
 					<Image
+						// Sem isso, o card reciclado mostra a imagem do exercício anterior até a
+						// nova carregar
+						key={bannerUrl}
+						testID={SEARCH_EXERCISES_SCREEN_TEST_IDS.EXERCISE_ITEM_IMAGE({
+							id,
+						})}
 						source={{ uri: bannerUrl }}
 						style={styles.image}
 						resizeMode="cover"
@@ -75,7 +66,7 @@ export function ExerciseCard({
 					}>
 					<Text
 						variant="body-small-bold"
-						numberOfLines={1}
+						numberOfLines={growLines(1, fontScale)}
 						style={isInWorkout && styles.inWorkoutText}
 						testID={SEARCH_EXERCISES_SCREEN_TEST_IDS.EXERCISE_ITEM_NAME({
 							id,
@@ -84,7 +75,7 @@ export function ExerciseCard({
 					</Text>
 					<Text
 						variant="body-small-reg"
-						numberOfLines={1}
+						numberOfLines={growLines(1, fontScale)}
 						style={isInWorkout && styles.inWorkoutText}
 						testID={SEARCH_EXERCISES_SCREEN_TEST_IDS.EXERCISE_ITEM_MUSCLES({
 							id,

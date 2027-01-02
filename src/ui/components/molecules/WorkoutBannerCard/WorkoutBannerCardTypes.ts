@@ -39,7 +39,7 @@ export namespace WorkoutBannerCard {
 
 	export type TagsProps = PropsWithChildren
 
-	export type TagProps = PropsWithChildren
+	export type TagProps = PropsWithChildren<Pick<ViewProps, "testID">>
 
 	export type EditButtonProps = {
 		onPress?: () => void

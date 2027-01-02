@@ -1,3 +1,4 @@
+import { useMemo } from "react"
 import { useAppInfiniteQuery } from "@/hooks"
 import { exerciseQueryKeys, useExerciseRepo } from "@/repos/Exercise"
 import { ExerciseModel } from "../ExerciseModel"
@@ -32,9 +33,16 @@ export const useGetExercises = ({
 				onlyCustom,
 				muscleGroup,
 			}),
+		// O campo de busca fica dentro da lista: trocá-la pelo carregamento a cada busca
+		// fecharia o teclado no meio da digitação
+		keepPreviousList: true,
 	})
 
-	const exercises = query.data?.pages.flatMap((p) => p.items) ?? []
+	// Sem isso a lista seria nova a cada render, e a FlashList redesenharia todos os cards
+	const exercises = useMemo(
+		() => query.data?.pages.flatMap((p) => p.items) ?? [],
+		[query.data],
+	)
 
 	return {
 		exercises,

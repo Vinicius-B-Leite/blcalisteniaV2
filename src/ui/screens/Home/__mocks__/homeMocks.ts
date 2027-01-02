@@ -8,7 +8,8 @@ import {
 // Quarta-feira. Sem o "Z", vale no fuso do aparelho, que é o que define o dia
 const now = new Date("2026-03-11T15:00:00")
 
-const wednesdayWorkout: WorkoutModel = {
+// Nos treinos, o `userId` vem do login
+const wednesdayWorkout: Omit<WorkoutModel, "userId"> = {
 	id: "wednesday-workout",
 	title: "Treino de quarta",
 	category: "strength",
@@ -17,25 +18,28 @@ const wednesdayWorkout: WorkoutModel = {
 	weekDaysFrequency: [1, 3],
 }
 
-const newerWednesdayWorkout: WorkoutModel = {
+const newerWednesdayWorkout: Omit<WorkoutModel, "userId"> = {
 	...wednesdayWorkout,
 	id: "newer-wednesday-workout",
 	title: "Treino novo de quarta",
 	weekDaysFrequency: [3],
 }
 
-const thursdayWorkout: WorkoutModel = {
+const thursdayWorkout: Omit<WorkoutModel, "userId"> = {
 	...wednesdayWorkout,
 	id: "thursday-workout",
 	title: "Treino de quinta",
 	weekDaysFrequency: [4],
 }
 
-const otherDaysWorkouts: WorkoutModel[] = Array.from({ length: 25 }, (_, index) => ({
-	...thursdayWorkout,
-	id: `other-day-workout-${index + 1}`,
-	weekDaysFrequency: [0, 1, 2, 4, 5, 6],
-}))
+const otherDaysWorkouts: Omit<WorkoutModel, "userId">[] = Array.from(
+	{ length: 25 },
+	(_, index) => ({
+		...thursdayWorkout,
+		id: `other-day-workout-${index + 1}`,
+		weekDaysFrequency: [0, 1, 2, 4, 5, 6],
+	}),
+)
 
 const doneSet: WorkoutSessionSetModel = {
 	id: "session-set",

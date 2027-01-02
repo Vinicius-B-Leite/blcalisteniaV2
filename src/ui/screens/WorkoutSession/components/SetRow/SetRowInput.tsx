@@ -1,9 +1,8 @@
-import { TextInput } from "react-native"
-import { useAppTheme } from "@/themes"
+import { Input } from "@/components/core"
+import { font, useAppTheme } from "@/themes"
 import { useSetRowContext } from "./SetRowContext"
 import { SetRow } from "./SetRowTypes"
 import { useSetRowInput } from "./useSetRowInput"
-import { MAX_FONT_SCALE } from "../../constants"
 
 export const SetRowInput = ({
 	style,
@@ -17,9 +16,9 @@ export const SetRowInput = ({
 	const { states, actions } = useSetRowInput({ onFocus, onBlur })
 
 	return (
-		<TextInput
+		<Input.Base
 			keyboardType="number-pad"
-			maxFontSizeMultiplier={MAX_FONT_SCALE.content}
+			maxFontSizeMultiplier={font.maxScale.sessionContent}
 			placeholderTextColor={theme.content["text-variant"]}
 			value={value}
 			style={[

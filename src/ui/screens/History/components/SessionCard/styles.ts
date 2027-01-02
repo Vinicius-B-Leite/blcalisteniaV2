@@ -1,7 +1,7 @@
 import { StyleSheet } from "react-native"
 import { radius, spacings, ThemeType } from "@/themes"
 
-export const stylesTheme = (theme: ThemeType) =>
+export const stylesTheme = (theme: ThemeType, fontScale: number) =>
 	StyleSheet.create({
 		card: {
 			padding: spacings.padding[8],
@@ -69,7 +69,7 @@ export const stylesTheme = (theme: ThemeType) =>
 		},
 		// Com muitas séries, quebra a linha em vez de tirar o nome da tela
 		exerciseReps: {
-			maxWidth: "60%",
+			maxWidth: fontScale > 1 ? "50%" : "60%",
 			textAlign: "right",
 			color: theme.content["text-variant"],
 		},

@@ -1,4 +1,4 @@
-import { View, Image } from "react-native"
+import { Image, ScrollView, View } from "react-native"
 import { Text, Button } from "@/components/core"
 import { useStyles } from "@/themes"
 import { stylesTheme } from "./styles"
@@ -11,7 +11,10 @@ type EmptyStateProps = {
 export const EmptyState = ({ handleOpenModal }: EmptyStateProps) => {
 	const styles = useStyles(stylesTheme)
 	return (
-		<View style={styles.container} testID={WORKOUT_LIST_SCREEN_TEST_IDS.EMPTY_STATE}>
+		<ScrollView
+			showsVerticalScrollIndicator={false}
+			contentContainerStyle={styles.container}
+			testID={WORKOUT_LIST_SCREEN_TEST_IDS.EMPTY_STATE}>
 			<View style={styles.content}>
 				<View style={styles.imagesContainer}>
 					<Image
@@ -47,6 +50,6 @@ export const EmptyState = ({ handleOpenModal }: EmptyStateProps) => {
 					</Button.Root>
 				</View>
 			</View>
-		</View>
+		</ScrollView>
 	)
 }

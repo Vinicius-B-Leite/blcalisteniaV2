@@ -1,12 +1,13 @@
 # Modelo de banco de dados (WatermelonDB)
 
-Snapshot do schema atual em `src/infra/database/watermelon/schema.ts` (`version: 7`). Este arquivo é um retrato do estado do banco — **atualizar manualmente** sempre que uma migration mudar o schema (ver skill `create-watermelon-migration`).
+Snapshot do schema atual em `src/infra/database/watermelon/schema.ts` (`version: 8`). Este arquivo é um retrato do estado do banco — **atualizar manualmente** sempre que uma migration mudar o schema (ver skill `create-watermelon-migration`).
 
 ## Diagrama
 
 ```mermaid
 erDiagram
     USERS ||--o{ EXERCISES : "cria (opcional)"
+    USERS ||--o{ WORKOUTS : cria
     WORKOUTS ||--o{ WORKOUT_EXERCISES : contém
     EXERCISES ||--o{ WORKOUT_EXERCISES : "é usado em"
     WORKOUT_EXERCISES ||--o{ WORKOUT_EXERCISE_SETS : possui
@@ -23,6 +24,7 @@ erDiagram
 
     WORKOUTS {
         string id PK
+        string user_id FK "indexada; vazia nos treinos salvos antes da versão 8"
         string title
         string description
         string category
@@ -107,13 +109,15 @@ erDiagram
 
 Model: `src/infra/database/watermelon/models/UsersModel.ts`
 
-Usuário do app. Sem relações de saída no schema atual — é referenciado por `exercises.user_id`.
+Usuário do app. Sem relações de saída no schema atual — é referenciado por `exercises.user_id`, `workouts.user_id` e `workout_sessions.user_id`.
 
 ### `workouts`
 
 Model: `src/infra/database/watermelon/models/WorkoutsModel.ts`
 
-O treino em si — o "modelo/template" que define exercícios, séries e reps planejadas (ver [docs/brainstorms/01-workout-session-persistence.md](../brainstorms/01-workout-session-persistence.md) para a distinção entre treino planejado x execução real). Note que **não existe `user_id` em `workouts`** no schema atual — o treino não é vinculado diretamente a um usuário nesta tabela.
+O treino em si — o "modelo/template" que define exercícios, séries e reps planejadas (ver [docs/brainstorms/01-workout-session-persistence.md](../brainstorms/01-workout-session-persistence.md) para a distinção entre treino planejado x execução real). Todo treino é de um usuário (`user_id`), e as buscas de lista, do treino do dia e dos dias marcados trazem só os dele.
+
+Os treinos salvos antes da versão 8 ficaram com `user_id` vazio, de propósito: o app ainda estava em desenvolvimento, e eles não aparecem para ninguém.
 
 ### `exercises`
 

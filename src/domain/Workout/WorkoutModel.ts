@@ -6,12 +6,17 @@ export type WeekDaysFrequency = (typeof weekDaysFrequency)[number]
 
 export type WorkoutModel = {
 	id: string
+	userId: string
 	title: string
 	description: string
 	category: Category
 	imageUrl: string | null
 	weekDaysFrequency: WeekDaysFrequency[]
 	// exercises: Exercise[]
+}
+
+export type WorkoutListItemModel = WorkoutModel & {
+	exerciseCount: number
 }
 
 // A data de criação fica só aqui: o modelo do treino não a expõe

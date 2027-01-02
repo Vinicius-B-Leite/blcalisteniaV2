@@ -10,11 +10,11 @@ export const createStyles = (theme: ThemeType) =>
 		label: {
 			color: theme.content["text-default"],
 		},
-		daysWrapper: {
-			gap: spacings.gap[4],
+		itemSeparator: {
+			width: spacings.gap[4],
 		},
+		// Sem flex: a FlashList mede a altura por um item, e com flex ele encolhe até o padding
 		dayButton: {
-			flex: 1,
 			paddingVertical: spacings.padding[4],
 			paddingHorizontal: spacings.padding[20],
 			borderRadius: radius[8],

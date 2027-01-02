@@ -3,8 +3,9 @@ import { useStyles } from "@/themes"
 import { stylesTheme } from "./styles"
 import { useChooseImage } from "./useChooseImage"
 import { ImageSelector } from "./components"
-import { View } from "react-native"
+import { ScrollView, View } from "react-native"
 import { WorkoutBannerCard } from "@/components/molecules"
+import { CATEGORY_LABELS } from "@/constants"
 import { workoutBannerUtils } from "@/utils"
 
 export const ChooseImage = () => {
@@ -24,7 +25,11 @@ export const ChooseImage = () => {
 				</Header.HorizontalCenterTitle>
 			</Header.Root>
 
-			<View style={styles.content}>
+			{/* Em tela baixa ou com a fonte aumentada, rola acima do botão */}
+			<ScrollView
+				style={styles.scroll}
+				contentContainerStyle={styles.content}
+				showsVerticalScrollIndicator={false}>
 				<View>
 					<Text variant="body-large-bold" style={styles.title}>
 						Pré visualização
@@ -42,7 +47,7 @@ export const ChooseImage = () => {
 							</WorkoutBannerCard.TextContainer>
 							<WorkoutBannerCard.Tags>
 								<WorkoutBannerCard.Tag>
-									{states.workout?.category || "Força"}
+									{CATEGORY_LABELS[states.workout?.category ?? "strength"]}
 								</WorkoutBannerCard.Tag>
 								{states.workout?.weekDaysFrequency.length && (
 									<WorkoutBannerCard.Tag>
@@ -71,7 +76,7 @@ export const ChooseImage = () => {
 						isAddingImage={states.isAddingImage}
 					/>
 				</View>
-			</View>
+			</ScrollView>
 
 			<Button.Root
 				onPress={actions.handleConfirm}

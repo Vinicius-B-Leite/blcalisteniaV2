@@ -19,8 +19,8 @@ const insert = (workout: WorkoutModel) => {
 export const InMemoryWorkoutRepo: IWorkoutRepo & ITestableRepository = {
 	getAllWorkouts: async (params: GetWorkoutsParams): Promise<PaginatedResult<WorkoutModel>> => {
 		try {
-			const { page, limit, searchText } = params
-			let filtered = [...store]
+			const { userId, page, limit, searchText } = params
+			let filtered = store.filter((w) => w.userId === userId)
 			if (searchText) {
 				const lower = searchText.toLowerCase()
 				filtered = filtered.filter((w) => w.title.toLowerCase().includes(lower))
@@ -61,11 +61,14 @@ export const InMemoryWorkoutRepo: IWorkoutRepo & ITestableRepository = {
 	},
 
 	// Sem data de criação no modelo, o mais recente é o último inserido
-	getLatestWorkoutByWeekDay: async (weekDay) =>
-		store.filter((w) => w.weekDaysFrequency.includes(weekDay)).at(-1) ?? null,
-
-	getWorkoutSchedules: async (createdBefore) =>
+	getLatestWorkoutByWeekDay: async ({ userId, weekDay }) =>
 		store
+			.filter((w) => w.userId === userId && w.weekDaysFrequency.includes(weekDay))
+			.at(-1) ?? null,
+
+	getWorkoutSchedules: async ({ userId, createdBefore }) =>
+		store
+			.filter((w) => w.userId === userId)
 			.map(({ id, weekDaysFrequency }) => ({
 				weekDaysFrequency,
 				createdAt: createdAtById.get(id) ?? new Date(),
@@ -120,7 +123,7 @@ export const InMemoryWorkoutRepo: IWorkoutRepo & ITestableRepository = {
 					statusCode: 404,
 				})
 			}
-			store[index] = { ...workout }
+			store[index] = { ...workout, userId: store[index].userId }
 			return store[index]
 		} catch (error) {
 			if (error instanceof AppError) {

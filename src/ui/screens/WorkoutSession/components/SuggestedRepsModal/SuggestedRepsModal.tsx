@@ -1,9 +1,9 @@
 import { View } from "react-native"
 import { Modal, Button, Text } from "@/components/core"
-import { useStyles } from "@/themes"
+import { font, useStyles } from "@/themes"
 import { stylesTheme } from "./styles"
 import { SuggestedRepsModalProps } from "./types"
-import { MAX_FONT_SCALE, WORKOUT_SESSION_SCREEN_TEST_IDS } from "../../constants"
+import { WORKOUT_SESSION_SCREEN_TEST_IDS } from "../../constants"
 
 export const SuggestedRepsModal = ({ visible, onClose }: SuggestedRepsModalProps) => {
 	const styles = useStyles(stylesTheme)
@@ -12,7 +12,7 @@ export const SuggestedRepsModal = ({ visible, onClose }: SuggestedRepsModalProps
 		<Modal.Root visible={visible} onClose={onClose}>
 			<Modal.Header />
 
-			<Modal.Title maxFontSizeMultiplier={MAX_FONT_SCALE.content}>
+			<Modal.Title maxFontSizeMultiplier={font.maxScale.sessionContent}>
 				Repetições sugeridas
 			</Modal.Title>
 
@@ -22,7 +22,7 @@ export const SuggestedRepsModal = ({ visible, onClose }: SuggestedRepsModalProps
 				<Text
 					style={styles.message}
 					variant="body-small-reg"
-					maxFontSizeMultiplier={MAX_FONT_SCALE.content}>
+					maxFontSizeMultiplier={font.maxScale.sessionContent}>
 					As repetições sugeridas são as que você fez no último treino. Sem
 					registro, é a meta definida.
 				</Text>
@@ -33,7 +33,7 @@ export const SuggestedRepsModal = ({ visible, onClose }: SuggestedRepsModalProps
 					<Text
 						style={styles.buttonText}
 						variant="title-small-bold"
-						maxFontSizeMultiplier={MAX_FONT_SCALE.content}>
+						maxFontSizeMultiplier={font.maxScale.sessionContent}>
 						Entendi
 					</Text>
 				</Button.Root>

@@ -5,6 +5,14 @@ import { stylesTheme } from "./styles"
 
 type Styles = ReturnType<typeof stylesTheme>
 
+// Fora de um textgroup, a biblioteca usa o texto do React Native, sem o limite de fonte do
+// app. Os formatos de dentro dele, como o itálico, já seguem o limite do texto em volta
+const renderRawBlock: RenderFunction = (node) => (
+	<Text key={node.key} variant="title-small-reg">
+		{node.type === "hardbreak" ? "\n" : node.content}
+	</Text>
+)
+
 // Só os formatos usados nos artigos. Os outros caem na aparência padrão da biblioteca
 export const createMarkdownRules = (styles: Styles): RenderRules => {
 	const renderList: RenderFunction = (node, children) => (
@@ -46,5 +54,10 @@ export const createMarkdownRules = (styles: Styles): RenderRules => {
 			</Text>
 		),
 		text: (node) => node.content,
+		code_block: renderRawBlock,
+		fence: renderRawBlock,
+		html_block: renderRawBlock,
+		hardbreak: renderRawBlock,
+		unknown: renderRawBlock,
 	}
 }

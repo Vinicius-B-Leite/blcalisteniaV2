@@ -1,9 +1,9 @@
 import { View } from "react-native"
 import { Modal, Button, Text } from "@/components/core"
-import { useStyles } from "@/themes"
+import { font, useStyles } from "@/themes"
 import { stylesTheme } from "./styles"
 import { PendingSetsModalProps } from "./types"
-import { MAX_FONT_SCALE, WORKOUT_SESSION_SCREEN_TEST_IDS } from "../../constants"
+import { WORKOUT_SESSION_SCREEN_TEST_IDS } from "../../constants"
 
 export const PendingSetsModal = ({
 	visible,
@@ -22,7 +22,9 @@ export const PendingSetsModal = ({
 		<Modal.Root visible={visible} onClose={onClose}>
 			<Modal.Header />
 
-			<Modal.Title>Ainda falta treino</Modal.Title>
+			<Modal.Title maxFontSizeMultiplier={font.maxScale.sessionContent}>
+				Ainda falta treino
+			</Modal.Title>
 
 			<View
 				style={styles.content}
@@ -30,7 +32,7 @@ export const PendingSetsModal = ({
 				<Text
 					style={styles.message}
 					variant="body-small-reg"
-					maxFontSizeMultiplier={MAX_FONT_SCALE.content}
+					maxFontSizeMultiplier={font.maxScale.sessionContent}
 					testID={WORKOUT_SESSION_SCREEN_TEST_IDS.PENDING_SETS_MESSAGE}>
 					{`Você terminou este exercício, mas ainda tem ${pendingSetsLabel}.`}
 				</Text>
@@ -41,7 +43,7 @@ export const PendingSetsModal = ({
 					<Text
 						style={styles.buttonText}
 						variant="title-small-bold"
-						maxFontSizeMultiplier={MAX_FONT_SCALE.content}>
+						maxFontSizeMultiplier={font.maxScale.sessionContent}>
 						{hasManyPendingSets
 							? "Ir para a primeira pendente"
 							: "Ir para a série pendente"}

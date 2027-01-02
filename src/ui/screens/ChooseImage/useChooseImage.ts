@@ -53,10 +53,7 @@ export const useChooseImage = () => {
 		if (!workout || !selectedImage) return
 
 		try {
-			await updateWorkout({
-				...workout,
-				imageUrl: selectedImage,
-			})
+			await updateWorkout({ id: workout.id, imageUrl: selectedImage })
 
 			router.back()
 		} catch (error) {

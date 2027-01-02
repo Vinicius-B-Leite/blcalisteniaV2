@@ -1,7 +1,8 @@
-import { ScrollView, StyleProp, View, ViewStyle } from "react-native"
+import { StyleProp, StyleSheet, View, ViewStyle } from "react-native"
 import { useAppTheme, spacings } from "@/themes"
 import { StatusBar } from "expo-status-bar"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { KeyboardAware } from "../KeyboardAware"
 import { Screen as ScreenTypes } from "./ScreenTypes"
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs"
 
@@ -25,6 +26,9 @@ export const Screen = ({
 
 	const height = useTabBarHeight()
 
+	const defaultPaddingBottom = Math.max(bottom, spacings.padding[20]) + height
+	const { paddingBottom = defaultPaddingBottom } = StyleSheet.flatten(style) ?? {}
+
 	const containerStyle: StyleProp<ViewStyle> = [
 		{
 			backgroundColor: theme.surface.background,
@@ -32,28 +36,33 @@ export const Screen = ({
 			height: "100%",
 			paddingHorizontal: spacings.padding[20],
 			paddingTop: Math.max(top, spacings.padding[20]) + spacings.padding[4],
-			paddingBottom: Math.max(bottom, spacings.padding[20]) + height,
+			paddingBottom: defaultPaddingBottom,
 		},
 		...[scrollable ? [] : [style]],
 	]
 
 	const contentContainerStyle: StyleProp<ViewStyle> = [
 		{
-			paddingBottom: Math.max(bottom, spacings.padding[20]) + height,
+			paddingBottom: defaultPaddingBottom,
 		},
 		...[scrollable ? [style] : []],
 	]
 
-	const Container = scrollable ? ScrollView : View
+	const Container = scrollable ? KeyboardAware.Scroll : View
 
 	return (
-		<Container
-			style={containerStyle}
-			contentContainerStyle={contentContainerStyle}
-			showsVerticalScrollIndicator={false}
-			{...rest}>
-			<StatusBar style={theme.mode === "dark" ? "light" : "dark"} translucent />
-			{children}
-		</Container>
+		<KeyboardAware.Root
+			// O teclado cobre a tab bar e a área segura, que já têm espaço reservado
+			bottomSpace={typeof paddingBottom === "number" ? paddingBottom : 0}
+			style={{ flex: 1, backgroundColor: theme.surface.background }}>
+			<Container
+				style={containerStyle}
+				contentContainerStyle={contentContainerStyle}
+				showsVerticalScrollIndicator={false}
+				{...rest}>
+				<StatusBar style={theme.mode === "dark" ? "light" : "dark"} translucent />
+				{children}
+			</Container>
+		</KeyboardAware.Root>
 	)
 }

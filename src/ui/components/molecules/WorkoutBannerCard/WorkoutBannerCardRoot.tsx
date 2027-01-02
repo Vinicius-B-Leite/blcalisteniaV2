@@ -16,9 +16,9 @@ export const WorkoutBannerCardRoot = ({
 	onPress,
 	...props
 }: WorkoutBannerCard.RootProps) => {
-	const { theme } = useAppTheme()
+	const { theme, fontScale } = useAppTheme()
 
-	const variants = workoutBannerCardVariants(theme)
+	const variants = workoutBannerCardVariants(theme, fontScale)
 
 	const currentVariant = variants[variant]
 
@@ -27,6 +27,9 @@ export const WorkoutBannerCardRoot = ({
 	return (
 		<WorkoutBannerCardProvider value={{ variant: currentVariant }}>
 			<Container
+				// Com o card acessível, o leitor de tela o trata como um item só e não chega
+				// ao botão de editar
+				accessible={false}
 				onPress={onPress}
 				style={[currentVariant.container, style]}
 				{...props}>

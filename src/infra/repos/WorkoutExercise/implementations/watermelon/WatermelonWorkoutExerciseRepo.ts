@@ -147,6 +147,35 @@ export const WatermelonWorkoutExerciseRepo: IWorkoutExerciseRepo = {
 		}
 	},
 
+	getExerciseCountByWorkouts: async (workoutIds) => {
+		try {
+			const workoutExercises = await database.collections
+				.get<WorkoutExercisesModel>("workout_exercises")
+				.query(
+					Q.where("workout_id", Q.oneOf(workoutIds)),
+					Q.where("deleted_at", null),
+				)
+				.fetch()
+
+			const exercises = await ExerciseRepo.getManyByIds(
+				workoutExercises.map(({ exercise }) => exercise.id),
+			)
+			const existingIds = new Set(exercises.map(({ id }) => id))
+
+			const counts = Object.fromEntries(workoutIds.map((id) => [id, 0]))
+			for (const { workout, exercise } of workoutExercises) {
+				if (existingIds.has(exercise.id)) counts[workout.id] += 1
+			}
+			return counts
+		} catch (error) {
+			throw new AppError({
+				message: "Ocorreu um erro ao contar os exercícios dos treinos",
+				property: "workoutExercise",
+				statusCode: 500,
+			})
+		}
+	},
+
 	updateExerciseSets: async (workoutExerciseId, newSets) => {
 		try {
 			const existingSets = await database.collections

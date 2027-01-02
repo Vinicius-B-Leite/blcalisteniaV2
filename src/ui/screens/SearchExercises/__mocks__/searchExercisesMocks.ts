@@ -60,6 +60,7 @@ const userExercisesBase: Omit<ExerciseModel, "id" | "userId">[] = [
 
 const workout: WorkoutModel = {
 	id: "workout-1",
+	userId: "user-1",
 	title: "Treino de Força",
 	category: "strength",
 	imageUrl: "",
@@ -90,7 +91,24 @@ const squatNamesake: ExerciseModel = {
 	userId: null,
 }
 
+const BROKEN_BANNER_URL = "https://example.com/broken.jpg"
+
+// A primeira página inteira com a imagem quebrada, e a segunda com imagens que abrem
+const exercisesByBanner: ExerciseModel[] = Array.from({ length: 25 }, (_, index) => {
+	const order = String(index + 1).padStart(2, "0")
+	return {
+		id: `banner-${order}`,
+		name: `Exercício ${order}`,
+		musclesGroups: ["back"],
+		bannerUrl:
+			index < 20 ? BROKEN_BANNER_URL : `https://example.com/exercise-${order}.jpg`,
+		userId: null,
+	}
+})
+
 export const searchExercisesMocks = {
+	BROKEN_BANNER_URL,
+	exercisesByBanner,
 	defaultExercises,
 	userExercisesBase,
 	workout,

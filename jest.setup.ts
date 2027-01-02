@@ -8,6 +8,26 @@ jest.mock("@/hooks", () => ({
 	useDebounceValue: (value: unknown) => value,
 }))
 
+// A FlashList só desenha os itens que cabem no tamanho medido na tela, e no Jest nada é medido.
+// O setup da biblioteca informa um tamanho de tela, mas aí só aparecem os primeiros itens: aqui
+// todos são desenhados, para os testes contarem a lista inteira
+jest.mock("@shopify/flash-list", () => {
+	const flashList =
+		jest.requireActual<typeof import("@shopify/flash-list")>("@shopify/flash-list")
+
+	class FullyRenderedFlashList<TItem> extends flashList.FlashList<TItem> {
+		static defaultProps = {
+			...flashList.FlashList.defaultProps,
+			estimatedListSize: { height: 900, width: 400 },
+			renderAheadOffset: Number.MAX_SAFE_INTEGER,
+			// O item extra, usado para medir a altura, sairia só depois da medição
+			disableHorizontalListHeightMeasurement: true,
+		}
+	}
+
+	return { ...flashList, FlashList: FullyRenderedFlashList }
+})
+
 // waitFor e findBy só olham a tela a cada 50 ms, e a biblioteca não tem opção global para
 // mudar isso. Com timers falsos fica o padrão, porque ali o intervalo avança o relógio.
 jest.mock("@testing-library/react-native/build/wait-for", () => {

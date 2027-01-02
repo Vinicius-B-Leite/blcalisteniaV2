@@ -1,4 +1,4 @@
-import { KeyboardAvoidingView } from "react-native"
+import { View } from "react-native"
 import { Header, Icon, Pressable, Screen } from "@/components/core"
 import { useStyles } from "@/themes"
 import {
@@ -15,7 +15,7 @@ import {
 	SuggestedRepsModal,
 	UndoSkipBar,
 } from "./components"
-import { MAX_FONT_SCALE, WORKOUT_SESSION_SCREEN_TEST_IDS } from "./constants"
+import { WORKOUT_SESSION_SCREEN_TEST_IDS } from "./constants"
 import { stylesTheme } from "./styles"
 import { useWorkoutSession } from "./useWorkoutSession"
 
@@ -39,13 +39,12 @@ export const WorkoutSession = () => {
 					</Pressable.Root>
 				</Header.GoBack>
 				<Header.HorizontalCenterTitle
-					maxFontSizeMultiplier={MAX_FONT_SCALE.controls}
 					testID={WORKOUT_SESSION_SCREEN_TEST_IDS.WORKOUT_TITLE}>
 					{state.workout.title}
 				</Header.HorizontalCenterTitle>
 			</Header.Root>
 
-			<KeyboardAvoidingView behavior="padding" style={styles.content}>
+			<View style={styles.content}>
 				{!(state.isCompact && state.isTyping) && (
 					<SessionTimer startDate={state.startDate} />
 				)}
@@ -99,7 +98,7 @@ export const WorkoutSession = () => {
 						)}
 					</>
 				)}
-			</KeyboardAvoidingView>
+			</View>
 
 			<ExitConfirmationModal
 				visible={state.isExitModalVisible}

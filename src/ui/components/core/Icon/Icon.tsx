@@ -52,6 +52,7 @@ export const Icon = ({
 	size,
 	variant = "default",
 	onPress,
+	accessibilityLabel,
 	pressableStyle,
 	testID,
 }: IconType.Props) => {
@@ -80,7 +81,12 @@ export const Icon = ({
 
 	if (onPress) {
 		return (
-			<Pressable.Root onPress={onPress} style={pressableStyle} hitSlop={12}>
+			<Pressable.Root
+				onPress={onPress}
+				accessibilityRole="button"
+				accessibilityLabel={accessibilityLabel}
+				style={pressableStyle}
+				hitSlop={12}>
 				<IconComponent color={currentVariant.color} size={size} testID={testID} />
 			</Pressable.Root>
 		)

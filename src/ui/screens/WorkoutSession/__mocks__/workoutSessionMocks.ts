@@ -3,7 +3,8 @@ import { ExerciseModel } from "@/domains/Exercise"
 import { WorkoutExerciseSetModel } from "@/domains/WorkoutExerciseSet"
 import { WorkoutSessionModel } from "@/domains/WorkoutSession"
 
-const workout: WorkoutModel = {
+// Nos treinos, o `userId` vem do login
+const workout: Omit<WorkoutModel, "userId"> = {
 	id: "workout-1",
 	title: "Treino de Força",
 	category: "strength",
@@ -129,12 +130,12 @@ const restsExercise: SeededExerciseWithSets = {
 }
 
 // A pasta é a de uma instalação anterior: no iOS, ela muda quando o app é atualizado
-const workoutWithPhoto: WorkoutModel = {
+const workoutWithPhoto: Omit<WorkoutModel, "userId"> = {
 	...workout,
 	imageUrl: "memory://previous-install/images/workout-1_1735689600000.jpg",
 }
 
-const workoutWithDefaultBanner: WorkoutModel = {
+const workoutWithDefaultBanner: Omit<WorkoutModel, "userId"> = {
 	...workout,
 	imageUrl: "@/assets/imgs/workout-banner-2.png",
 }

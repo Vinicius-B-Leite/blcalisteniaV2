@@ -37,6 +37,15 @@ const letterSpacing = {
 	"-0.11": -0.11,
 }
 
+// Até onde a fonte do sistema pode aumentar os textos. O Text e o Input do core já aplicam
+// o padrão: nenhuma tela precisa passar nada
+const maxScale = {
+	default: 1.3,
+	// A única exceção: na sessão de treino, o conteúdo cresce mais, para quem enxerga pouco.
+	// Vai até o dobro, o máximo que cabe nas caixas da linha da série
+	sessionContent: 2,
+}
+
 export const interFontFamilyNames = {
 	"Inter-Black": "Inter-Black",
 	"Inter-BlackItalic": "Inter-BlackItalic",
@@ -70,5 +79,6 @@ export const font = {
 	weight: fontWeight,
 	letterSpacing: letterSpacing,
 	family: fontFamily,
+	maxScale: maxScale,
 }
 export type FontType = typeof font

@@ -1,6 +1,8 @@
+import { ExerciseModel } from "@/domains/Exercise"
 import { WorkoutModel } from "@/domains/Workout"
 
-const createWorkout: WorkoutModel[] = [
+// O `userId` vem do login
+const createWorkout: Omit<WorkoutModel, "userId">[] = [
 	{
 		title: "Treino de Força",
 		category: "strength",
@@ -29,6 +31,33 @@ const createWorkout: WorkoutModel[] = [
 	},
 ]
 
+const exercises: ExerciseModel[] = [
+	{
+		id: "push-up",
+		name: "Flexão",
+		musclesGroups: ["chest"],
+		bannerUrl: null,
+		userId: null,
+	},
+	{
+		id: "pull-up",
+		name: "Barra fixa",
+		musclesGroups: ["back"],
+		bannerUrl: null,
+		userId: null,
+	},
+]
+
+// Só o que a pessoa criou pode ser excluído. O `userId` vem do login
+const customExercise: Omit<ExerciseModel, "userId"> = {
+	id: "custom-exercise",
+	name: "Meu exercício",
+	musclesGroups: ["legs"],
+	bannerUrl: null,
+}
+
 export const workoutListMocks = {
 	createWorkout,
+	exercises,
+	customExercise,
 }

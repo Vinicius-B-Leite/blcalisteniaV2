@@ -1,13 +1,5 @@
 const prefix = "workout-session-screen"
 
-// Até onde a fonte do sistema pode aumentar cada texto. Os controles dividem uma
-// largura fixa e, maiores que isso, saem da tela ou tomam o espaço das séries.
-// O conteúdo vai até o dobro, o máximo que cabe nas caixas da linha da série.
-export const MAX_FONT_SCALE = {
-	controls: 1.3,
-	content: 2,
-}
-
 export const WORKOUT_SESSION_SCREEN_TEST_IDS = {
 	LOADING_STATE: `${prefix}-loading-state`,
 	EMPTY_STATE: `${prefix}-empty-state`,

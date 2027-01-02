@@ -19,6 +19,10 @@ export interface IWorkoutExerciseRepo {
 		workoutId: string,
 	): Promise<ExerciseWithWorkoutSetsModel[]>
 
+	// Por id de treino, com zero nos que não têm nenhum. Conta só os exercícios que ainda
+	// existem: excluir um exercício não apaga a ligação dele com os treinos
+	getExerciseCountByWorkouts(workoutIds: string[]): Promise<Record<string, number>>
+
 	updateExerciseSets(
 		workoutExerciseId: string,
 		sets: Omit<WorkoutExerciseSetModel, "id" | "workoutExerciseId">[],

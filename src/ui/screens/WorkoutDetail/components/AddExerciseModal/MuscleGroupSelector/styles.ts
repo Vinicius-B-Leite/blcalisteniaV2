@@ -9,10 +9,8 @@ export const createStyles = (theme: ThemeType) =>
 		label: {
 			color: theme.content["text-default"],
 		},
-		groupsWrapper: {
-			flexDirection: "row",
-			flexWrap: "wrap",
-			gap: spacings.gap[8],
+		itemSeparator: {
+			width: spacings.gap[8],
 		},
 		groupButton: {
 			paddingVertical: spacings.padding[8],

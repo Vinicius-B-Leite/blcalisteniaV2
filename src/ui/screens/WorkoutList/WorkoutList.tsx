@@ -1,4 +1,5 @@
-import { View, FlatList, RefreshControl, ActivityIndicator } from "react-native"
+import { View, RefreshControl, ActivityIndicator } from "react-native"
+import { FlashList } from "@shopify/flash-list"
 import { Header, Screen, Text, Pressable } from "@/components/core"
 import {
 	EmptyState,
@@ -13,11 +14,21 @@ import { stylesTheme } from "./styles"
 import { WorkoutFormModal } from "@/components/molecules"
 import { WORKOUT_LIST_SCREEN_TEST_IDS } from "./constants"
 
+// Altura do card (78) e do separador (12)
+const ESTIMATED_ITEM_SIZE = 90
+
+const ItemSeparator = () => {
+	const styles = useStyles(stylesTheme)
+	return <View style={styles.itemSeparator} />
+}
+
 export const WorkoutList = () => {
 	const { states, actions, form } = useWorkoutList()
 	const styles = useStyles(stylesTheme)
 
-	const List = () => {
+	// Função, e não componente: criado aqui dentro, um componente remontaria a lista a cada
+	// render
+	const renderList = () => {
 		if (states.isGettingWorkouts) {
 			return <LoadingState />
 		}
@@ -27,11 +38,13 @@ export const WorkoutList = () => {
 		}
 
 		return (
-			<FlatList
+			<FlashList
 				data={states.workouts}
 				keyExtractor={(item) => item.id}
-				ItemSeparatorComponent={() => <View style={styles.itemSeparator} />}
-				initialNumToRender={25}
+				ItemSeparatorComponent={ItemSeparator}
+				estimatedItemSize={ESTIMATED_ITEM_SIZE}
+				keyboardShouldPersistTaps="handled"
+				keyboardDismissMode="on-drag"
 				onEndReached={actions.onEndReached}
 				onEndReachedThreshold={0.3}
 				ListFooterComponent={
@@ -66,7 +79,7 @@ export const WorkoutList = () => {
 					<WorkoutCard
 						id={item.id}
 						title={item.title}
-						exerciseCount={5}
+						exerciseCount={item.exerciseCount}
 						category={item.category}
 						imageUrl={item.imageUrl ?? undefined}
 						onRedirect={() => actions.onOpenWorkout(item.id)}
@@ -78,7 +91,7 @@ export const WorkoutList = () => {
 						<View
 							style={styles.searchEmptyContainer}
 							testID={WORKOUT_LIST_SCREEN_TEST_IDS.NO_SEARCH_RESULTS}>
-							<Text variant="body-large-regular">
+							<Text variant="body-large-regular" style={styles.searchEmptyText}>
 								Não foi possível encontrar seus treinos.
 							</Text>
 						</View>
@@ -97,7 +110,7 @@ export const WorkoutList = () => {
 			</Header.Root>
 
 			<SearchBar control={form.control} />
-			<List />
+			{renderList()}
 
 			<WorkoutFormModal
 				visible={states.modalCreateWorkout}

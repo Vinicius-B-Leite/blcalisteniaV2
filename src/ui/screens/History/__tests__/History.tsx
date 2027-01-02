@@ -115,7 +115,7 @@ describe("History Screen (Integration)", () => {
 		type DayCase = {
 			name: string
 			date: string
-			workouts?: WorkoutModel[]
+			workouts?: Omit<WorkoutModel, "userId">[]
 			sessions: Omit<WorkoutSessionModel, "userId">[]
 			status: HistoryDayStatus
 			message: string
@@ -281,6 +281,16 @@ describe("History Screen (Integration)", () => {
 			await renderHistory()
 
 			expectDot("2026-10-27", "missed")
+		})
+
+		it("should not miss the days of a workout of another user", async () => {
+			await seedWorkouts(workoutA)
+			await seedWorkoutsOf("other-user", workoutB)
+
+			await renderHistory()
+
+			expectDot("2026-10-26", "missed")
+			expectDot("2026-10-27", "unplanned")
 		})
 
 		it("should count the session only on the day it ended, across months", async () => {
@@ -912,8 +922,19 @@ async function signInAt(date: Date) {
 	})
 }
 
-async function seedWorkouts(...workouts: WorkoutModel[]) {
-	await runAt(workoutsCreatedAt, () => asTestableRepository(WorkoutRepo).seed(workouts))
+async function seedWorkouts(...workouts: Omit<WorkoutModel, "userId">[]) {
+	await seedWorkoutsOf(user.id, ...workouts)
+}
+
+async function seedWorkoutsOf(
+	userId: string,
+	...workouts: Omit<WorkoutModel, "userId">[]
+) {
+	await runAt(workoutsCreatedAt, () =>
+		asTestableRepository(WorkoutRepo).seed(
+			workouts.map((workout) => ({ ...workout, userId })),
+		),
+	)
 }
 
 // A data de criação é a do relógio no momento em que o registro entra

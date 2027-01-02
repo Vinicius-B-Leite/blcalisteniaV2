@@ -28,7 +28,7 @@ export const useGetWorkoutHistory = ({
 		const { start, end } = dateUtils.getMonthRange(month)
 		const [sessions, schedules] = await Promise.all([
 			workoutSessionRepo.getSessionsEndedBetween({ userId: auth.id, start, end }),
-			workoutRepo.getWorkoutSchedules(end),
+			workoutRepo.getWorkoutSchedules({ userId: auth.id, createdBefore: end }),
 		])
 		return { sessions, schedules }
 	}

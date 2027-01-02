@@ -21,5 +21,8 @@ export const stylesTheme = (theme: ThemeType) => {
 			justifyContent: "center",
 			alignItems: "center",
 		},
+		searchEmptyText: {
+			textAlign: "center",
+		},
 	})
 }

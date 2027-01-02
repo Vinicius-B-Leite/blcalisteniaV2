@@ -2,7 +2,10 @@ const prefix = "search-exercises-screen"
 
 export const SEARCH_EXERCISES_SCREEN_TEST_IDS = {
 	LOADING_STATE: `${prefix}-loading-state`,
+	EXERCISE_LIST: `${prefix}-exercise-list`,
 	EXERCISE_ITEM: `${prefix}-exercise-item`,
+	EXERCISE_ITEM_IMAGE: ({ id }: { id: string }) =>
+		`${prefix}-exercise-item-image-${id}`,
 	EXERCISE_ITEM_NAME: ({ id }: { id: string }) => `${prefix}-exercise-item-name-${id}`,
 	EXERCISE_ITEM_MUSCLES: ({ id }: { id: string }) =>
 		`${prefix}-exercise-item-muscles-${id}`,

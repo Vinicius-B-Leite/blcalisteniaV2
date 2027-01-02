@@ -1,4 +1,5 @@
 import { useAppMutation } from "@/hooks"
+import { workoutQueryKeys } from "@/repos/Workout"
 import { useWorkoutExerciseRepo, workoutExerciseQueryKeys } from "@/repos/WorkoutExercise"
 import { useQueryCache } from "@/infra/services"
 import { WorkoutExerciseSetModel } from "@/domains/WorkoutExerciseSet"
@@ -27,6 +28,8 @@ export const useAddWorkoutExercise = () => {
 			await queryCacheService.invalidateCacheMultiple([
 				[workoutExerciseQueryKeys.byWorkoutId, { workoutId }],
 				[workoutExerciseQueryKeys.byWorkoutIdWithSets, { workoutId }],
+				// A lista de treinos mostra quantos exercícios cada um tem
+				[workoutQueryKeys.all],
 			])
 		},
 	})

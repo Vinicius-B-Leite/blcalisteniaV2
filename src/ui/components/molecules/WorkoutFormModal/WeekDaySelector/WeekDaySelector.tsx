@@ -1,7 +1,8 @@
-import { FlatList, View } from "react-native"
+import { View } from "react-native"
+import { FlashList } from "@shopify/flash-list"
 import { Text } from "@/components/core"
 import { Pressable } from "@/components/core"
-import { useAppTheme } from "@/themes/hooks"
+import { useAppTheme, useStyles } from "@/themes/hooks"
 import { createStyles } from "./styles"
 import { WeekDaysFrequency } from "src/domain/Workout/WorkoutModel"
 
@@ -19,6 +20,14 @@ const weekDays: WeekDayOption[] = [
 	{ label: "S", value: 5 },
 	{ label: "S", value: 6 },
 ]
+
+// Largura média do botão (50) e do separador (4)
+const ESTIMATED_ITEM_SIZE = 54
+
+const ItemSeparator = () => {
+	const styles = useStyles(createStyles)
+	return <View style={styles.itemSeparator} />
+}
 
 interface WeekDaySelectorProps {
 	selectedDays?: WeekDaysFrequency[]
@@ -48,12 +57,15 @@ export const WeekDaySelector = ({
 				Dias da semana
 			</Text>
 
-			<FlatList
+			<FlashList
 				data={weekDays}
+				extraData={selectedDays}
+				estimatedItemSize={ESTIMATED_ITEM_SIZE}
 				horizontal
 				keyExtractor={(item) => item.value.toString()}
 				showsHorizontalScrollIndicator={false}
-				contentContainerStyle={styles.daysWrapper}
+				keyboardShouldPersistTaps="handled"
+				ItemSeparatorComponent={ItemSeparator}
 				renderItem={({ item: day }) => (
 					<Pressable.Root
 						onPress={() => handleDayToggle(day.value)}

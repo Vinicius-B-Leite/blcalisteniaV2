@@ -1,7 +1,10 @@
 import { StyleSheet } from "react-native"
 import { ThemeType, radius, spacings } from "@/themes"
 
-export const stylesTheme = (theme: ThemeType) => {
+export const stylesTheme = (theme: ThemeType, fontScale: number) => {
+	// Com a fonte aumentada, a folga dos botões vira espaço para os textos
+	const isFontEnlarged = fontScale > 1
+
 	return StyleSheet.create({
 		container: {
 			flexDirection: "row",
@@ -24,9 +27,11 @@ export const stylesTheme = (theme: ThemeType) => {
 		button: {
 			flexDirection: "row",
 			alignItems: "center",
-			gap: spacings.gap[8],
+			gap: isFontEnlarged ? spacings.gap[4] : spacings.gap[8],
 			height: 48,
-			paddingHorizontal: spacings.padding[16],
+			paddingHorizontal: isFontEnlarged
+				? spacings.padding[8]
+				: spacings.padding[16],
 		},
 		buttonDisabled: {
 			opacity: 0.3,

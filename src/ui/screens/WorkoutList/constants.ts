@@ -2,6 +2,7 @@ const prefix = "workout-list-screen"
 export const WORKOUT_LIST_SCREEN_TEST_IDS = {
 	LOADING_STATE: `${prefix}-loading-state`,
 	WORKOUT_ITEM: `${prefix}-workout-item`,
+	EXERCISE_COUNT: ({ id }: { id: string }) => `${prefix}-exercise-count-${id}`,
 	EMPTY_STATE: `${prefix}-empty-state`,
 	SEARCH_INPUT: `${prefix}-search-input`,
 	NO_SEARCH_RESULTS: `${prefix}-no-search-results`,

@@ -8,7 +8,9 @@ const VISIBLE_ITEMS_COUNT = 2.5
 const IMAGE_ASPECT_RATIO = 1.79
 const HORIZONTAL_SIDES = 2
 
-const ITEM_WIDTH =
+export const SEPARATOR_WIDTH = spacings.gap[8]
+
+export const ITEM_WIDTH =
 	(screenWidth -
 		spacings.padding[20] * HORIZONTAL_SIDES -
 		spacings.padding[16] * HORIZONTAL_SIDES -
@@ -30,8 +32,11 @@ export const stylesTheme = (theme: ThemeType) => {
 		title: {
 			color: theme.content["text-default"],
 		},
-		scrollContainer: {
-			gap: spacings.gap[8],
+		itemSeparator: {
+			width: SEPARATOR_WIDTH,
+		},
+		listHeader: {
+			paddingRight: SEPARATOR_WIDTH,
 		},
 		imageItem: {
 			width: ITEM_WIDTH,
@@ -64,6 +69,7 @@ export const stylesTheme = (theme: ThemeType) => {
 			gap: spacings.gap[4],
 		},
 		addImageText: {
+			flexShrink: 1,
 			color: theme.content["text-variant"],
 		},
 	})

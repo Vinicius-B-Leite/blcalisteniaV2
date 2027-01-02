@@ -6,6 +6,7 @@ import { WorkoutDetail } from "@/screens/WorkoutDetail"
 import { WORKOUT_DETAIL_SCREEN_TEST_IDS } from "@/screens/WorkoutDetail/constants"
 import { defaultExercises as catalog } from "@/constants"
 import { useDatabaseSeed } from "@/infra/database/useDatabaseSeed"
+import { ExerciseModel } from "@/domains/Exercise"
 import { ExerciseRepo } from "@/repos/Exercise"
 import { AuthRepo } from "@/repos/Auth"
 import { WorkoutRepo } from "@/repos/Workout"
@@ -14,7 +15,8 @@ import { searchExercisesMocks } from "../__mocks__/searchExercisesMocks"
 import { queryClient } from "@/infra/services/queryCache/implementations/reactQuery/ReactQueryProvider"
 import { useLocalSearchParams, useRouter } from "expo-router"
 import { PropsWithChildren } from "react"
-import { Image } from "react-native"
+import { Dimensions, Image } from "react-native"
+import { FlashList } from "@shopify/flash-list"
 import { TOAST_ROOT_TEST_ID, TOAST_MESSAGE_TEST_ID } from "@/components/core/Toast"
 
 const mockBack = jest.fn()
@@ -172,6 +174,30 @@ describe("Search Exercises Screen (Integration)", () => {
 		})
 	})
 
+	describe("System font", () => {
+		const window = Dimensions.get("window")
+
+		afterEach(() => jest.mocked(Dimensions.get).mockRestore())
+
+		it.each([
+			{ fontScale: 1, lines: 1 },
+			{ fontScale: 1.3, lines: 2 },
+		])(
+			"should show the exercise name in up to $lines line(s) at $fontScale",
+			async ({ fontScale, lines }) => {
+				jest.spyOn(Dimensions, "get").mockReturnValue({ ...window, fontScale })
+				await seedDefaultAndCustomExercises()
+
+				render(<SearchExercises />)
+
+				const name = await screen.findByTestId(
+					SEARCH_EXERCISES_SCREEN_TEST_IDS.EXERCISE_ITEM_NAME({ id: squat.id }),
+				)
+				expect(name.props.numberOfLines).toBe(lines)
+			},
+		)
+	})
+
 	describe("Text Filter", () => {
 		it("should filter within the unified list by text and restore all items when cleared", async () => {
 			await seedDefaultAndCustomExercises()
@@ -206,6 +232,43 @@ describe("Search Exercises Screen (Integration)", () => {
 			await waitForItemCount(8)
 		})
 
+		it("should keep the search field on screen while a new search loads", async () => {
+			await asTestableRepository(ExerciseRepo).seed(
+				searchExercisesMocks.defaultExercises,
+			)
+			render(<SearchExercises />)
+			await waitForItemCount(5)
+
+			const { getAllExercises } = ExerciseRepo
+			let release = () => {}
+			const released = new Promise<void>((resolve) => {
+				release = resolve
+			})
+			const searchRequest = jest
+				.spyOn(ExerciseRepo, "getAllExercises")
+				.mockImplementationOnce(async (params) => {
+					await released
+					return getAllExercises(params)
+				})
+
+			fireEvent.changeText(
+				screen.getByTestId(SEARCH_EXERCISES_SCREEN_TEST_IDS.SEARCH_INPUT),
+				"Flex",
+			)
+			await waitFor(() => expect(searchRequest).toHaveBeenCalled())
+
+			// Sair da tela fecharia o teclado no meio da digitação
+			expect(
+				screen.getByTestId(SEARCH_EXERCISES_SCREEN_TEST_IDS.SEARCH_INPUT),
+			).toBeTruthy()
+			expect(
+				screen.queryByTestId(SEARCH_EXERCISES_SCREEN_TEST_IDS.LOADING_STATE),
+			).toBeNull()
+
+			await act(async () => release())
+			await waitForItemCount(1)
+		})
+
 		it("should paginate search results when more than 20 items match (busca + paginação > 20)", async () => {
 			const user = await AuthRepo.signInAnonymous({ name: "Test User" })
 			for (let i = 1; i <= 15; i++) {
@@ -225,15 +288,32 @@ describe("Search Exercises Screen (Integration)", () => {
 				})
 			}
 
+			// Fora da busca, e primeiro na lista: some da tela quando o resultado chega
+			const outOfSearch = await ExerciseRepo.createExercise({
+				name: "Agachamento",
+				musclesGroups: ["legs"],
+				bannerUrl: null,
+				userId: null,
+			})
+			const countOutOfSearch = () =>
+				screen.queryAllByTestId(
+					SEARCH_EXERCISES_SCREEN_TEST_IDS.EXERCISE_ITEM_NAME({
+						id: outOfSearch.id,
+					}),
+				).length
+
 			render(<SearchExercises />)
 
 			await waitForItemCount(20)
+			expect(countOutOfSearch()).toBe(1)
 
 			fireEvent.changeText(
 				screen.getByTestId(SEARCH_EXERCISES_SCREEN_TEST_IDS.SEARCH_INPUT),
 				"Pull",
 			)
 
+			// A lista anterior também tem 20: sem esperar a busca, o fim da lista seria o dela
+			await waitFor(() => expect(countOutOfSearch()).toBe(0))
 			await waitForItemCount(20)
 
 			await triggerEndReached()
@@ -935,6 +1015,43 @@ describe("Search Exercises Screen (Integration)", () => {
 		await waitForItemCount(catalog.length)
 	})
 
+	it("should not carry the image state of an exercise to the next one shown in the same card", async () => {
+		const { exercisesByBanner, BROKEN_BANNER_URL } = searchExercisesMocks
+		const [firstExercise] = exercisesByBanner
+		const lastExercise = exercisesByBanner[exercisesByBanner.length - 1]
+		jest.spyOn(Image, "getSize").mockImplementation((uri, onSuccess, onFailure) => {
+			if (uri === BROKEN_BANNER_URL) onFailure?.(new Error("404"))
+			else onSuccess?.(320, 240)
+			return Promise.resolve({ width: 320, height: 240 })
+		})
+		await asTestableRepository(ExerciseRepo).seed(exercisesByBanner)
+
+		render(<SearchExercises />)
+		await waitForItemCount(20)
+		expect(queryExerciseImage(firstExercise.id)).toBeNull()
+
+		recycleCardsOutOfScreen()
+		const firstPageEnd = getExercisesEndOffset()
+		await triggerEndReached()
+		await waitFor(() =>
+			expect(getExercisesEndOffset()).toBeGreaterThan(firstPageEnd),
+		)
+		scrollExercisesTo(getExercisesEndOffset())
+
+		// O card do primeiro exercício saiu da tela e agora mostra outro
+		await waitFor(() => expect(queryToggleButton(firstExercise.id)).toBeNull())
+		await waitFor(() =>
+			expect(queryExerciseImage(lastExercise.id)?.props.source).toEqual({
+				uri: lastExercise.bannerUrl,
+			}),
+		)
+
+		scrollExercisesTo(0)
+
+		await waitFor(() => expect(queryToggleButton(firstExercise.id)).toBeTruthy())
+		expect(queryExerciseImage(firstExercise.id)).toBeNull()
+	})
+
 	describe("error handling", () => {
 		it("should show error toast when deleting an exercise fails (natural error)", async () => {
 			const { created } = await seedCustomExercise()
@@ -1108,12 +1225,43 @@ function pressChip(muscleGroup: string) {
 	)
 }
 
+function queryExerciseImage(id: string) {
+	return screen.queryByTestId(
+		SEARCH_EXERCISES_SCREEN_TEST_IDS.EXERCISE_ITEM_IMAGE({ id }),
+	)
+}
+
+// Nos testes a lista desenha todos os itens (jest.setup.ts). Aqui ela volta a desenhar só os
+// que cabem na tela, como no app, e reaproveita os cards dos outros
+function recycleCardsOutOfScreen() {
+	act(() => {
+		getExercisesRecycler().updateRenderAheadOffset(0)
+	})
+}
+
+function getExercisesRecycler(): NonNullable<
+	FlashList<ExerciseModel>["recyclerlistview_unsafe"]
+> {
+	// A primeira é a dos exercícios; a outra é a dos filtros, dentro do cabeçalho dela
+	const [list] = screen.UNSAFE_getAllByType(FlashList)
+	return list.instance.recyclerlistview_unsafe
+}
+
+function getExercisesEndOffset() {
+	const recycler = getExercisesRecycler()
+	return recycler.getContentDimension().height - recycler.getRenderedSize().height
+}
+
+function scrollExercisesTo(y: number) {
+	fireEvent.scroll(screen.getByTestId(SEARCH_EXERCISES_SCREEN_TEST_IDS.EXERCISE_LIST), {
+		nativeEvent: { contentOffset: { x: 0, y } },
+	})
+}
+
 async function triggerEndReached() {
-	const flatLists = screen.UNSAFE_getAllByType(require("react-native").FlatList)
-	// flatLists[0] is the main exercises FlatList; later ones are inner horizontal lists
-	const mainList = flatLists[0]
+	const list = screen.getByTestId(SEARCH_EXERCISES_SCREEN_TEST_IDS.EXERCISE_LIST)
 	await act(async () => {
-		mainList.props.onEndReached?.()
+		list.props.onEndReached()
 	})
 }
 

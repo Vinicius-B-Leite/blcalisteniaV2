@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router"
 import { Icon } from "../Icon"
 import { Header } from "./HeaderTypes"
-import { Pressable } from "../Pressable"
+import { GO_BACK_SIZE } from "./styles"
 
 export const HeaderGoBack = ({ children }: Header.GoBackProps) => {
 	const router = useRouter()
@@ -18,7 +18,7 @@ export const HeaderGoBack = ({ children }: Header.GoBackProps) => {
 	return (
 		<Icon
 			name={"leftArrow"}
-			size={24}
+			size={GO_BACK_SIZE}
 			onPress={handleGoBack}
 			pressableStyle={{ zIndex: 20 }}
 		/>

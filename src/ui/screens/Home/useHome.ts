@@ -5,7 +5,7 @@ import { useAppTheme } from "@/themes"
 export const useHome = () => {
 	const insets = useSafeAreaInsets()
 	const { theme } = useAppTheme()
-	const { auth, logout } = useAuth()
+	const { logout } = useAuth()
 
 	const handleNotificationsPress = () => {
 		logout()
@@ -16,7 +16,6 @@ export const useHome = () => {
 		states: {
 			insets,
 			theme,
-			userName: auth?.name ?? "Usuário",
 		},
 		refs: {},
 	}

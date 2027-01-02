@@ -11,9 +11,12 @@ export const stylesTheme = (theme: ThemeType) =>
 			marginTop: spacings.margin[8],
 			marginBottom: spacings.margin[16],
 		},
+		scroll: {
+			flex: 1,
+		},
 		content: {
 			gap: spacings.gap[32],
-			flex: 1,
+			paddingBottom: spacings.padding[16],
 		},
 		secondTitle: {
 			marginBottom: spacings.margin[8],

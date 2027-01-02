@@ -1,7 +1,8 @@
 import { Animated, Image, View } from "react-native"
 import { Icon, Pressable, Text } from "@/components/core"
 import { WorkoutSessionModel } from "@/domains/WorkoutSession"
-import { useStyles } from "@/themes"
+import { useAppTheme, useStyles } from "@/themes"
+import { growLines } from "@/themes/utils/growLines"
 import { HISTORY_SCREEN_TEST_IDS } from "../../constants"
 import { ExerciseRow } from "./ExerciseRow"
 import { stylesTheme } from "./styles"
@@ -13,6 +14,7 @@ type SessionCardProps = {
 
 export const SessionCard = ({ session }: SessionCardProps) => {
 	const styles = useStyles(stylesTheme)
+	const { fontScale } = useAppTheme()
 	const { states, actions } = useSessionCard(session)
 
 	return (
@@ -34,7 +36,7 @@ export const SessionCard = ({ session }: SessionCardProps) => {
 				<View style={styles.info}>
 					<Text
 						variant="body-small-bold"
-						numberOfLines={1}
+						numberOfLines={growLines(1, fontScale)}
 						testID={HISTORY_SCREEN_TEST_IDS.SESSION_CARD_TITLE}>
 						{session.workoutTitle}
 					</Text>

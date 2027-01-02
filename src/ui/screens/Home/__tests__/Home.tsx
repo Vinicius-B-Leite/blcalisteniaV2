@@ -13,13 +13,15 @@ import { Router, useFocusEffect, useLocalSearchParams, useRouter } from "expo-ro
 import { HomeScreen } from "../Home"
 import { HOME_SCREEN_TEST_IDS } from "../constants"
 import { homeMocks } from "../__mocks__/homeMocks"
+import { WorkoutDetail } from "../../WorkoutDetail/WorkoutDetail"
+import { WORKOUT_DETAIL_SCREEN_TEST_IDS } from "../../WorkoutDetail/constants"
 import { WorkoutList } from "../../WorkoutList/WorkoutList"
 import { WORKOUT_LIST_SCREEN_TEST_IDS } from "../../WorkoutList/constants"
 import { WorkoutSession } from "../../WorkoutSession/WorkoutSession"
 import { WORKOUT_SESSION_SCREEN_TEST_IDS } from "../../WorkoutSession/constants"
 import { workoutSessionMocks } from "../../WorkoutSession/__mocks__/workoutSessionMocks"
 import { AuthModel } from "@/domains/Auth"
-import { TodayWorkoutModel } from "@/domains/Workout"
+import { TodayWorkoutModel, WorkoutModel } from "@/domains/Workout"
 import { WorkoutSessionModel } from "@/domains/WorkoutSession"
 import { AppError } from "@/errors"
 import { AuthRepo } from "@/repos/Auth"
@@ -27,6 +29,7 @@ import { WorkoutRepo, workoutQueryKeys } from "@/repos/Workout"
 import { WorkoutExerciseRepo } from "@/repos/WorkoutExercise"
 import { WorkoutSessionRepo } from "@/repos/WorkoutSession"
 import { queryClient } from "@/infra/services/queryCache/implementations/reactQuery/ReactQueryProvider"
+import { IconEdit } from "@/components/core/Icon/components/IconEdit"
 import { TOAST_MESSAGE_TEST_ID, TOAST_ROOT_TEST_ID } from "@/components/core/Toast"
 
 // O mock global não tem o foco da tela
@@ -102,6 +105,13 @@ describe("Home Screen (Integration)", () => {
 		jest.useRealTimers()
 	})
 
+	// Sem o nome nem as iniciais, que apareciam antes da saudação
+	it("should greet without the name of the user", async () => {
+		await renderHome("no-workout")
+
+		expect(screen.getByTestId(IDS.HEADER)).toHaveTextContent(/^Olá!/)
+	})
+
 	describe("no workout for today", () => {
 		it("should offer to create a workout when there is none", async () => {
 			await renderHome("no-workout")
@@ -111,7 +121,15 @@ describe("Home Screen (Integration)", () => {
 		})
 
 		it("should offer to create a workout when the existing ones are for other days", async () => {
-			await asTestableRepository(WorkoutRepo).seed([thursdayWorkout])
+			await seedWorkouts(thursdayWorkout)
+
+			await renderHome("no-workout")
+		})
+
+		it("should not offer the workout of another user", async () => {
+			await asTestableRepository(WorkoutRepo).seed([
+				{ ...wednesdayWorkout, userId: "other-user" },
+			])
 
 			await renderHome("no-workout")
 		})
@@ -131,10 +149,7 @@ describe("Home Screen (Integration)", () => {
 
 	describe("workout not started", () => {
 		it("should open the details of the workout of today, even without exercises", async () => {
-			await asTestableRepository(WorkoutRepo).seed([
-				thursdayWorkout,
-				wednesdayWorkout,
-			])
+			await seedWorkouts(thursdayWorkout, wednesdayWorkout)
 
 			await renderHome("not-started")
 
@@ -144,11 +159,7 @@ describe("Home Screen (Integration)", () => {
 		})
 
 		it("should use the last created when there is more than one for today", async () => {
-			await asTestableRepository(WorkoutRepo).seed([
-				wednesdayWorkout,
-				newerWednesdayWorkout,
-				thursdayWorkout,
-			])
+			await seedWorkouts(wednesdayWorkout, newerWednesdayWorkout, thursdayWorkout)
 
 			await renderHome("not-started")
 
@@ -156,10 +167,7 @@ describe("Home Screen (Integration)", () => {
 		})
 
 		it("should find the workout of today beyond the first page of the list", async () => {
-			await asTestableRepository(WorkoutRepo).seed([
-				...otherDaysWorkouts,
-				wednesdayWorkout,
-			])
+			await seedWorkouts(...otherDaysWorkouts, wednesdayWorkout)
 
 			await renderHome("not-started")
 
@@ -169,7 +177,7 @@ describe("Home Screen (Integration)", () => {
 
 	describe("already trained today", () => {
 		it("should show the finished session instead of the workout of today", async () => {
-			await asTestableRepository(WorkoutRepo).seed([wednesdayWorkout])
+			await seedWorkouts(wednesdayWorkout)
 			await seedSessions({})
 
 			await renderHome("finished")
@@ -338,10 +346,7 @@ describe("Home Screen (Integration)", () => {
 
 		it("should keep the day of the data after midnight, until the cache expires", async () => {
 			jest.setSystemTime(new Date("2026-03-11T23:58:00"))
-			await asTestableRepository(WorkoutRepo).seed([
-				wednesdayWorkout,
-				thursdayWorkout,
-			])
+			await seedWorkouts(wednesdayWorkout, thursdayWorkout)
 			await renderHome("not-started")
 
 			jest.setSystemTime(new Date("2026-03-12T00:01:00"))
@@ -420,7 +425,7 @@ describe("Home Screen (Integration)", () => {
 
 		it("should keep the card while it updates", async () => {
 			await renderHome("no-workout")
-			await asTestableRepository(WorkoutRepo).seed([wednesdayWorkout])
+			await seedWorkouts(wednesdayWorkout)
 			const release = holdLoad()
 
 			advanceMinutes(6)
@@ -438,7 +443,7 @@ describe("Home Screen (Integration)", () => {
 
 	describe("error", () => {
 		it("should warn and show no workout when the first load fails", async () => {
-			await asTestableRepository(WorkoutRepo).seed([wednesdayWorkout])
+			await seedWorkouts(wednesdayWorkout)
 			mockLoadFailure()
 
 			await renderHome("no-workout")
@@ -449,7 +454,7 @@ describe("Home Screen (Integration)", () => {
 		})
 
 		it("should try again the next time the screen is opened", async () => {
-			await asTestableRepository(WorkoutRepo).seed([wednesdayWorkout])
+			await seedWorkouts(wednesdayWorkout)
 			mockLoadFailure()
 			await renderHome("no-workout")
 
@@ -460,7 +465,7 @@ describe("Home Screen (Integration)", () => {
 		})
 
 		it("should warn and keep the data when an update fails, then try again", async () => {
-			await asTestableRepository(WorkoutRepo).seed([wednesdayWorkout])
+			await seedWorkouts(wednesdayWorkout)
 			await renderHome("not-started")
 			await seedSessions({})
 			mockLoadFailure()
@@ -504,7 +509,7 @@ describe("Home Screen (Integration)", () => {
 	describe("update", () => {
 		it("should load again when the screen is opened only after 5 minutes", async () => {
 			await renderHome("no-workout")
-			await asTestableRepository(WorkoutRepo).seed([wednesdayWorkout])
+			await seedWorkouts(wednesdayWorkout)
 			spyOnLoad()
 
 			leaveScreen()
@@ -521,7 +526,7 @@ describe("Home Screen (Integration)", () => {
 
 		it("should load again when the app comes back only after 5 minutes", async () => {
 			await renderHome("no-workout")
-			await asTestableRepository(WorkoutRepo).seed([wednesdayWorkout])
+			await seedWorkouts(wednesdayWorkout)
 			spyOnLoad()
 
 			await sendAppToBackgroundFor(4)
@@ -559,7 +564,7 @@ describe("Home Screen (Integration)", () => {
 		})
 
 		it("should stop offering a workout that was deleted", async () => {
-			await asTestableRepository(WorkoutRepo).seed([wednesdayWorkout])
+			await seedWorkouts(wednesdayWorkout)
 			render(
 				<>
 					<HomeScreen />
@@ -577,9 +582,28 @@ describe("Home Screen (Integration)", () => {
 			expect(await screen.findByTestId(getCardId("no-workout"))).toBeTruthy()
 		})
 
+		it("should offer to start a workout just edited to include today", async () => {
+			await seedWorkouts(thursdayWorkout)
+			jest.mocked(useLocalSearchParams).mockReturnValue({
+				workoutId: thursdayWorkout.id,
+			})
+			render(
+				<>
+					<HomeScreen />
+					<WorkoutDetail />
+				</>,
+			)
+			await screen.findByTestId(getCardId("no-workout"))
+
+			await addWednesdayToWorkout()
+
+			expect(await screen.findByTestId(getCardId("not-started"))).toBeTruthy()
+			expectStartsWorkout(thursdayWorkout.id)
+		})
+
 		it("should show the session just finished", async () => {
 			const { workout, singleSetExercise, exercisesWithSets } = workoutSessionMocks
-			await asTestableRepository(WorkoutRepo).seed([workout])
+			await seedWorkouts(workout)
 			await asTestableRepository(WorkoutExerciseRepo).seed([
 				singleSetExercise,
 				exercisesWithSets[0],
@@ -614,6 +638,12 @@ function getOptionId(id: string) {
 async function renderHome(status: TodayWorkoutModel["status"]) {
 	render(<HomeScreen />)
 	await screen.findByTestId(getCardId(status))
+}
+
+async function seedWorkouts(...workouts: Omit<WorkoutModel, "userId">[]) {
+	await asTestableRepository(WorkoutRepo).seed(
+		workouts.map((workout) => ({ ...workout, userId: user.id })),
+	)
 }
 
 async function seedSessions(...sessions: Partial<WorkoutSessionModel>[]) {
@@ -772,6 +802,17 @@ async function createWednesdayWorkout() {
 	// A validação do formulário é assíncrona
 	await waitFor(() => expect(screen.getByText("Criar")).toBeEnabled())
 	fireEvent.press(screen.getByText("Criar"))
+}
+
+// Sem exercícios no treino, o único lápis é o do banner
+async function addWednesdayToWorkout() {
+	await screen.findByTestId(WORKOUT_DETAIL_SCREEN_TEST_IDS.EMPTY_STATE)
+	fireEvent.press(screen.UNSAFE_getByType(IconEdit))
+	await screen.findByPlaceholderText("Treino X")
+	fireEvent.press(screen.getAllByText("Q")[0])
+
+	await waitFor(() => expect(screen.getByText("Confirmar")).toBeEnabled())
+	fireEvent.press(screen.getByText("Confirmar"))
 }
 
 async function finishFirstSetAndLeave(setId: string) {

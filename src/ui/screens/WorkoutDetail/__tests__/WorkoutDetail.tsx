@@ -1,11 +1,14 @@
 import { act, asTestableRepository, fireEvent, render, screen, waitFor } from "@/tests"
 import { WorkoutDetail } from "../WorkoutDetail"
 import { WORKOUT_DETAIL_SCREEN_TEST_IDS } from "../constants"
+import { AuthRepo } from "@/repos/Auth"
 import { WorkoutRepo } from "@/repos/Workout"
 import { WorkoutExerciseRepo } from "@/repos/WorkoutExercise"
 import { ExerciseRepo } from "@/repos/Exercise"
 import { SearchExercises } from "@/screens/SearchExercises"
 import { SEARCH_EXERCISES_SCREEN_TEST_IDS } from "@/screens/SearchExercises/constants"
+import { WorkoutList } from "@/screens/WorkoutList"
+import { WORKOUT_LIST_SCREEN_TEST_IDS } from "@/screens/WorkoutList/constants"
 import { IconX } from "@/components/core/Icon/components/IconX"
 import { workoutDetailMocks } from "../__mocks__/workoutDetailMocks"
 import { queryClient } from "@/infra/services/queryCache/implementations/reactQuery/ReactQueryProvider"
@@ -13,14 +16,18 @@ import { Router, useLocalSearchParams, useRouter } from "expo-router"
 import { useAddWorkoutExerciseContext } from "@/providers/addWorkoutExercise"
 import React, { useEffect, useState } from "react"
 import { AccessibilityInfo, Button, Modal, TouchableWithoutFeedback } from "react-native"
+import { AuthModel } from "@/domains/Auth"
 import { ExerciseModel } from "@/domains/Exercise"
 import { AppError } from "@/errors"
 import { TOAST_ROOT_TEST_ID, TOAST_MESSAGE_TEST_ID } from "@/components/core/Toast"
 
 const IDS = WORKOUT_DETAIL_SCREEN_TEST_IDS
+const DEFAULT_EXERCISE_IMAGE = require("@/assets/imgs/exercise-card-bg.webp")
 const REOPEN_BUTTON_ID = "reopen-workout-detail"
 const [pushUp, benchPress] = workoutDetailMocks.catalog
 const [pushUpInWorkout] = workoutDetailMocks.exercisesWithSets
+
+let user: AuthModel
 
 const mockPush = jest.fn()
 const mockBack = jest.fn()
@@ -39,6 +46,7 @@ describe("Workout Detail Screen (Integration)", () => {
 		await asTestableRepository(WorkoutRepo).clear()
 		await asTestableRepository(WorkoutExerciseRepo).clear()
 		await asTestableRepository(ExerciseRepo).clear()
+		await AuthRepo.logout()
 		queryClient.clear()
 		jest.clearAllMocks()
 		jest.mocked(useRouter).mockReturnValue({
@@ -48,7 +56,10 @@ describe("Workout Detail Screen (Integration)", () => {
 		jest.mocked(useLocalSearchParams).mockReturnValue({
 			workoutId: workoutDetailMocks.workout.id,
 		})
-		await asTestableRepository(WorkoutRepo).seed([workoutDetailMocks.workout])
+		user = await AuthRepo.signInAnonymous({ name: "Test User" })
+		await asTestableRepository(WorkoutRepo).seed([
+			{ ...workoutDetailMocks.workout, userId: user.id },
+		])
 	})
 
 	it("should show loading state on start", () => {
@@ -99,6 +110,80 @@ describe("Workout Detail Screen (Integration)", () => {
 		expect(
 			screen.getByTestId(WORKOUT_DETAIL_SCREEN_TEST_IDS.START_WORKOUT_BUTTON),
 		).toBeTruthy()
+	})
+
+	it("should show the workout type and the muscles in Portuguese", async () => {
+		const exercise = workoutDetailMocks.exerciseWithManyMuscles
+		await asTestableRepository(WorkoutExerciseRepo).seed([exercise])
+
+		render(<WorkoutDetail />)
+
+		const muscles = await screen.findByTestId(
+			IDS.EXERCISE_MUSCLES({ id: exercise.id }),
+		)
+		expect(muscles).toHaveTextContent("Peitoral - Tríceps - Ombros")
+		expect(screen.getAllByTestId(IDS.BANNER_TAG)[0]).toHaveTextContent("Força")
+	})
+
+	it("should show the days in week order and a named edit button", async () => {
+		await asTestableRepository(WorkoutRepo).clear()
+		await asTestableRepository(WorkoutRepo).seed([
+			{ ...workoutDetailMocks.workoutEveryDay, userId: user.id },
+		])
+
+		render(<WorkoutDetail />)
+
+		const [, ...days] = await screen.findAllByTestId(IDS.BANNER_TAG)
+		const weekOrder = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"]
+		expect(days.length).toBe(weekOrder.length)
+		weekOrder.forEach((day, index) => expect(days[index]).toHaveTextContent(day))
+		expect(screen.getByRole("button", { name: "Editar treino" })).toBeTruthy()
+	})
+
+	describe("exercise image", () => {
+		const exercise = workoutDetailMocks.exerciseWithImage
+		const getImage = () => screen.getByTestId(IDS.EXERCISE_IMAGE({ id: exercise.id }))
+
+		it("should show the default image when the exercise has none", async () => {
+			await asTestableRepository(WorkoutExerciseRepo).seed([pushUpInWorkout])
+
+			render(<WorkoutDetail />)
+
+			await screen.findByTestId(IDS.EXERCISE_ITEM)
+			expect(getImage().props.source).toEqual(DEFAULT_EXERCISE_IMAGE)
+		})
+
+		it("should show the exercise image, and the default one after a load error", async () => {
+			await asTestableRepository(WorkoutExerciseRepo).seed([exercise])
+
+			render(<WorkoutDetail />)
+
+			await screen.findByTestId(IDS.EXERCISE_ITEM)
+			expect(getImage().props.source).toEqual({ uri: exercise.bannerUrl })
+
+			fireEvent(getImage(), "error")
+			expect(getImage().props.source).toEqual(DEFAULT_EXERCISE_IMAGE)
+		})
+
+		it("should not keep the load error when the same card receives another image", async () => {
+			const { exerciseWithOtherImage } = workoutDetailMocks
+			await asTestableRepository(WorkoutExerciseRepo).seed([exercise])
+			render(<WorkoutDetail />)
+			await screen.findByTestId(IDS.EXERCISE_ITEM)
+			fireEvent(getImage(), "error")
+
+			await asTestableRepository(WorkoutExerciseRepo).clear()
+			await asTestableRepository(WorkoutExerciseRepo).seed([exerciseWithOtherImage])
+			await act(async () => {
+				await queryClient.invalidateQueries()
+			})
+
+			await waitFor(() => {
+				expect(getImage().props.source).toEqual({
+					uri: exerciseWithOtherImage.bannerUrl,
+				})
+			})
+		})
 	})
 
 	describe("add exercise modal", () => {
@@ -364,6 +449,28 @@ describe("Workout Detail Screen (Integration)", () => {
 					SEARCH_EXERCISES_SCREEN_TEST_IDS.EXERCISE_ITEM_IN_WORKOUT(pushUp),
 				),
 			).toBeTruthy()
+		})
+
+		// Como no app, a lista de treinos continua montada enquanto a pessoa usa os detalhes
+		it("should update the count of the workout list after adding and after removing", async () => {
+			render(
+				<>
+					<WorkoutDetailWithSearch />
+					<WorkoutList />
+				</>,
+			)
+			await waitForExerciseCountLabel("Nenhum exercício")
+
+			await chooseInSearch(pushUp.id)
+			await addExercise()
+			await waitForExerciseCountLabel("1 exercício")
+			await waitForModalToClose()
+
+			const [added] = await WorkoutExerciseRepo.getExercisesWithSetsByWorkout(
+				workoutDetailMocks.workout.id,
+			)
+			await removeExercise(added.workoutExerciseId)
+			await waitForExerciseCountLabel("Nenhum exercício")
 		})
 
 		it("should add again an exercise that was removed", async () => {
@@ -1330,7 +1437,7 @@ async function openAddModal() {
 }
 
 function pressCloseIcon() {
-	fireEvent.press(screen.UNSAFE_getByType(IconX))
+	fireEvent.press(screen.getByRole("button", { name: "Fechar" }))
 }
 
 function pressOutsideModal() {
@@ -1395,6 +1502,14 @@ async function waitForRestError(message: string) {
 async function waitForExerciseCount(count: number) {
 	await waitFor(() =>
 		expect(screen.queryAllByTestId(IDS.EXERCISE_ITEM).length).toBe(count),
+	)
+}
+
+async function waitForExerciseCountLabel(label: string) {
+	const { EXERCISE_COUNT } = WORKOUT_LIST_SCREEN_TEST_IDS
+	const testID = EXERCISE_COUNT(workoutDetailMocks.workout)
+	await waitFor(() =>
+		expect(screen.queryByTestId(testID)?.props.children).toBe(label),
 	)
 }
 

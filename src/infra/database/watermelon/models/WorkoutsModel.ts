@@ -1,6 +1,7 @@
 import { WeekDaysFrequency } from "@/domains/Workout"
-import { Model } from "@nozbe/watermelondb"
-import { date, json, text } from "@nozbe/watermelondb/decorators"
+import { Model, Relation } from "@nozbe/watermelondb"
+import { date, immutableRelation, json, text } from "@nozbe/watermelondb/decorators"
+import UsersModel from "./UsersModel"
 
 export default class WorkoutsModel extends Model {
 	static table = "workouts"
@@ -13,4 +14,6 @@ export default class WorkoutsModel extends Model {
 	weekDaysFrequency!: WeekDaysFrequency[]
 	@date("created_at") createdAt!: Date
 	@date("updated_at") updatedAt!: Date
+
+	@immutableRelation("users", "user_id") user!: Relation<UsersModel>
 }

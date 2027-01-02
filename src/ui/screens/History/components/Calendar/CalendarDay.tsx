@@ -3,7 +3,7 @@ import { Pressable, Text } from "@/components/core"
 import { HistoryDayStatus } from "@/domains/WorkoutSession"
 import { useStyles } from "@/themes"
 import { dateUtils } from "@/utils"
-import { DAY_NUMBER_MAX_FONT_SCALE, HISTORY_SCREEN_TEST_IDS } from "../../constants"
+import { HISTORY_SCREEN_TEST_IDS } from "../../constants"
 import { stylesTheme } from "./styles"
 import { Calendar } from "./types"
 
@@ -51,7 +51,6 @@ export const CalendarDay = ({
 				]}>
 				<Text
 					variant="body-large-regular"
-					maxFontSizeMultiplier={DAY_NUMBER_MAX_FONT_SCALE}
 					style={[
 						isToday && styles.todayText,
 						isDisabled && styles.disabledDayText,

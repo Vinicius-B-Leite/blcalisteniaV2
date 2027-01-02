@@ -6,7 +6,6 @@ export namespace Modal {
 		visible: boolean
 		onClose: () => void
 		isCloseDisabled?: boolean
-		avoidKeyboard?: boolean // sobe com o teclado, para modais com campos perto do fim
 		animationType?: ModalProps["animationType"]
 	}>
 

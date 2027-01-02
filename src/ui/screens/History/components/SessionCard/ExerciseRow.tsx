@@ -1,7 +1,8 @@
 import { View } from "react-native"
 import { Text } from "@/components/core"
 import { isExerciseDone, WorkoutSessionExerciseModel } from "@/domains/WorkoutSession"
-import { useStyles } from "@/themes"
+import { useAppTheme, useStyles } from "@/themes"
+import { growLines } from "@/themes/utils/growLines"
 import { HISTORY_SCREEN_TEST_IDS } from "../../constants"
 import { stylesTheme } from "./styles"
 
@@ -18,6 +19,7 @@ const getSpokenReps = (reps: number[]) => {
 
 export const ExerciseRow = ({ exercise }: ExerciseRowProps) => {
 	const styles = useStyles(stylesTheme)
+	const { fontScale } = useAppTheme()
 	const isDone = isExerciseDone(exercise)
 	const reps = exercise.sets.map((set) => set.reps)
 
@@ -34,7 +36,7 @@ export const ExerciseRow = ({ exercise }: ExerciseRowProps) => {
 			<View style={[styles.dot, isDone ? styles.done : styles.notDone]} />
 			<Text
 				variant="body-small-reg"
-				numberOfLines={1}
+				numberOfLines={growLines(1, fontScale)}
 				style={styles.exerciseName}
 				testID={HISTORY_SCREEN_TEST_IDS.EXERCISE_NAME}>
 				{exercise.name}

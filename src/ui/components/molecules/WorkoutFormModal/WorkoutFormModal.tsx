@@ -4,7 +4,7 @@ import { createStyles } from "./styles"
 import { View } from "react-native"
 import { WeekDaySelector } from "./WeekDaySelector"
 import { WorkoutTypeSelector } from "./WorkoutTypeSelector"
-import { ReactNode } from "react"
+import { ReactNode, useEffect } from "react"
 import { Category } from "src/constants"
 import { Controller, useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -23,7 +23,8 @@ interface WorkoutFormModalProps {
 	onClose: () => void
 	title: string
 	confirmButtonText: string
-	initialValues?: Partial<WorkoutFormValues>
+	// O que está salvo, na edição. Sem ele, o formulário começa vazio
+	initialValues?: WorkoutFormValues
 	onConfirm?: (values: WorkoutFormValues) => void
 	renderHeaderExtra?: ReactNode
 }
@@ -43,19 +44,23 @@ export const WorkoutFormModal = ({
 	const form = useForm<FormSchema>({
 		resolver: zodResolver(schema),
 		mode: "onChange",
-		defaultValues: {
-			name: initialValues?.name ?? "",
-			description: initialValues?.description ?? "",
-			weekDays: initialValues?.weekDays ?? [],
-			type: initialValues?.type,
-		},
+		defaultValues: { name: "", description: "", weekDays: [], type: undefined },
+		// Atualiza o formulário quando o que está salvo muda
+		values: initialValues,
 	})
+
+	// Na edição, o que foi digitado e não confirmado não fica para a próxima abertura
+	const isEditing = !!initialValues
+	useEffect(() => {
+		if (!visible && isEditing) form.reset()
+	}, [visible, isEditing])
 
 	const handleConfirm = form.handleSubmit((formValues) => {
 		const values: WorkoutFormValues = {
 			name: formValues.name,
 			description: formValues.description,
-			weekDays: formValues.weekDays,
+			// Na ordem da semana, e não na ordem dos toques
+			weekDays: [...formValues.weekDays].sort((a, b) => a - b),
 			type: formValues.type,
 		}
 

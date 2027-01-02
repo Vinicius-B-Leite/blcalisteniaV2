@@ -2,10 +2,6 @@ import { HistoryDayStatus } from "@/domains/WorkoutSession"
 
 const prefix = "history-screen"
 
-// Até onde a fonte do sistema pode aumentar o número do dia: maior que isso, ele sai do
-// círculo e a semana passa da altura fixa dela
-export const DAY_NUMBER_MAX_FONT_SCALE = 1.3
-
 type DayParams = { date: string } // no formato 2026-10-23
 
 export const HISTORY_SCREEN_TEST_IDS = {

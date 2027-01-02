@@ -31,7 +31,7 @@
     <span class="day-option">S</span>
   </div>
 </div>`;
-  const banner = fab => `<div class="banner" style="background-image:url(assets/img/banner-1.jpg)">
+  const banner = (fab, days = ['Seg']) => `<div class="banner" style="background-image:url(assets/img/banner-1.jpg)">
   <div class="banner-overlay">
     <div class="col g8">
       <div class="col g4">
@@ -40,10 +40,10 @@
       </div>
       <div class="row g8">
         <span class="tag caption-reg">Força</span>
-        <span class="tag caption-reg">Seg</span>
+${days.map(day => `        <span class="tag caption-reg">${day}</span>`).join('\n')}
       </div>
     </div>${fab ? `
-    <span class="fab-edit pressable">${i('edit', 24)}</span>` : ''}
+    <span class="fab-edit pressable" role="button" aria-label="Editar treino">${i('edit', 24)}</span>` : ''}
   </div>
 </div>`;
   const overlay = body => `<div class="overlay" hidden>
@@ -82,7 +82,7 @@ borderRadius: radius.full,` },
   <Button.Content>Confirmar</Button.Content>
 </Button.Root>` },
 
-    { id: 'header', group: 'Core', name: 'Header', path: BASE + 'core/Header', match: '.header, .header-title, .header > a, .header > .pressable', detail: el => el.matches('.header') ? 'Header.Root' : el.matches('.header-title') ? 'Header.HorizontalCenterTitle' : 'ação ou Header.GoBack', desc: 'Header.Root, Header.GoBack e Header.HorizontalCenterTitle. O título fica centralizado na tela, sem depender dos lados.',
+    { id: 'header', group: 'Core', name: 'Header', path: BASE + 'core/Header', match: '.header, .header-title, .header > a, .header > .pressable', detail: el => el.matches('.header') ? 'Header.Root' : el.matches('.header-title') ? 'Header.HorizontalCenterTitle' : 'ação ou Header.GoBack', desc: 'Header.Root, Header.GoBack e Header.HorizontalCenterTitle. O título fica centralizado na tela, entre os botões: longo, quebra a linha e o header cresce.',
       demos: [
         { title: 'voltar + título', html: `<div class="header">
   <span class="pressable">${i('left-arrow', 24)}</span>
@@ -108,7 +108,7 @@ borderRadius: radius.full,` },
           ? `<span class="fab-edit" style="width:max-content">${i('edit', 24)}</span>`
           : i('edit', 24, { secondary: 'c-variant', error: 'c-error', brand: 'c-brand' }[v]),
       })),
-      props: [['name', 'Icon.Names (veja Ícones)', 'obrigatório'], ['size', 'number', 'obrigatório'], ['variant', '"default" | "secondary" | "error" | "brand" | "onBrand"', '"default"'], ['onPress', '() => void', '—'], ['pressableStyle', 'ViewStyle', '—'], ['testID', 'string', '—']],
+      props: [['name', 'Icon.Names (veja Ícones)', 'obrigatório'], ['size', 'number', 'obrigatório'], ['variant', '"default" | "secondary" | "error" | "brand" | "onBrand"', '"default"'], ['onPress', '() => void', '—'], ['accessibilityLabel', 'string (nome do botão no leitor de tela)', '—'], ['pressableStyle', 'ViewStyle', '—'], ['testID', 'string', '—']],
       rn: `<Icon name="edit" size={24} variant="brand" onPress={onEdit} />` },
 
     { id: 'input', group: 'Core', name: 'Input', path: BASE + 'core/Input', match: '.field, .field label, .field-error, .field-box, .field-box input', detail: el => el.closest('.has-error') ? 'error' : '', desc: 'Input.Root, Label, FieldWrapper, Field e Error, integrado ao React Hook Form. Tocar em qualquer parte foca o campo.',
@@ -123,7 +123,7 @@ borderRadius: radius.full,` },
   <span class="field-error body-small-reg" hidden>Máximo de 10:00</span>
 </div>` },
       ],
-      props: [['name', 'Path<T>', 'obrigatório'], ['control', 'Control<T>', '—'], ['disabled', 'boolean', 'false'], ['variant', '"default" | "focus" | "error"', '"default"'], ['Field', 'TextInputProps', '—'], ['Field.mask', '"mm:ss" (de INPUT_MASKS)', '—']],
+      props: [['name', 'Path<T>', 'obrigatório'], ['control', 'Control<T>', '—'], ['disabled', 'boolean', 'false'], ['variant', '"default" | "focus" | "error"', '"default"'], ['Field', 'TextInputProps', '—'], ['Field.mask', '"mm:ss" (de INPUT_MASKS)', '—'], ['Base', 'TextInputProps (sem visual nem formulário)', 'maxFontSizeMultiplier 1.3']],
       rn: `<Input.Root control={control} name="name">
   <Input.Label>Nome do treino</Input.Label>
   <Input.FieldWrapper>
@@ -131,7 +131,7 @@ borderRadius: radius.full,` },
   </Input.FieldWrapper>
   <Input.Error />
 </Input.Root>`,
-      notes: ['A variante "focus" está em InputVariants.ts, mas o InputRoot só alterna entre a padrão e "error". No app o campo não muda ao focar.', 'mask formata da direita para a esquerda enquanto a pessoa digita (90 → 00:90) e converte ao sair do campo (01:30). Sem mask, o campo não muda.'] },
+      notes: ['A variante "focus" está em InputVariants.ts, mas o InputRoot só alterna entre a padrão e "error". No app o campo não muda ao focar.', 'mask formata da direita para a esquerda enquanto a pessoa digita (90 → 00:90) e converte ao sair do campo (01:30). Sem mask, o campo não muda.', 'Input.Base é o campo puro, só para onde não há React Hook Form, como as repetições da sessão de treino.'] },
 
     { id: 'markdown', group: 'Core', name: 'Markdown', path: BASE + 'core/Markdown', match: '.markdown, .markdown h2, .markdown p, .markdown ul, .markdown ol, .markdown li', desc: 'Texto longo escrito em markdown, como o dos artigos do Blog. É o único lugar do app que conhece a biblioteca de markdown.',
       notes: ['Só trata um nível de subtítulo (##), parágrafo, lista, lista numerada e negrito.'],
@@ -160,7 +160,7 @@ borderRadius: radius.full,` },
       ${btn('Cancelar', ' btn-ghost', ' data-close')}
     </div>`) },
       ],
-      props: [['visible', 'boolean', 'obrigatório'], ['onClose', '() => void', 'obrigatório'], ['isCloseDisabled', 'boolean', 'false'], ['avoidKeyboard', 'boolean', 'false'], ['animationType', 'ModalProps["animationType"]', '—'], ['Title maxFontSizeMultiplier', 'number', '—']],
+      props: [['visible', 'boolean', 'obrigatório'], ['onClose', '() => void', 'obrigatório'], ['isCloseDisabled', 'boolean', 'false'], ['animationType', 'ModalProps["animationType"]', '—'], ['Title maxFontSizeMultiplier', 'number (de font.maxScale)', '1.3']],
       rn: `<Modal.Root visible={visible} onClose={onClose}>
   <Modal.Header />
   <Modal.Title>Excluir treino</Modal.Title>
@@ -168,7 +168,16 @@ borderRadius: radius.full,` },
     {/* conteúdo */}
   </Modal.Content>
 </Modal.Root>`,
-      notes: ['Animação no app: fundo em fade de 300 ms, folha sobe com spring (damping 20, stiffness 90) e fecha em 250 ms. No HTML é uma aproximação.', 'avoidKeyboard faz a folha subir com o teclado, e o que não couber rola. Use quando houver campo perto do fim, como no modal de exercício.'] },
+      notes: ['Animação no app: fundo em fade de 300 ms, folha sobe com spring (damping 20, stiffness 90) e fecha em 250 ms. No HTML é uma aproximação.', 'A folha sobe com o teclado, e o que não couber rola até o campo em uso. Vale para todos os modais, sem ligar nada. Abrir um modal fecha o teclado da tela de trás.'] },
+
+    { id: 'keyboard-aware', group: 'Core', name: 'KeyboardAware', path: BASE + 'core/KeyboardAware', desc: 'Mantém o campo em uso visível com o teclado aberto. Sem visual próprio: já vem no Screen e no Modal, então tela, modal ou campo novo não precisa ligar nada.',
+      props: [['Root bottomSpace', 'number (espaço já vazio embaixo, que o teclado pode cobrir)', '0'], ['Root style', 'ViewStyle', '—'], ['Scroll ...ScrollViewProps', 'contentContainerStyle…', '—']],
+      rn: `<KeyboardAware.Root bottomSpace={insets.bottom}>
+  <KeyboardAware.Scroll>
+    {children}
+  </KeyboardAware.Scroll>
+</KeyboardAware.Root>`,
+      notes: ['Root encolhe o conteúdo para caber acima do teclado, só se o campo em uso estiver dentro dele. Scroll rola até o campo, inclusive ao trocar de campo com o teclado aberto.', 'Em um Screen sem scrollable, o conteúdo precisa poder encolher (flex ou lista). Se for fixo e alto, use scrollable.'] },
 
     { id: 'pressable', group: 'Core', name: 'Pressable', path: BASE + 'core/Pressable', match: '.pressable', desc: 'Toque com animação de escala e opacidade. Clique e segure para ver.',
       demos: [{ title: 'Pressable.Root', html: `<div class="card pressable">
@@ -187,7 +196,8 @@ borderRadius: radius.full,` },
       props: [['scrollable', 'boolean', '—'], ['...ScrollViewProps', 'style, nestedScrollEnabled…', '—'], ['padding lateral', 'fixo', '20'], ['padding topo', 'fixo', 'max(safe area, 20) + 4'], ['padding base', 'fixo', 'max(safe area, 20) + tab bar']],
       rn: `<Screen scrollable>
   {children}
-</Screen>` },
+</Screen>`,
+      notes: ['O conteúdo sobe com o teclado quando o campo em uso está na tela, descontando a tab bar e a área segura, que o teclado cobre.'] },
 
     { id: 'skeleton', group: 'Core', name: 'Skeleton', path: BASE + 'core/Skeleton', match: '.skeleton', desc: 'Placeholder de carregamento com pulso de 800 ms.',
       demos: [
@@ -200,8 +210,9 @@ borderRadius: radius.full,` },
     { id: 'text', group: 'Core', name: 'Text', path: BASE + 'core/Text', match: '.heading, .title, .title-large-bold, .title-small-bold, .title-small-reg, .body-large-bold, .body-large-regular, .body-small-bold, .body-small-reg, .caption-reg, .display-large-bold, .display-small-bold', detail: el => [...el.classList].find(c => /^(heading|title|body|caption|display)/.test(c)), desc: 'Todo texto do app usa uma destas variantes. A cor padrão é text-default.',
       demos: [['heading', '24/32 bold'], ['title', '22/28 bold'], ['title-large-bold', '18/24 bold'], ['title-small-bold', '14/24 bold'], ['title-small-reg', '16/24'], ['body-large-bold', '14/20 bold'], ['body-large-regular', '14/20'], ['body-small-bold', '12/16 bold'], ['body-small-reg', '12/16'], ['caption-reg', '10/14'], ['display-large-bold', '72/80 bold'], ['display-small-bold', '48/56 bold']]
         .map(([v, spec]) => ({ title: `${v} · ${spec}`, html: `<p class="${v}">${v.startsWith('display') ? '00:42' : 'Treine com o peso do corpo'}</p>` })),
-      props: [['variant', 'Text.VariantsKeys', 'obrigatório'], ['...RNTextProps', 'style, numberOfLines…', '—']],
-      rn: `<Text variant="title-large-bold">Meus treinos</Text>` },
+      props: [['variant', 'Text.VariantsKeys', 'obrigatório'], ['maxFontSizeMultiplier', 'number (de font.maxScale)', '1.3, ou o do texto em volta'], ['...RNTextProps', 'style, numberOfLines…', '—']],
+      rn: `<Text variant="title-large-bold">Meus treinos</Text>`,
+      notes: ['A fonte do sistema aumenta os textos até 1,3 (font.maxScale.default). Só o conteúdo da sessão de treino vai até 2 (font.maxScale.sessionContent).'] },
 
     { id: 'toast', group: 'Core', name: 'Toast', path: BASE + 'core/Toast', match: '.toast-wrap, .toast, .toast span', detail: el => (el.className.match(/toast-(success|error|warning)/) || [])[1] || '', desc: 'Aviso temporário que sobe do rodapé. É chamado por código: Toast.show() e Toast.hide(). Toast.Root fica na raiz do app.',
       demos: [
@@ -239,8 +250,8 @@ Toast.show({ variant: "error", message: "Não foi possível salvar" })`,
 </Tabs>`,
       notes: ['A barra flutua sobre a tela. Quem rola por baixo dela soma getTabBarSpace(insets) ao fim do conteúdo, como o Histórico.'] },
 
-    { id: 'workout-banner-card', group: 'Molecules', name: 'WorkoutBannerCard', path: BASE + 'molecules/WorkoutBannerCard', match: '.banner, .banner-overlay, .banner p, .banner .tag, .banner .fab-edit', detail: el => el.matches('.fab-edit') ? 'EditButton' : el.matches('.tag') ? 'Tag' : el.matches('p') ? 'Title / Subtitle' : '', desc: 'Card com imagem de fundo: Root, Content, TextContainer, Title, Subtitle, Tags, Tag e EditButton. Altura de 30% da tela.',
-      demos: [{ title: 'com botão de editar', html: banner(true) }, { title: 'sem botão', html: banner(false) }],
+    { id: 'workout-banner-card', group: 'Molecules', name: 'WorkoutBannerCard', path: BASE + 'molecules/WorkoutBannerCard', match: '.banner, .banner-overlay, .banner p, .banner .tag, .banner .fab-edit', detail: el => el.matches('.fab-edit') ? 'EditButton' : el.matches('.tag') ? 'Tag' : el.matches('p') ? 'Title / Subtitle' : '', desc: 'Card com imagem de fundo: Root, Content, TextContainer, Title, Subtitle, Tags, Tag e EditButton. Altura mínima de 30% da tela: cresce quando o conteúdo não cabe. Título e descrição vão até 2 linhas, e as etiquetas quebram de linha sem empurrar o botão.',
+      demos: [{ title: 'com botão de editar', html: banner(true) }, { title: 'todos os dias da semana', html: banner(true, ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']) }, { title: 'sem botão', html: banner(false) }],
       props: [['variant', '"default"', '"default"'], ['imageUrl', 'ImageSourcePropType', 'workout-banner-1.webp'], ['onPress', '() => void', '— (com ele vira tocável)'], ['EditButton onPress', '() => void', '—']],
       rn: `<WorkoutBannerCard.Root imageUrl={image} onPress={onOpen}>
   <WorkoutBannerCard.Content>

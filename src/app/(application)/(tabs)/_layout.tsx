@@ -1,11 +1,14 @@
 import { Tabs } from "expo-router"
-import { TabBar } from "@/components/molecules"
+import { TabBar, TAB_BAR_RESERVED_HEIGHT } from "@/components/molecules"
 
 const TabLayout = () => {
 	return (
 		<Tabs
 			tabBar={(props) => <TabBar {...props} />}
-			screenOptions={{ headerShown: false }}>
+			screenOptions={{
+				headerShown: false,
+				tabBarStyle: { height: TAB_BAR_RESERVED_HEIGHT },
+			}}>
 			<Tabs.Screen name="home" />
 			<Tabs.Screen name="workout" />
 			<Tabs.Screen name="history" />

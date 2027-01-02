@@ -1,9 +1,9 @@
 import { View } from "react-native"
 import { Modal, Button, Text } from "@/components/core"
-import { useStyles } from "@/themes"
+import { font, useStyles } from "@/themes"
 import { stylesTheme } from "./styles"
 import { FinishSessionModalProps } from "./types"
-import { MAX_FONT_SCALE, WORKOUT_SESSION_SCREEN_TEST_IDS } from "../../constants"
+import { WORKOUT_SESSION_SCREEN_TEST_IDS } from "../../constants"
 
 export const FinishSessionModal = ({
 	visible,
@@ -19,7 +19,7 @@ export const FinishSessionModal = ({
 		<Modal.Root visible={visible} isCloseDisabled={isSaving} onClose={onClose}>
 			<Modal.Header />
 
-			<Modal.Title maxFontSizeMultiplier={MAX_FONT_SCALE.content}>
+			<Modal.Title maxFontSizeMultiplier={font.maxScale.sessionContent}>
 				Treino concluído!
 			</Modal.Title>
 
@@ -29,7 +29,7 @@ export const FinishSessionModal = ({
 				<Text
 					style={styles.message}
 					variant="body-small-reg"
-					maxFontSizeMultiplier={MAX_FONT_SCALE.content}>
+					maxFontSizeMultiplier={font.maxScale.sessionContent}>
 					Você fez todas as séries. Finalize para salvar o treino.
 				</Text>
 
@@ -40,7 +40,7 @@ export const FinishSessionModal = ({
 						variant="body-small-bold"
 						accessibilityRole="alert"
 						accessibilityLiveRegion="polite"
-						maxFontSizeMultiplier={MAX_FONT_SCALE.content}
+						maxFontSizeMultiplier={font.maxScale.sessionContent}
 						testID={WORKOUT_SESSION_SCREEN_TEST_IDS.FINISH_ERROR}>
 						Erro ao salvar. Tente de novo.
 					</Text>
@@ -53,7 +53,7 @@ export const FinishSessionModal = ({
 						testID={WORKOUT_SESSION_SCREEN_TEST_IDS.FINISH_BUTTON}>
 						<Button.Content
 							style={styles.buttonText}
-							maxFontSizeMultiplier={MAX_FONT_SCALE.content}>
+							maxFontSizeMultiplier={font.maxScale.sessionContent}>
 							Finalizar treino
 						</Button.Content>
 					</Button.Root>
@@ -68,7 +68,7 @@ export const FinishSessionModal = ({
 							}>
 							<Button.Content
 								style={styles.buttonText}
-								maxFontSizeMultiplier={MAX_FONT_SCALE.content}>
+								maxFontSizeMultiplier={font.maxScale.sessionContent}>
 								Finalizar sem salvar
 							</Button.Content>
 						</Button.Root>

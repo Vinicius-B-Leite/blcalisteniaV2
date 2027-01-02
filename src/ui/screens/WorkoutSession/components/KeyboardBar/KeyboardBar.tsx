@@ -2,7 +2,7 @@ import { View } from "react-native"
 import { Button, Text } from "@/components/core"
 import { useStyles } from "@/themes"
 import { stylesTheme } from "./styles"
-import { MAX_FONT_SCALE, WORKOUT_SESSION_SCREEN_TEST_IDS } from "../../constants"
+import { WORKOUT_SESSION_SCREEN_TEST_IDS } from "../../constants"
 
 type KeyboardBarProps = {
 	restTime?: string
@@ -19,7 +19,6 @@ export const KeyboardBar = ({ restTime, onDone }: KeyboardBarProps) => {
 			testID={WORKOUT_SESSION_SCREEN_TEST_IDS.KEYBOARD_BAR}>
 			<Text
 				variant="body-large-bold"
-				maxFontSizeMultiplier={MAX_FONT_SCALE.controls}
 				style={styles.brandText}
 				testID={WORKOUT_SESSION_SCREEN_TEST_IDS.KEYBOARD_BAR_REST}>
 				{restTime ? `Descanso ${restTime}` : ""}
@@ -29,10 +28,7 @@ export const KeyboardBar = ({ restTime, onDone }: KeyboardBarProps) => {
 				onPress={onDone}
 				style={styles.button}
 				testID={WORKOUT_SESSION_SCREEN_TEST_IDS.KEYBOARD_BAR_DONE_BUTTON}>
-				<Text
-					variant="title-small-bold"
-					maxFontSizeMultiplier={MAX_FONT_SCALE.controls}
-					style={styles.brandText}>
+				<Text variant="title-small-bold" style={styles.brandText}>
 					Concluir
 				</Text>
 			</Button.Root>

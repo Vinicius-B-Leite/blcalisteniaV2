@@ -3,7 +3,7 @@ import { Icon, Pressable, Text } from "@/components/core"
 import { useStyles } from "@/themes"
 import { stylesTheme } from "./styles"
 import { ExerciseSwitcherProps } from "./types"
-import { MAX_FONT_SCALE, WORKOUT_SESSION_SCREEN_TEST_IDS } from "../../constants"
+import { WORKOUT_SESSION_SCREEN_TEST_IDS } from "../../constants"
 
 export const ExerciseSwitcher = ({
 	activeIndex,
@@ -32,7 +32,6 @@ export const ExerciseSwitcher = ({
 					<Text
 						variant="title-small-bold"
 						numberOfLines={1}
-						maxFontSizeMultiplier={MAX_FONT_SCALE.controls}
 						style={styles.buttonText}>
 						Anterior
 					</Text>
@@ -41,7 +40,6 @@ export const ExerciseSwitcher = ({
 
 			<Text
 				variant="body-small-bold"
-				maxFontSizeMultiplier={MAX_FONT_SCALE.controls}
 				style={styles.position}
 				accessibilityLiveRegion="polite"
 				testID={WORKOUT_SESSION_SCREEN_TEST_IDS.EXERCISE_POSITION}>
@@ -59,7 +57,6 @@ export const ExerciseSwitcher = ({
 					<Text
 						variant="title-small-bold"
 						numberOfLines={1}
-						maxFontSizeMultiplier={MAX_FONT_SCALE.controls}
 						style={styles.buttonText}>
 						Próximo
 					</Text>

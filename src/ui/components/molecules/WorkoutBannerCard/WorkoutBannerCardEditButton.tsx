@@ -7,7 +7,11 @@ export const WorkoutBannerCardEditButton = ({
 }: WorkoutBannerCard.EditButtonProps) => {
 	const { variant } = useWorkoutBannerCardContext()
 	return (
-		<Pressable.Root onPress={onPress} {...variant.editButton}>
+		<Pressable.Root
+			onPress={onPress}
+			accessibilityRole="button"
+			accessibilityLabel="Editar treino"
+			{...variant.editButton}>
 			<Icon name="edit" size={24} />
 		</Pressable.Root>
 	)

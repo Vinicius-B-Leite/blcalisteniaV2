@@ -17,7 +17,6 @@ import { WorkoutSessionModel } from "@/domains/WorkoutSession"
 import { AuthRepo } from "@/repos/Auth"
 import { AuthModel } from "@/domains/Auth"
 import { AppError } from "@/errors"
-import { IconX } from "@/components/core/Icon/components/IconX"
 import { workoutSessionMocks } from "../__mocks__/workoutSessionMocks"
 import { queryClient } from "@/infra/services/queryCache/implementations/reactQuery/ReactQueryProvider"
 import { Router, useLocalSearchParams, useRouter } from "expo-router"
@@ -26,6 +25,7 @@ import { TOAST_ROOT_TEST_ID, TOAST_MESSAGE_TEST_ID } from "@/components/core/Toa
 import {
 	Dimensions,
 	Keyboard,
+	KeyboardAvoidingView,
 	Modal as RNModal,
 	TextProps,
 	TouchableWithoutFeedback,
@@ -95,8 +95,8 @@ describe("Workout Session Screen (Integration)", () => {
 		jest.mocked(useLocalSearchParams).mockReturnValue({
 			workoutId: workoutSessionMocks.workout.id,
 		})
-		await asTestableRepository(WorkoutRepo).seed([workoutSessionMocks.workout])
 		user = await AuthRepo.signInAnonymous({ name: "Test User" })
+		await seedWorkout(workoutSessionMocks.workout)
 	})
 
 	// 1 — Loading state ao iniciar
@@ -414,7 +414,7 @@ describe("Workout Session Screen (Integration)", () => {
 
 		it.each([
 			["the button", () => press(IDS.SUGGESTED_REPS_CLOSE_BUTTON)],
-			["the X", () => fireEvent.press(screen.UNSAFE_getByType(IconX))],
+			["the X", () => pressCloseIcon()],
 			["a tap outside", () => pressOutsideModal()],
 			["the Android back", () => requestCloseModal()],
 		])("should close with %s", async (_, close) => {
@@ -642,6 +642,9 @@ describe("Workout Session Screen (Integration)", () => {
 
 			expectFontScaleLimit(IDS.EXERCISE_PAGE({ id: singleSetExercise.id }), 2)
 			expectFontScaleLimit(IDS.SET_ITEM, 2)
+			;[IDS.EXERCISE_NAME, IDS.SET_ITEM_REPS].forEach((testID) => {
+				expect(screen.getByTestId(testID).props.maxFontSizeMultiplier).toBe(2)
+			})
 			expect(getInput("set-single-1").props.maxFontSizeMultiplier).toBe(2)
 		})
 	})
@@ -712,6 +715,14 @@ describe("Workout Session Screen (Integration)", () => {
 		afterEach(() => {
 			jest.mocked(Keyboard.dismiss).mockRestore()
 			jest.useRealTimers()
+		})
+
+		// O Screen já sobe o conteúdo: outra área aqui dentro subiria a barra duas vezes
+		it("should leave the space of the keyboard to the screen", async () => {
+			await seedAndRender([pushUp])
+			focusInput("set-1")
+
+			expect(screen.UNSAFE_getAllByType(KeyboardAvoidingView).length).toBe(1)
 		})
 
 		it("should close the keyboard, without completing the set, when swiping to another exercise", async () => {
@@ -1748,7 +1759,11 @@ describe("Workout Session Screen (Integration)", () => {
 			await saveAndExit()
 			const savedBefore = JSON.stringify(await getSavedSessions())
 
-			await WorkoutRepo.updateWorkout({ ...workout, title: "Outro nome" })
+			await WorkoutRepo.updateWorkout({
+				...workout,
+				userId: user.id,
+				title: "Outro nome",
+			})
 			await WorkoutExerciseRepo.updateExerciseSets(pushUp.id, [{ reps: 1, rest: 1 }])
 			await WorkoutExerciseRepo.removeExercise(benchPress.id)
 			await WorkoutRepo.deleteWorkout(workout.id)
@@ -2034,6 +2049,10 @@ function requestCloseModal() {
 	act(() => openModal?.props.onRequestClose())
 }
 
+function pressCloseIcon() {
+	fireEvent.press(screen.getByRole("button", { name: "Fechar" }))
+}
+
 function pressOutsideModal() {
 	fireEvent.press(screen.UNSAFE_getAllByType(TouchableWithoutFeedback)[0])
 }
@@ -2065,9 +2084,9 @@ async function finish() {
 	await waitForGoBack()
 }
 
-async function seedWorkout(newWorkout: WorkoutModel) {
+async function seedWorkout(newWorkout: Omit<WorkoutModel, "userId">) {
 	await asTestableRepository(WorkoutRepo).clear()
-	await asTestableRepository(WorkoutRepo).seed([newWorkout])
+	await asTestableRepository(WorkoutRepo).seed([{ ...newWorkout, userId: user.id }])
 }
 
 function getSavedSessions() {

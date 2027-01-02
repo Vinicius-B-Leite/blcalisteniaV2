@@ -1,4 +1,4 @@
-import { PropsWithChildren, RefObject } from "react"
+import { PropsWithChildren, RefAttributes, RefObject } from "react"
 import {
 	StyleProp,
 	TextInput,
@@ -46,6 +46,8 @@ export namespace Input {
 		format: (text: string) => string // a cada número digitado
 		normalize: (text: string) => string // ao sair do campo
 	}
+
+	export type BaseProps = TextInputProps & RefAttributes<TextInput>
 
 	export type FieldProps = TextInputProps & {
 		mask?: Mask

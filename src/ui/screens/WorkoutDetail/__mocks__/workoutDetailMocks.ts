@@ -2,13 +2,20 @@ import { WorkoutModel } from "@/domains/Workout"
 import { ExerciseModel } from "@/domains/Exercise"
 import { WorkoutExerciseSetModel } from "@/domains/WorkoutExerciseSet"
 
-const workout: WorkoutModel = {
+// O `userId` vem do login
+const workout: Omit<WorkoutModel, "userId"> = {
 	id: "workout-1",
 	title: "Treino de Força",
 	category: "strength",
 	imageUrl: "",
 	description: "Treino para ganho de força",
 	weekDaysFrequency: [1, 3],
+}
+
+// Os dias ficam gravados na ordem em que foram marcados no formulário
+const workoutEveryDay: Omit<WorkoutModel, "userId"> = {
+	...workout,
+	weekDaysFrequency: [3, 6, 0, 5, 1, 4, 2],
 }
 
 // Denormalized data for InMemory testing.
@@ -94,6 +101,21 @@ const exerciseWithDecimalRest = {
 	sets: [{ id: "set-1", workoutExerciseId: "we-1", reps: 10, rest: 90.5 }],
 }
 
+const exerciseWithManyMuscles = {
+	...exercisesWithSets[0],
+	musclesGroups: ["chest", "triceps", "shoulders"],
+} satisfies ExerciseModel
+
+const exerciseWithImage = {
+	...exercisesWithSets[0],
+	bannerUrl: "https://blcalistenia.test/flexao.jpg",
+}
+
+const exerciseWithOtherImage = {
+	...exerciseWithImage,
+	bannerUrl: "https://blcalistenia.test/supino.jpg",
+}
+
 const catalog: ExerciseModel[] = [
 	{
 		id: "exercise-1",
@@ -113,11 +135,15 @@ const catalog: ExerciseModel[] = [
 
 export const workoutDetailMocks = {
 	workout,
+	workoutEveryDay,
 	exercises,
 	exercisesWithSets,
 	duplicatedExercise,
 	exerciseWithOldGoal,
 	exerciseWithOldRest,
 	exerciseWithDecimalRest,
+	exerciseWithManyMuscles,
+	exerciseWithImage,
+	exerciseWithOtherImage,
 	catalog,
 }

@@ -1,4 +1,5 @@
-import { FlatList, View } from "react-native"
+import { View } from "react-native"
+import { FlashList } from "@shopify/flash-list"
 import { Screen, Header, Button } from "@/components/core"
 import {
 	ExerciseCard,
@@ -7,12 +8,21 @@ import {
 	LoadingState,
 	DeleteExerciseModal,
 } from "./components"
-import { useAppTheme } from "@/themes"
+import { useAppTheme, useStyles } from "@/themes"
 import { stylesTheme } from "./styles"
 import { useWorkoutDetail } from "./useWorkoutDetail"
 import { WorkoutBannerCard, WorkoutFormModal } from "@/components/molecules"
+import { CATEGORY_LABELS } from "@/constants"
 import { workoutUtils, workoutBannerUtils } from "@/utils"
 import { WORKOUT_DETAIL_SCREEN_TEST_IDS } from "./constants"
+
+// Altura do card (58) e do separador (8)
+const ESTIMATED_ITEM_SIZE = 66
+
+const ItemSeparator = () => {
+	const styles = useStyles(stylesTheme)
+	return <View style={styles.separator} />
+}
 
 export const WorkoutDetail = () => {
 	const { theme } = useAppTheme()
@@ -45,10 +55,11 @@ export const WorkoutDetail = () => {
 				</Header.HorizontalCenterTitle>
 			</Header.Root>
 
-			<FlatList
+			<FlashList
 				testID={WORKOUT_DETAIL_SCREEN_TEST_IDS.EXERCISE_LIST}
 				data={state.exercises}
 				keyExtractor={(item) => item.workoutExerciseId}
+				estimatedItemSize={ESTIMATED_ITEM_SIZE}
 				showsVerticalScrollIndicator={false}
 				ListHeaderComponentStyle={styles.listHeader}
 				ListHeaderComponent={
@@ -65,11 +76,14 @@ export const WorkoutDetail = () => {
 								</WorkoutBannerCard.Subtitle>
 							</WorkoutBannerCard.TextContainer>
 							<WorkoutBannerCard.Tags>
-								<WorkoutBannerCard.Tag>
-									{state.workout.category}
+								<WorkoutBannerCard.Tag
+									testID={WORKOUT_DETAIL_SCREEN_TEST_IDS.BANNER_TAG}>
+									{CATEGORY_LABELS[state.workout.category]}
 								</WorkoutBannerCard.Tag>
 								{weekDayLabels.map((label, index) => (
-									<WorkoutBannerCard.Tag key={index}>
+									<WorkoutBannerCard.Tag
+										key={index}
+										testID={WORKOUT_DETAIL_SCREEN_TEST_IDS.BANNER_TAG}>
 										{label}
 									</WorkoutBannerCard.Tag>
 								))}
@@ -78,7 +92,7 @@ export const WorkoutDetail = () => {
 						<WorkoutBannerCard.EditButton onPress={actions.handleEditPress} />
 					</WorkoutBannerCard.Root>
 				}
-				ItemSeparatorComponent={() => <View style={styles.separator} />}
+				ItemSeparatorComponent={ItemSeparator}
 				renderItem={({ item }) => (
 					<ExerciseCard
 						id={item.workoutExerciseId}
@@ -137,6 +151,8 @@ export const WorkoutDetail = () => {
 				confirmButtonText="Confirmar"
 				onClose={actions.handleCloseEditWorkoutModal}
 				visible={state.isCreateWorkoutModalVisible}
+				initialValues={state.workoutFormValues}
+				onConfirm={actions.handleConfirmEditWorkout}
 				renderHeaderExtra={
 					<Button.Root
 						variant="link"

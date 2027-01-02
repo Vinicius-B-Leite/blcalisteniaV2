@@ -21,7 +21,7 @@ const getWeekDayLabels = (days: WeekDaysFrequency[]): string[] => {
 	if (!days || days.length === 0) {
 		return []
 	}
-	return days.map(getWeekDayLabel)
+	return [...days].sort((a, b) => a - b).map(getWeekDayLabel)
 }
 
 export const workoutUtils = {

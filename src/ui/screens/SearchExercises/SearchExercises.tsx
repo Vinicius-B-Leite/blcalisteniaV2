@@ -1,4 +1,5 @@
-import { View, ScrollView, FlatList, ActivityIndicator } from "react-native"
+import { View, ScrollView, ActivityIndicator } from "react-native"
+import { FlashList } from "@shopify/flash-list"
 import { Screen, Header, Button, Skeleton, Text } from "@/components/core"
 import { useStyles } from "@/themes"
 import { stylesTheme } from "./styles"
@@ -11,6 +12,15 @@ import {
 } from "./components"
 import { DeleteExerciseModal } from "./components/ExerciseCard/components/DeleteExerciseModal"
 import { SEARCH_EXERCISES_SCREEN_TEST_IDS } from "./constants"
+
+// Altura do card sem imagem (56) e do separador (8). Com imagem são 76, mas entre dois
+// valores a FlashList recomenda o menor
+const ESTIMATED_ITEM_SIZE = 64
+
+const ItemSeparator = () => {
+	const styles = useStyles(stylesTheme)
+	return <View style={styles.itemSeparator} />
+}
 
 export const SearchExercises = () => {
 	const { states, actions, form } = useSearchExercises()
@@ -35,8 +45,15 @@ export const SearchExercises = () => {
 					))}
 				</ScrollView>
 			) : (
-				<FlatList
+				<FlashList
+					testID={SEARCH_EXERCISES_SCREEN_TEST_IDS.EXERCISE_LIST}
 					data={states.exercises}
+					extraData={states.cardsExtraData}
+					estimatedItemSize={ESTIMATED_ITEM_SIZE}
+					ItemSeparatorComponent={ItemSeparator}
+					keyboardShouldPersistTaps="handled"
+					keyboardDismissMode="on-drag"
+					ListHeaderComponentStyle={styles.listHeader}
 					ListHeaderComponent={
 						<>
 							<SearchBar control={form.control} />
@@ -71,8 +88,7 @@ export const SearchExercises = () => {
 						/>
 					)}
 					keyExtractor={(item) => item.id}
-					initialNumToRender={25}
-					contentContainerStyle={[styles.content, styles.exercisesSection]}
+					contentContainerStyle={styles.listContent}
 					onEndReached={actions.onEndReached}
 					onEndReachedThreshold={0.3}
 					ListEmptyComponent={
@@ -91,6 +107,7 @@ export const SearchExercises = () => {
 					ListFooterComponent={
 						states.isFetchingNextPage ? (
 							<ActivityIndicator
+								style={styles.nextPageLoader}
 								testID={
 									SEARCH_EXERCISES_SCREEN_TEST_IDS.LOADING_NEXT_PAGE
 								}

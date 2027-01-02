@@ -2,7 +2,7 @@ import { ScrollView, View } from "react-native"
 import { Icon, Pressable, Text } from "@/components/core"
 import { useStyles } from "@/themes"
 import { dateUtils } from "@/utils"
-import { DAY_NUMBER_MAX_FONT_SCALE, HISTORY_SCREEN_TEST_IDS } from "../../constants"
+import { HISTORY_SCREEN_TEST_IDS } from "../../constants"
 import { CalendarMonth } from "./CalendarMonth"
 import { stylesTheme, WEEK_HEIGHT } from "./styles"
 import { Calendar as CalendarTypes } from "./types"
@@ -58,11 +58,7 @@ export const Calendar = ({
 				accessibilityElementsHidden
 				importantForAccessibility="no-hide-descendants">
 				{WEEK_DAYS.map((weekDay, index) => (
-					<Text
-						key={index}
-						variant="body-small-reg"
-						maxFontSizeMultiplier={DAY_NUMBER_MAX_FONT_SCALE}
-						style={styles.weekDay}>
+					<Text key={index} variant="body-small-reg" style={styles.weekDay}>
 						{weekDay}
 					</Text>
 				))}

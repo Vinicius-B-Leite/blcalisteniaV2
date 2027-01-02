@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { useRouter, useLocalSearchParams } from "expo-router"
-import { useGetWorkoutById } from "@/domains/Workout"
+import { WorkoutFormValues } from "@/components/molecules"
+import { useGetWorkoutById, useUpdateWorkout } from "@/domains/Workout"
 import {
 	useGetExercisesByWorkout,
 	useGetExercisesWithSetsByWorkout,
@@ -36,6 +37,14 @@ export const useWorkoutDetail = () => {
 	const { currentWorkoutExercises } = useAddWorkoutExerciseContext()
 	const { execute: removeExercise, isLoading: isRemoveLoading } =
 		useRemoveWorkoutExercise()
+	const { execute: updateWorkout } = useUpdateWorkout()
+
+	const workoutFormValues: WorkoutFormValues | undefined = workout && {
+		name: workout.title,
+		description: workout.description,
+		type: workout.category,
+		weekDays: workout.weekDaysFrequency,
+	}
 
 	const handleEditPress = () => {
 		handleOpenEditWorkoutModal()
@@ -112,6 +121,20 @@ export const useWorkoutDetail = () => {
 		setIsCreateWorkoutModalVisible(true)
 	}
 
+	const handleConfirmEditWorkout = async (values: WorkoutFormValues) => {
+		try {
+			await updateWorkout({
+				id: workoutId,
+				title: values.name,
+				description: values.description,
+				category: values.type,
+				weekDaysFrequency: values.weekDays,
+			})
+		} catch {
+			// Error handled via useUpdateWorkout onError callback
+		}
+	}
+
 	const handleOpenAddExerciseModalWhenGoBackFromSearchExercises = () => {
 		if (currentWorkoutExercises) {
 			setIsAddExerciseModalVisible(true)
@@ -136,6 +159,7 @@ export const useWorkoutDetail = () => {
 			handleNavigateToChangeImage,
 			handleCloseEditWorkoutModal,
 			handleOpenEditWorkoutModal,
+			handleConfirmEditWorkout,
 		},
 		state: {
 			isAddExerciseModalVisible,
@@ -144,6 +168,7 @@ export const useWorkoutDetail = () => {
 			deleteModal,
 			isRemoveLoading,
 			workout,
+			workoutFormValues,
 			isLoading: isLoading || isExercisesLoading || isExercisesWithSetsLoading,
 			exercises: exercisesWithSets,
 		},

@@ -1,4 +1,5 @@
-import { FlatList } from "react-native"
+import { View } from "react-native"
+import { FlashList } from "@shopify/flash-list"
 import { useStyles } from "@/themes"
 import { stylesTheme } from "./styles"
 import { CategoryFilter as CategoryFilterTypes } from "./types"
@@ -6,6 +7,14 @@ import { CategoryChip } from "./CategoryChip"
 import { MUSCLES_GROUPS_ARRAY } from "@/constants"
 import { Pressable, Text } from "@/components/core"
 import { SEARCH_EXERCISES_SCREEN_TEST_IDS } from "../../constants"
+
+// Largura média do chip (63) e do separador (8)
+const ESTIMATED_ITEM_SIZE = 71
+
+function ItemSeparator() {
+	const styles = useStyles(stylesTheme)
+	return <View style={styles.itemSeparator} />
+}
 
 export function CategoryFilter({
 	selectedCategory,
@@ -16,8 +25,12 @@ export function CategoryFilter({
 	const styles = useStyles(stylesTheme)
 
 	return (
-		<FlatList
+		<FlashList
 			data={MUSCLES_GROUPS_ARRAY}
+			extraData={selectedCategory}
+			estimatedItemSize={ESTIMATED_ITEM_SIZE}
+			ItemSeparatorComponent={ItemSeparator}
+			ListHeaderComponentStyle={styles.listHeader}
 			ListHeaderComponent={
 				<Pressable.Root
 					onPress={onToggleOnlyCustom}
@@ -40,7 +53,7 @@ export function CategoryFilter({
 			keyExtractor={(item) => item}
 			horizontal
 			showsHorizontalScrollIndicator={false}
-			contentContainerStyle={styles.container}
+			keyboardShouldPersistTaps="handled"
 		/>
 	)
 }

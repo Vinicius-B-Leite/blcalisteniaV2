@@ -11,7 +11,13 @@ export const ModalHeader = () => {
 
 	return (
 		<View style={styles.header}>
-			<Icon name="x" size={20} variant="default" onPress={onClose} />
+			<Icon
+				name="x"
+				size={20}
+				variant="default"
+				onPress={onClose}
+				accessibilityLabel="Fechar"
+			/>
 		</View>
 	)
 }

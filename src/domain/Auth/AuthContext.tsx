@@ -22,8 +22,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 	const auth = sessionAuth === undefined ? (getCurrentUser.data ?? null) : sessionAuth
 
 	const loginAsGuest = async () => {
+		// O nome é obrigatório no banco, mas o app ainda não pergunta o da pessoa
 		const guestUser: Pick<AuthModel, "name"> = {
-			name: "Vini",
+			name: "Visitante",
 		}
 		const createdUser = await signInAsGuest.execute({ name: guestUser.name })
 

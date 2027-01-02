@@ -3,6 +3,7 @@ import { InputLabel } from "./InputLabel"
 import { InputFieldWrapper } from "./InputFieldWrapper"
 import { InputField } from "./InputField"
 import { InputError } from "./InputError"
+import { InputBase } from "./InputBase"
 
 export const Input = {
 	Root: InputRoot,
@@ -10,6 +11,7 @@ export const Input = {
 	FieldWrapper: InputFieldWrapper,
 	Field: InputField,
 	Error: InputError,
+	Base: InputBase,
 }
 
 export { type Input as InputTypes } from "./InputTypes"

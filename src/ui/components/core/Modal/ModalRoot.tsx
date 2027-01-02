@@ -3,12 +3,12 @@ import {
 	TouchableWithoutFeedback,
 	Animated,
 	Dimensions,
-	KeyboardAvoidingView,
+	Keyboard,
 	View,
 } from "react-native"
 import { Modal } from "./ModalTypes"
 import { ModalProvider } from "./ModalContext"
-import { ModalScroll } from "./ModalScroll"
+import { KeyboardAware } from "../KeyboardAware"
 import { useAppTheme } from "../../../theme/hooks/useAppTheme"
 import { createStyles } from "./styles"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
@@ -21,7 +21,6 @@ export const ModalRoot = ({
 	onClose,
 	visible,
 	isCloseDisabled = false,
-	avoidKeyboard = false,
 }: Modal.RootProps) => {
 	const { theme } = useAppTheme()
 	const insets = useSafeAreaInsets()
@@ -67,6 +66,8 @@ export const ModalRoot = ({
 
 	useEffect(() => {
 		if (visible) {
+			// Aberto pelo campo da tela de trás, o teclado cobriria a folha
+			Keyboard.dismiss()
 			overlayOpacity.setValue(0)
 			containerTranslateY.setValue(SCREEN_HEIGHT)
 			animateOpen()
@@ -86,8 +87,12 @@ export const ModalRoot = ({
 			onRequestClose={handleClose}
 			statusBarTranslucent>
 			<ModalProvider value={{ onClose: handleClose }}>
-				{/* Sem accessible={false}, o leitor de tela lê o modal como um item só */}
-				<TouchableWithoutFeedback accessible={false} onPress={handleClose}>
+				{/* Sem isto, o leitor de tela junta o conteúdo em um item só: no iOS quem
+				    agrupa é o accessible, e no Android é o focusable, que vem do onPress */}
+				<TouchableWithoutFeedback
+					accessible={false}
+					focusable={false}
+					onPress={handleClose}>
 					<Animated.View style={[styles.overlay, { opacity: overlayOpacity }]}>
 						{/* A animação fica fora da folha: se a view animada mudar de tamanho com o
 						    teclado no meio da abertura, o iOS a devolve para fora da tela */}
@@ -96,26 +101,19 @@ export const ModalRoot = ({
 								styles.slidingArea,
 								{ transform: [{ translateY: containerTranslateY }] },
 							]}>
-							<KeyboardAvoidingView
-								enabled={avoidKeyboard}
-								behavior="padding"
-								// O teclado já cobre a área segura de baixo
-								keyboardVerticalOffset={-insets.bottom}
-								style={styles.keyboardAvoider}>
+							<KeyboardAware.Root
+								bottomSpace={insets.bottom}
+								style={styles.keyboardAware}>
 								<TouchableWithoutFeedback accessible={false}>
-									<View
-										style={[
-											styles.container,
-											avoidKeyboard && styles.shrinkableContainer,
-										]}>
-										{avoidKeyboard ? (
-											<ModalScroll>{children}</ModalScroll>
-										) : (
-											children
-										)}
+									<View style={styles.container}>
+										<KeyboardAware.Scroll
+											alwaysBounceVertical={false}
+											contentContainerStyle={styles.content}>
+											{children}
+										</KeyboardAware.Scroll>
 									</View>
 								</TouchableWithoutFeedback>
-							</KeyboardAvoidingView>
+							</KeyboardAware.Root>
 						</Animated.View>
 					</Animated.View>
 				</TouchableWithoutFeedback>

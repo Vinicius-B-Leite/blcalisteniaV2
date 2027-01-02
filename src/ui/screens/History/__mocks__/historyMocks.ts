@@ -6,8 +6,9 @@ const now = new Date("2026-10-29T15:00:00")
 const userCreatedAt = new Date("2025-11-10T12:00:00")
 const workoutsCreatedAt = new Date("2026-10-12T09:00:00")
 
-// Segunda e quinta, terça e sexta: quarta, sábado e domingo ficam sem treino marcado
-const workoutA: WorkoutModel = {
+// Segunda e quinta, terça e sexta: quarta, sábado e domingo ficam sem treino marcado.
+// O `userId` vem do login
+const workoutA: Omit<WorkoutModel, "userId"> = {
 	id: "workout-a",
 	title: "Treino A",
 	category: "strength",
@@ -16,7 +17,7 @@ const workoutA: WorkoutModel = {
 	weekDaysFrequency: [1, 4],
 }
 
-const workoutB: WorkoutModel = {
+const workoutB: Omit<WorkoutModel, "userId"> = {
 	...workoutA,
 	id: "workout-b",
 	title: "Treino B",

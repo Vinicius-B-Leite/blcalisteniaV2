@@ -1,7 +1,7 @@
 import { appSchema, tableSchema } from "@nozbe/watermelondb"
 
 export default appSchema({
-	version: 7,
+	version: 8,
 	tables: [
 		tableSchema({
 			name: "users",
@@ -14,6 +14,7 @@ export default appSchema({
 		tableSchema({
 			name: "workouts",
 			columns: [
+				{ name: "user_id", type: "string", isIndexed: true },
 				{ name: "title", type: "string" },
 				{ name: "description", type: "string" },
 				{ name: "category", type: "string" },

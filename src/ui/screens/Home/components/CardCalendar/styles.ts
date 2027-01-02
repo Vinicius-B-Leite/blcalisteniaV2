@@ -4,7 +4,10 @@ import { ThemeType, spacings, radius } from "@/themes"
 // A altura do card pronto, para nada pular quando os dados chegam
 const CARD_HEIGHT = 266
 
-export const styleTheme = (theme: ThemeType) =>
+// A palavra mais larga das opções, "exercícios", na fonte normal
+const OPTION_WORD_WIDTH = 61
+
+export const styleTheme = (theme: ThemeType, fontScale: number) =>
 	StyleSheet.create({
 		skeleton: {
 			height: CARD_HEIGHT,
@@ -42,10 +45,14 @@ export const styleTheme = (theme: ThemeType) =>
 		},
 		optionsContainer: {
 			flexDirection: "row",
+			flexWrap: "wrap",
 			gap: spacings.gap[12],
 		},
+		// Em tela estreita com a fonte aumentada, a terceira opção desce: lado a lado, a
+		// palavra quebraria no meio
 		optionItemContainer: {
 			flex: 1,
+			minWidth: OPTION_WORD_WIDTH * fontScale + spacings.padding[4] * 2,
 			paddingVertical: spacings.padding[12],
 			paddingHorizontal: spacings.padding[4],
 			gap: spacings.gap[8],

@@ -2,7 +2,10 @@ const prefix = "workout-detail-screen"
 
 export const WORKOUT_DETAIL_SCREEN_TEST_IDS = {
 	LOADING_STATE: `${prefix}-loading-state`,
+	BANNER_TAG: `${prefix}-banner-tag`, // estático, um por etiqueta: o tipo e depois os dias
 	EXERCISE_ITEM: `${prefix}-exercise-item`,
+	EXERCISE_IMAGE: ({ id }: { id: string }) => `${prefix}-exercise-image-${id}`,
+	EXERCISE_MUSCLES: ({ id }: { id: string }) => `${prefix}-exercise-muscles-${id}`,
 	EMPTY_STATE: `${prefix}-empty-state`,
 	ADD_EXERCISE_BUTTON: `${prefix}-add-exercise-button`,
 	START_WORKOUT_BUTTON: `${prefix}-start-workout-button`,

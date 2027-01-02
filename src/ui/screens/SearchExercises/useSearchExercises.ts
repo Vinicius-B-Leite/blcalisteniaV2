@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { useLocalSearchParams, useRouter } from "expo-router"
 import { useForm } from "react-hook-form"
 import { MuscleGroup } from "@/constants"
@@ -59,6 +59,13 @@ export const useSearchExercises = () => {
 
 	const isExerciseInWorkout = (exercise: ExerciseModel) =>
 		workoutExercises.some(({ id }) => id === exercise.id)
+
+	// Tudo que muda o card e não está no exercício: a FlashList só redesenha os cards quando
+	// os dados ou este valor mudam
+	const cardsExtraData = useMemo(
+		() => ({ selectedExercise, workoutExercises, userId: auth?.id }),
+		[selectedExercise, workoutExercises, auth?.id],
+	)
 
 	const handleGoBack = () => {
 		router.back()
@@ -157,6 +164,7 @@ export const useSearchExercises = () => {
 			isDeletingExercise,
 			isCustomExercise,
 			isExerciseInWorkout,
+			cardsExtraData,
 			hasActiveFilter: debouncedSearchText !== "" || selectedMuscleGroup !== null,
 		},
 		actions: {

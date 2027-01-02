@@ -1,9 +1,9 @@
 import { View } from "react-native"
 import { Modal, Button, Text } from "@/components/core"
-import { useStyles } from "@/themes"
+import { font, useStyles } from "@/themes"
 import { stylesTheme } from "./styles"
 import { ExitConfirmationModalProps } from "./types"
-import { MAX_FONT_SCALE, WORKOUT_SESSION_SCREEN_TEST_IDS } from "../../constants"
+import { WORKOUT_SESSION_SCREEN_TEST_IDS } from "../../constants"
 
 export const ExitConfirmationModal = ({
 	visible,
@@ -18,7 +18,7 @@ export const ExitConfirmationModal = ({
 		<Modal.Root visible={visible} isCloseDisabled={isSaving} onClose={onClose}>
 			<Modal.Header />
 
-			<Modal.Title maxFontSizeMultiplier={MAX_FONT_SCALE.content}>
+			<Modal.Title maxFontSizeMultiplier={font.maxScale.sessionContent}>
 				Sair do treino?
 			</Modal.Title>
 
@@ -28,7 +28,7 @@ export const ExitConfirmationModal = ({
 				<Text
 					style={styles.message}
 					variant="body-small-reg"
-					maxFontSizeMultiplier={MAX_FONT_SCALE.content}
+					maxFontSizeMultiplier={font.maxScale.sessionContent}
 					testID={WORKOUT_SESSION_SCREEN_TEST_IDS.EXIT_CONFIRMATION_MESSAGE}>
 					{doneSetsCount > 1
 						? `As ${doneSetsCount} séries que você fez serão salvas.`
@@ -44,7 +44,7 @@ export const ExitConfirmationModal = ({
 						}>
 						<Button.Content
 							style={styles.buttonText}
-							maxFontSizeMultiplier={MAX_FONT_SCALE.content}>
+							maxFontSizeMultiplier={font.maxScale.sessionContent}>
 							Sair e finalizar treino
 						</Button.Content>
 					</Button.Root>
@@ -58,7 +58,7 @@ export const ExitConfirmationModal = ({
 						}>
 						<Button.Content
 							style={styles.buttonText}
-							maxFontSizeMultiplier={MAX_FONT_SCALE.content}>
+							maxFontSizeMultiplier={font.maxScale.sessionContent}>
 							Cancelar
 						</Button.Content>
 					</Button.Root>

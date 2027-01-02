@@ -15,25 +15,23 @@ export const createStyles = (
 		slidingArea: {
 			flex: 1,
 		},
-		keyboardAvoider: {
+		keyboardAware: {
 			flex: 1,
 			justifyContent: "flex-end",
 		},
+		// Encolhe quando o conteúdo não cabe, como com o teclado aberto: o resto rola
 		container: {
+			flexShrink: 1,
+			marginTop: top,
 			backgroundColor: theme.surface.background,
 			borderTopLeftRadius: radius[16],
 			borderTopRightRadius: radius[16],
-			paddingTop: spacings.padding[20],
-			paddingHorizontal: spacings.padding[20],
-			gap: spacings.gap[16],
 			paddingBottom: bottom + spacings.padding[16],
 		},
-		// Com o teclado aberto, o que não couber na tela rola
-		shrinkableContainer: {
-			flexShrink: 1,
-			marginTop: top,
-		},
-		scrollContent: {
+		// As margens ficam dentro da área que rola: fora dela, o toque na borda do X se perde
+		content: {
+			paddingTop: spacings.padding[20],
+			paddingHorizontal: spacings.padding[20],
 			gap: spacings.gap[16],
 		},
 		header: {

@@ -5,56 +5,49 @@ import { WorkoutModel } from "../WorkoutModel"
 import { useImageStorage, useQueryCache } from "@/infra/services"
 import { handleError } from "@/utils"
 
+// Só o que muda. O resto vem do treino salvo, e não do que a tela tinha carregado
+type UpdateWorkoutParams = {
+	id: string
+} & Partial<Omit<WorkoutModel, "id" | "userId">>
+
 export const useUpdateWorkout = () => {
 	const workoutRepo = useWorkoutRepo()
 	const queryCacheService = useQueryCache()
 	const imageStorage = useImageStorage()
 
-	const saveNewImage = async (
-		oldWorkout: WorkoutModel,
-		updatedWorkout: WorkoutModel,
-	) => {
-		const isSameImage = oldWorkout.imageUrl === updatedWorkout.imageUrl
-		const isLocalImage = imageStorage.isLocalImage(updatedWorkout.imageUrl ?? "")
-		if (!isSameImage && !isLocalImage) {
-			return await imageStorage.saveImageToAppDirectory(
-				updatedWorkout.imageUrl ?? "",
-				updatedWorkout.id,
-			)
-		}
+	const saveImage = async ({ id, imageUrl }: WorkoutModel) => {
+		// As imagens que vêm com o app não viram arquivo
+		if (!imageUrl || imageStorage.isLocalImage(imageUrl)) return imageUrl
+
+		const { uri } = await imageStorage.saveImageToAppDirectory(imageUrl, id)
+		return uri
 	}
 
-	const deleteOldImage = async (oldWorkout: WorkoutModel) => {
-		if (!oldWorkout.imageUrl) return
+	const deleteImage = async ({ imageUrl }: WorkoutModel) => {
+		if (!imageUrl || !imageStorage.isAppDirectoryImage(imageUrl)) return
 
-		const isAppDirectoryImage = imageStorage.isAppDirectoryImage(oldWorkout.imageUrl)
-		if (isAppDirectoryImage) {
-			await imageStorage.deleteImage(oldWorkout.imageUrl)
-		}
+		await imageStorage.deleteImage(imageUrl)
 	}
 
-	const { execute, isLoading } = useAppMutation<WorkoutModel, WorkoutModel>({
-		mutationFn: async (workout) => {
-			const oldWorkout = await workoutRepo.getWorkoutById(workout.id)
+	const { execute, isLoading } = useAppMutation<WorkoutModel, UpdateWorkoutParams>({
+		mutationFn: async ({ id, ...changes }) => {
+			const savedWorkout = await workoutRepo.getWorkoutById(id)
 
-			if (!oldWorkout) {
+			if (!savedWorkout) {
 				throw new Error("Workout não encontrado")
 			}
 
-			let updatedWorkoutParams = { ...workout }
-
-			const appDirectoryUri = (await saveNewImage(oldWorkout, workout))?.uri
-			if (appDirectoryUri) {
-				updatedWorkoutParams = {
-					...workout,
-					imageUrl: appDirectoryUri,
-				}
+			const workout = { ...savedWorkout, ...changes }
+			const hasNewImage = workout.imageUrl !== savedWorkout.imageUrl
+			if (hasNewImage) {
+				workout.imageUrl = await saveImage(workout)
 			}
 
-			const updatedWorkout = await workoutRepo.updateWorkout(updatedWorkoutParams)
+			const updatedWorkout = await workoutRepo.updateWorkout(workout)
 
-			if (oldWorkout?.imageUrl) {
-				await deleteOldImage(oldWorkout)
+			// Sem imagem nova, o treino ainda usa o arquivo
+			if (hasNewImage) {
+				await deleteImage(savedWorkout)
 			}
 
 			return updatedWorkout

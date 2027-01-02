@@ -135,5 +135,15 @@ export default schemaMigrations({
 				),
 			],
 		},
+		{
+			toVersion: 8,
+			steps: [
+				// Os treinos já salvos ficam com o texto vazio, que não é de nenhum usuário
+				addColumns({
+					table: "workouts",
+					columns: [{ name: "user_id", type: "string", isIndexed: true }],
+				}),
+			],
+		},
 	],
 })

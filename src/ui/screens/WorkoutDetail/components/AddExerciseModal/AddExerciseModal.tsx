@@ -39,7 +39,6 @@ export const AddExerciseModal = ({
 		<Modal.Root
 			visible={visible}
 			isCloseDisabled={states.isAdding}
-			avoidKeyboard
 			onClose={actions.handleClose}>
 			<Modal.Header />
 

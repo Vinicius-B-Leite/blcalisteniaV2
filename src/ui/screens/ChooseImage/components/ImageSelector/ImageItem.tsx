@@ -12,7 +12,8 @@ export const ImageItem = ({ id, source, isSelected, onPress }: Types.ImageItemPr
 		<Pressable.Root
 			style={[styles.imageItem, isSelected && styles.imageItemSelected]}
 			onPress={() => onPress(id)}>
-			<Image source={source} style={styles.image} resizeMode="cover" />
+			{/* Sem key, o item reciclado pela lista mostra a imagem anterior até a nova carregar */}
+			<Image key={id} source={source} style={styles.image} resizeMode="cover" />
 		</Pressable.Root>
 	)
 }

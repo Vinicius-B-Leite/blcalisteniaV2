@@ -17,6 +17,7 @@ export namespace Icon {
 		size: number
 		variant?: VariantKey
 		onPress?(): void
+		accessibilityLabel?: string // nome do botão no leitor de tela, quando há onPress
 		pressableStyle?: ViewStyle
 		testID?: string
 	}

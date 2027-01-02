@@ -2,7 +2,6 @@ import { font, radius, spacings } from "@/themes"
 import type { ThemeType } from "@/themes"
 import { resolveFontWeight } from "@/themes/utils/resolveFontWeight"
 import { SetRow } from "./SetRowTypes"
-import { MAX_FONT_SCALE } from "../../constants"
 
 export const setRowVariantsKeys = {
 	pending: "pending",
@@ -45,18 +44,18 @@ export const setRowVariants = (
 		},
 		numberText: {
 			variant: "body-small-bold" as const,
-			maxFontSizeMultiplier: MAX_FONT_SCALE.content,
+			maxFontSizeMultiplier: font.maxScale.sessionContent,
 		},
 		textContainer: {
 			flex: 1,
 		},
 		title: {
 			variant: "body-large-bold" as const,
-			maxFontSizeMultiplier: MAX_FONT_SCALE.content,
+			maxFontSizeMultiplier: font.maxScale.sessionContent,
 		},
 		subtitle: {
 			variant: "body-small-reg" as const,
-			maxFontSizeMultiplier: MAX_FONT_SCALE.content,
+			maxFontSizeMultiplier: font.maxScale.sessionContent,
 			style: {
 				color: theme.content["text-variant"],
 			},

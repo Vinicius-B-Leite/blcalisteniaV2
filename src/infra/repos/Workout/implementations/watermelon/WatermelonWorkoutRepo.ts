@@ -9,8 +9,8 @@ import { PaginatedResult } from "@/types/pagination"
 export const WatermelonWorkoutRepo: IWorkoutRepo = {
 	getAllWorkouts: async (params: GetWorkoutsParams): Promise<PaginatedResult<WorkoutModel>> => {
 		try {
-			const { page, limit, searchText } = params
-			const conditions: ReturnType<typeof Q.where>[] = []
+			const { userId, page, limit, searchText } = params
+			const conditions = [Q.where("user_id", userId)]
 			if (searchText) {
 				conditions.push(
 					Q.where("title", Q.like(`%${Q.sanitizeLikeString(searchText)}%`)),
@@ -62,12 +62,13 @@ export const WatermelonWorkoutRepo: IWorkoutRepo = {
 		}
 	},
 
-	getLatestWorkoutByWeekDay: async (weekDay) => {
+	getLatestWorkoutByWeekDay: async ({ userId, weekDay }) => {
 		try {
 			// O campo é um JSON de dígitos de 0 a 6: achar o dígito no texto basta
 			const [workout] = await database.collections
 				.get<WorkoutsModel>("workouts")
 				.query(
+					Q.where("user_id", userId),
 					Q.where("week_days_frequency", Q.like(`%${weekDay}%`)),
 					Q.sortBy("created_at", Q.desc),
 					Q.take(1),
@@ -84,11 +85,14 @@ export const WatermelonWorkoutRepo: IWorkoutRepo = {
 		}
 	},
 
-	getWorkoutSchedules: async (createdBefore) => {
+	getWorkoutSchedules: async ({ userId, createdBefore }) => {
 		try {
 			const workouts = await database.collections
 				.get<WorkoutsModel>("workouts")
-				.query(Q.where("created_at", Q.lt(createdBefore.getTime())))
+				.query(
+					Q.where("user_id", userId),
+					Q.where("created_at", Q.lt(createdBefore.getTime())),
+				)
 				.fetch()
 
 			return workouts.map(workoutAdapters.toSchedule)
@@ -109,10 +113,8 @@ export const WatermelonWorkoutRepo: IWorkoutRepo = {
 				createdWorkout = await database.collections
 					.get<WorkoutsModel>("workouts")
 					.create((record) => {
-						Object.assign(
-							record,
-							workoutAdapters.toDTO(params as WorkoutModel),
-						)
+						record.user.id = params.userId
+						Object.assign(record, workoutAdapters.toDTO(params))
 					})
 			})
 
@@ -159,22 +161,26 @@ export const WatermelonWorkoutRepo: IWorkoutRepo = {
 
 	updateWorkout: async (workout) => {
 		try {
-			const hasWorkout = await WatermelonWorkoutRepo.getWorkoutById(workout.id)
+			return await database.write(async () => {
+				const [record] = await database.collections
+					.get<WorkoutsModel>("workouts")
+					.query(Q.where("id", workout.id))
+					.fetch()
 
-			if (!hasWorkout) {
-				throw new AppError({
-					message: "Treino não encontrado",
-					property: "workout",
-					statusCode: 404,
+				if (!record) {
+					throw new AppError({
+						message: "Treino não encontrado",
+						property: "workout",
+						statusCode: 404,
+					})
+				}
+
+				await record.update((r) => {
+					Object.assign(r, workoutAdapters.toDTO(workout))
 				})
-			}
 
-			let updatedWorkout: WorkoutModel | undefined
-
-			await database.write(async () => {
-				updatedWorkout = await WatermelonWorkoutRepo.getWorkoutById(workout.id)
+				return workoutAdapters.toDomain(record)
 			})
-			return updatedWorkout!
 		} catch (error) {
 			if (error instanceof AppError) {
 				throw error

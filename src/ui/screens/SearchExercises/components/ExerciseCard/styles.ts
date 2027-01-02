@@ -3,7 +3,7 @@ import { ThemeType } from "@/themes/types"
 import { spacings, radius } from "@/themes"
 
 //TODO: REVISAR TODOS OS TOKENS AQUI
-export const stylesTheme = (theme: ThemeType) => {
+export const stylesTheme = (theme: ThemeType, fontScale: number) => {
 	return StyleSheet.create({
 		loadingItem: {
 			width: "100%",
@@ -14,7 +14,8 @@ export const stylesTheme = (theme: ThemeType) => {
 			flexDirection: "row",
 			justifyContent: "space-between",
 			alignItems: "center",
-			gap: 41,
+			// Com a fonte aumentada, a folga vira espaço para o nome
+			gap: fontScale > 1 ? spacings.gap[12] : 41,
 			padding: spacings.padding[8],
 			backgroundColor: theme.surface.container,
 			borderWidth: 1,

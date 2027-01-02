@@ -1,5 +1,5 @@
-import { TextInput } from "react-native"
 import { Controller, FieldValues } from "react-hook-form"
+import { InputBase } from "./InputBase"
 import { useInputContext } from "./InputContext"
 import { inputMasks } from "./InputMasks"
 import { Input } from "./InputTypes"
@@ -31,7 +31,7 @@ export const InputField = <T extends FieldValues = any>({
 				}
 
 				return (
-					<TextInput
+					<InputBase
 						ref={inputRef}
 						style={[variant.field.input, style]}
 						placeholderTextColor={

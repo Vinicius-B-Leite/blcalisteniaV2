@@ -12,7 +12,11 @@ export const ButtonContent = ({ children, style, ...props }: Button.ContentProps
 		return <ActivityIndicator size={24} color={theme.content["always-white"]} />
 	}
 	return (
-		<Text {...variant.content} style={[variant.content.style, style]} {...props}>
+		<Text
+			{...variant.content}
+			// Para o texto que quebra a linha, como com a fonte do sistema aumentada
+			style={[{ textAlign: "center" }, variant.content.style, style]}
+			{...props}>
 			{children}
 		</Text>
 	)

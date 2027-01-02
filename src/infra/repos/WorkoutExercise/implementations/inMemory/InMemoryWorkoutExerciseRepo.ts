@@ -6,6 +6,7 @@ import {
 } from "@/domains/WorkoutExercise"
 import { ExerciseModel } from "@/domains/Exercise"
 import { WorkoutExerciseSetModel } from "@/domains/WorkoutExerciseSet"
+import { ExerciseRepo } from "@/repos/Exercise"
 import { ITestableRepository } from "@/tests"
 import { AppError } from "../../../../../errors/AppError"
 
@@ -85,6 +86,20 @@ export const InMemoryWorkoutExerciseRepo: IWorkoutExerciseRepo & ITestableReposi
 				statusCode: 500,
 			})
 		}
+	},
+
+	getExerciseCountByWorkouts: async (workoutIds) => {
+		const workoutExercises = store.filter((e) => workoutIds.includes(e.workoutId))
+		const exercises = await ExerciseRepo.getManyByIds(
+			workoutExercises.map(({ exerciseId }) => exerciseId),
+		)
+		const existingIds = new Set(exercises.map(({ id }) => id))
+
+		const counts = Object.fromEntries(workoutIds.map((id) => [id, 0]))
+		for (const { workoutId, exerciseId } of workoutExercises) {
+			if (existingIds.has(exerciseId)) counts[workoutId] += 1
+		}
+		return counts
 	},
 
 	updateExerciseSets: async (workoutExerciseId, newSets) => {

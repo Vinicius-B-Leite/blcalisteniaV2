@@ -6,6 +6,7 @@ export const workoutAdapters = {
 	toDomain: (data: WorkoutsModel): WorkoutModel => {
 		return {
 			id: data.id,
+			userId: data.user.id,
 			title: data.title,
 			category: CATEGORIES[data.category as keyof typeof CATEGORIES],
 			imageUrl: data.imageUrl,
@@ -19,7 +20,7 @@ export const workoutAdapters = {
 		createdAt: data.createdAt,
 	}),
 
-	toDTO: (data: WorkoutModel): Partial<WorkoutsModel> => ({
+	toDTO: (data: Omit<WorkoutModel, "id">): Partial<WorkoutsModel> => ({
 		title: data.title,
 		category: data.category,
 		imageUrl: data.imageUrl ?? undefined,

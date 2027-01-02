@@ -23,9 +23,10 @@ export const useGetTodayWorkout = ({ onError }: ComumParamsUseCase = {}) => {
 		})
 		if (session) return { status: "finished", date, session }
 
-		const workout = await workoutRepo.getLatestWorkoutByWeekDay(
-			date.getDay() as WeekDaysFrequency,
-		)
+		const workout = await workoutRepo.getLatestWorkoutByWeekDay({
+			userId: auth.id,
+			weekDay: date.getDay() as WeekDaysFrequency,
+		})
 		if (workout) return { status: "not-started", date, workout }
 
 		return { status: "no-workout", date }
