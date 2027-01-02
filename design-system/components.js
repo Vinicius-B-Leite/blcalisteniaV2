@@ -188,7 +188,7 @@ borderRadius: radius.full,` },
     {children}
   </KeyboardAware.Scroll>
 </KeyboardAware.Root>`,
-      notes: ['Root encolhe o conteúdo para caber acima do teclado, só se o campo em uso estiver dentro dele. Scroll rola até o campo, inclusive ao trocar de campo com o teclado aberto.', 'Em um Screen sem scrollable, o conteúdo precisa poder encolher (flex ou lista). Se for fixo e alto, use scrollable.'] },
+      notes: ['Root encolhe o conteúdo para caber acima do teclado, só se o campo em uso estiver dentro dele. Scroll rola até o campo, inclusive ao trocar de campo com o teclado aberto.', 'Ao fechar o teclado, o conteúdo volta ao tamanho original, sem espaço sobrando embaixo.', 'Em um Screen sem scrollable, o conteúdo precisa poder encolher (flex ou lista). Se for fixo e alto, use scrollable.'] },
 
     { id: 'pressable', group: 'Core', name: 'Pressable', path: BASE + 'core/Pressable', match: '.pressable', desc: 'Toque com animação de escala e opacidade. Clique e segure para ver.',
       demos: [{ title: 'Pressable.Root', html: `<div class="card pressable">
