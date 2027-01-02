@@ -14,7 +14,7 @@ A sessão repete o problema: a lista de séries mostra "150s de descanso", enqua
 
 ## Solution
 
-O campo de descanso passa a ser preenchido em minutos e segundos, com a unidade no rótulo: "Descanso (min:seg)". A pessoa digita só os números, e o campo monta o valor: "130" vira `01:30`. Quem digita "90" vê `00:90`, que vira `01:30` ao sair do campo.
+O campo de descanso passa a ser preenchido em minutos e segundos, com o formato `00:00` no texto de fundo do campo. A pessoa digita só os números, e o campo monta o valor: "130" vira `01:30`. Quem digita "90" vê `00:90`, que vira `01:30` ao sair do campo.
 
 O descanso vai de `00:00` a `10:00`. Acima disso, o campo mostra o erro e não deixa salvar.
 
@@ -135,7 +135,7 @@ Os números entram pela direita. Enquanto a pessoa digita, o campo só formata. 
 ### Modal de adicionar e editar
 
 - O descanso sai da linha de três colunas e ganha uma linha própria, abaixo de "Séries" e "Repetições", que passam a dividir a largura. Em uma tela de 360 de largura, a coluna antiga deixa 38 para o texto, e `00:00` ocupa 39.
-- O rótulo é "Descanso (min:seg)", e o texto ao fundo é `00:00`.
+- O rótulo é "Descanso", e o texto ao fundo é `00:00`.
 - O teclado é o numérico, sem separador decimal.
 - O nome para o leitor de tela é "Descanso em minutos e segundos".
 - Séries e Repetições não usam máscara e não mudam de regra.
