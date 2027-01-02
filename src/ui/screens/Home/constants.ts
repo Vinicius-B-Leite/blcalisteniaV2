@@ -2,6 +2,7 @@ const prefix = "home-screen"
 export const HOME_SCREEN_TEST_IDS = {
 	HEADER: `${prefix}-header`,
 	GREETING: `${prefix}-greeting`,
+	AVATAR: `${prefix}-avatar`,
 	TODAY_CARD_LOADING: `${prefix}-today-card-loading`,
 	TODAY_CARD: ({ status }: { status: string }) => `${prefix}-today-card-${status}`,
 	TODAY_CARD_OPTION: ({ id }: { id: string }) => `${prefix}-today-card-option-${id}`,

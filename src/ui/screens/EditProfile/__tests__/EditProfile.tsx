@@ -113,6 +113,11 @@ describe("Edit Profile Screen (Integration)", () => {
 			expect(screen.getByTestId(HOME_SCREEN_TEST_IDS.GREETING)).toHaveTextContent(
 				"Olá, Joana!",
 			)
+			expect(
+				screen.getByTestId(HOME_SCREEN_TEST_IDS.AVATAR, {
+					includeHiddenElements: true,
+				}),
+			).toHaveTextContent("JD")
 		})
 
 		it("should keep the new name when the app opens again", async () => {

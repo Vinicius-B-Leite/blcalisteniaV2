@@ -30,6 +30,7 @@ import { WorkoutExerciseRepo } from "@/repos/WorkoutExercise"
 import { WorkoutSessionRepo } from "@/repos/WorkoutSession"
 import { queryClient } from "@/infra/services/queryCache/implementations/reactQuery/ReactQueryProvider"
 import { IconEdit } from "@/components/core/Icon/components/IconEdit"
+import { IconUser } from "@/components/core/Icon/components/IconUser"
 import { TOAST_MESSAGE_TEST_ID, TOAST_ROOT_TEST_ID } from "@/components/core/Toast"
 
 // O mock global não tem o foco da tela
@@ -117,6 +118,37 @@ describe("Home Screen (Integration)", () => {
 		await renderHome("no-workout")
 
 		expect(screen.getByTestId(IDS.GREETING)).toHaveTextContent("Olá!")
+	})
+
+	describe("avatar", () => {
+		it.each([
+			["Matheus Nascimento", "MN"],
+			["Maria Clara da Silva", "MS"],
+			["matheus", "MA"],
+			["Érica D'Ávila", "ÉD"],
+			["Ana-Clara", "AN"],
+			["E\u0301rica  Sa\u0301", "E\u0301S"], // acento separado da letra e espaço repetido
+			["A", "A"],
+		])("should show the initials of %s", async (name, initials) => {
+			await AuthRepo.signInAnonymous({ name })
+
+			await renderHome("no-workout")
+
+			expect(getAvatar()).toHaveTextContent(initials, { exact: true })
+			expect(within(getAvatar()).UNSAFE_queryByType(IconUser)).toBeNull()
+		})
+
+		it.each([
+			["has not informed a name", GUEST_NAME],
+			["has a name without letters", "-"],
+		])("should show an icon when the user %s", async (_, name) => {
+			await AuthRepo.signInAnonymous({ name })
+
+			await renderHome("no-workout")
+
+			expect(getAvatar()).toHaveTextContent(/^$/)
+			expect(within(getAvatar()).UNSAFE_getByType(IconUser)).toBeTruthy()
+		})
 	})
 
 	// O sino apagava todos os dados com um toque
@@ -690,6 +722,11 @@ function getOptionId(id: string) {
 async function renderHome(status: TodayWorkoutModel["status"]) {
 	render(<HomeScreen />)
 	await screen.findByTestId(getCardId(status))
+}
+
+// Fora do leitor de tela, porque a saudação já diz o nome
+function getAvatar() {
+	return screen.getByTestId(IDS.AVATAR, { includeHiddenElements: true })
 }
 
 async function seedWorkouts(...workouts: Omit<WorkoutModel, "userId">[]) {

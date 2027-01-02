@@ -12,7 +12,7 @@ export function HomeScreen() {
 	return (
 		<Screen nestedScrollEnabled scrollable>
 			<View style={styles.container}>
-				<Header firstName={states.firstName} />
+				<Header firstName={states.firstName} initials={states.initials} />
 
 				<CardCalendar />
 
