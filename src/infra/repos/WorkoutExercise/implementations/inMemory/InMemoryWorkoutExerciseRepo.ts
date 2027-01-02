@@ -7,12 +7,19 @@ import {
 import { ExerciseModel } from "@/domains/Exercise"
 import { WorkoutExerciseSetModel } from "@/domains/WorkoutExerciseSet"
 import { ExerciseRepo } from "@/repos/Exercise"
+import { WorkoutRepo } from "@/repos/Workout"
 import { ITestableRepository } from "@/tests"
 import { AppError } from "../../../../../errors/AppError"
 
 const store: WorkoutExerciseWithSets[] = []
 let idCounter = 1
 let setIdCounter = 1
+
+// Para o repositório de exercícios, que no banco real exclui as ligações na própria exclusão
+export const removeExerciseFromWorkouts = (exerciseId: string) => {
+	const remaining = store.filter((e) => e.exerciseId !== exerciseId)
+	store.splice(0, store.length, ...remaining)
+}
 
 export const InMemoryWorkoutExerciseRepo: IWorkoutExerciseRepo & ITestableRepository = {
 	addExercise: async (params, sets) => {
@@ -86,6 +93,21 @@ export const InMemoryWorkoutExerciseRepo: IWorkoutExerciseRepo & ITestableReposi
 				statusCode: 500,
 			})
 		}
+	},
+
+	getWorkoutsByExercise: async ({ exerciseId, userId }) => {
+		const { items: workouts } = await WorkoutRepo.getAllWorkouts({
+			userId,
+			page: 0,
+			limit: Number.MAX_SAFE_INTEGER,
+		})
+		const workoutIds = new Set(
+			store.filter((e) => e.exerciseId === exerciseId).map((e) => e.workoutId),
+		)
+
+		return workouts
+			.filter(({ id }) => workoutIds.has(id))
+			.map(({ id, title }) => ({ id, title }))
 	},
 
 	getExerciseCountByWorkouts: async (workoutIds) => {

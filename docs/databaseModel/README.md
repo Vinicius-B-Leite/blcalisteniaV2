@@ -131,7 +131,7 @@ Model: `src/infra/database/watermelon/models/WorkoutExercisesModel.ts`
 
 Tabela de junção entre `workouts` e `exercises` (relação N:N) — cada linha é "este exercício faz parte deste treino". Tem `workout` e `exercise` como `@immutableRelation`.
 
-**Observação:** existe a coluna `deleted_at` e ela é usada nas queries de listagem (`Q.where("deleted_at", null)`), mas o método de remoção (`removeExercise` em `WatermelonWorkoutExerciseRepo.ts`) hoje faz `destroyPermanently()` — delete físico. Ou seja, a coluna nunca é de fato populada; o soft-delete parece ter sido a intenção original mas ficou incompleto. Detalhado em [docs/brainstorms/01-workout-session-persistence.md](../brainstorms/01-workout-session-persistence.md).
+**Observação:** existe a coluna `deleted_at` e ela é usada nas queries de listagem (`Q.where("deleted_at", null)`), mas o método de remoção (`removeExercise` em `WatermelonWorkoutExerciseRepo.ts`) hoje faz `destroyPermanently()` — delete físico. Já excluir o exercício (`deleteExercise` em `WatermelonExerciseRepo.ts`) é soft delete: marca as linhas dele aqui e as séries delas com `markAsDeleted()`, na mesma gravação. Essa marcação fica no `_status` do WatermelonDB, e não em `deleted_at`. Ou seja, a coluna nunca é de fato populada; o soft-delete parece ter sido a intenção original mas ficou incompleto. Detalhado em [docs/brainstorms/01-workout-session-persistence.md](../brainstorms/01-workout-session-persistence.md).
 
 ### `workout_exercise_sets`
 

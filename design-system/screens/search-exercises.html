@@ -17,7 +17,7 @@
     <div class="field-box"><i data-icon="search" data-size="16" class="c-variant"></i><input placeholder="Buscar exercícios"></div>
     <div class="hscroll g8"><span class="chip" style="margin-top:8px">Meus exercícios</span><span class="chip" style="margin-top:8px">Bíceps</span><span class="chip" style="margin-top:8px">Pernas</span><span class="chip" style="margin-top:8px">Peitoral</span><span class="chip" style="margin-top:8px">Costas</span><span class="chip" style="margin-top:8px">Core</span><span class="chip" style="margin-top:8px">Ombros</span><span class="chip" style="margin-top:8px">Tríceps</span></div>
     <!-- "Já está no treino": o ✓ não responde ao toque; editar e excluir um exercício próprio continuam funcionando -->
-    <div class="col g8" data-state="default selected create edit delete" style="flex:none">
+    <div class="col g8" data-state="default selected create edit delete delete-one-workout delete-many-workouts delete-searching delete-unknown" style="flex:none">
       <div class="card">
         <div class="row g12 grow"><img class="thumb" src="../assets/img/exercise.jpg" style="width:90px;height:50px;border-radius:11px"><div class="col g4 grow"><p class="body-small-bold truncate c-variant">Barra fixa</p><p class="body-small-reg truncate c-variant">Já está no treino</p></div></div>
         <div class="row g8"><span class="icon-btn" style="border-color:transparent;background:transparent;cursor:default"><i data-icon="check" data-size="20" class="c-variant"></i></span></div>
@@ -28,7 +28,7 @@
       </div>
       <div class="card">
         <div class="row g12 grow"><img class="thumb" src="../assets/img/exercise.jpg" style="width:90px;height:50px;border-radius:11px"><div class="col g4 grow"><p class="body-small-bold truncate">Agachamento</p><p class="body-small-reg truncate">pernas</p></div></div>
-        <div class="row g8"><span class="icon-btn" data-state="default create edit delete"><i data-icon="plus" data-size="20"></i></span><span class="icon-btn" data-state="selected" style="background:var(--surface-brand-20);transform:rotate(45deg)"><i data-icon="plus" data-size="20" class="c-brand"></i></span></div>
+        <div class="row g8"><span class="icon-btn" data-state="default create edit delete delete-one-workout delete-many-workouts delete-searching delete-unknown"><i data-icon="plus" data-size="20"></i></span><span class="icon-btn" data-state="selected" style="background:var(--surface-brand-20);transform:rotate(45deg)"><i data-icon="plus" data-size="20" class="c-brand"></i></span></div>
       </div>
       <div class="card">
         <div class="row g12 grow"><div class="col g4 grow"><p class="body-small-bold truncate c-variant">Remada australiana</p><p class="body-small-reg truncate c-variant">Já está no treino</p></div></div>
@@ -44,7 +44,7 @@
   </div>
   <div style="padding-top:16px">
     <button class="btn" data-state="selected">Adicionar exercício</button>
-    <button class="btn" data-state="default create edit delete loading not-found" disabled>Adicionar exercício</button>
+    <button class="btn" data-state="default create edit delete delete-one-workout delete-many-workouts delete-searching delete-unknown loading not-found" disabled>Adicionar exercício</button>
     <button class="btn btn-ghost">Criar novo exercício</button>
   </div>
 </main>
@@ -72,11 +72,16 @@
     </div>
   </div>
 </div>
-<div class="overlay" data-state="delete">
+<!-- excluir um exercício próprio também o tira dos treinos. "Remover" espera a busca dos treinos; se ela falhar, o aviso é genérico -->
+<div class="overlay" data-state="delete delete-one-workout delete-many-workouts delete-searching delete-unknown">
   <div class="sheet">
     <div class="sheet-header"><i data-icon="x" data-size="20"></i></div>
-    <h2 class="title-large-bold center">Deseja remover Remada australiana do treino?</h2>
-    <div class="col g12"><button class="btn btn-danger">Remover</button><button class="btn btn-ghost">Cancelar</button></div>
+    <h2 class="title-large-bold center" data-state="delete delete-one-workout">Deseja realmente remover o exercício Prancha lateral?</h2>
+    <h2 class="title-large-bold center" data-state="delete-many-workouts delete-searching delete-unknown">Deseja realmente remover o exercício Remada australiana?</h2>
+    <p class="body-small-reg center" data-state="delete-one-workout">Ele também vai sair do treino Peito e costas.</p>
+    <p class="body-small-reg center" data-state="delete-many-workouts">Ele também vai sair de 3 treinos.</p>
+    <p class="body-small-reg center" data-state="delete-unknown">Se ele estiver em algum treino, também vai sair dele.</p>
+    <div class="col g12"><button class="btn btn-danger" data-state="delete delete-one-workout delete-many-workouts delete-unknown">Remover</button><button class="btn btn-danger" data-state="delete-searching" disabled>Remover</button><button class="btn btn-ghost">Cancelar</button></div>
   </div>
 </div>
   <script src="../icons.js"></script>

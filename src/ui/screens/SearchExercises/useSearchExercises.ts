@@ -3,7 +3,10 @@ import { useLocalSearchParams, useRouter } from "expo-router"
 import { useForm } from "react-hook-form"
 import { MuscleGroup } from "@/constants"
 import { ExerciseModel, useGetExercises, useDeleteExercise } from "@/domains/Exercise"
-import { useGetExercisesByWorkout } from "@/domains/WorkoutExercise"
+import {
+	useGetExercisesByWorkout,
+	useGetWorkoutsByExercise,
+} from "@/domains/WorkoutExercise"
 
 import { useDebounceValue } from "@/hooks"
 import { useAddWorkoutExerciseContext } from "@/providers/addWorkoutExercise"
@@ -53,6 +56,13 @@ export const useSearchExercises = () => {
 		useGetExercisesByWorkout(workoutId)
 
 	const { execute: deleteExercise, isLoading: isDeletingExercise } = useDeleteExercise()
+
+	// Só busca com o modal de excluir aberto
+	const {
+		workouts: workoutsToDeleteFrom,
+		isLoading: isLoadingWorkoutsToDeleteFrom,
+		isError: hasWorkoutsToDeleteFromError,
+	} = useGetWorkoutsByExercise(selectedExerciseToDelete?.id ?? null)
 
 	const isCustomExercise = (exercise: ExerciseModel) =>
 		exercise.userId !== null && exercise.userId === auth?.id
@@ -162,6 +172,9 @@ export const useSearchExercises = () => {
 			editingExercise,
 			selectedExerciseToDelete,
 			isDeletingExercise,
+			workoutTitlesToDeleteFrom: workoutsToDeleteFrom.map(({ title }) => title),
+			isLoadingWorkoutsToDeleteFrom,
+			hasWorkoutsToDeleteFromError,
 			isCustomExercise,
 			isExerciseInWorkout,
 			cardsExtraData,
