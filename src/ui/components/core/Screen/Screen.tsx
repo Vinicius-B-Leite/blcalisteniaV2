@@ -3,6 +3,7 @@ import { useAppTheme, spacings } from "@/themes"
 import { StatusBar } from "expo-status-bar"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { KeyboardAware } from "../KeyboardAware"
+import { getScreenBottom, getTabBarBottom } from "./bottomSpace"
 import { Screen as ScreenTypes } from "./ScreenTypes"
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs"
 
@@ -22,30 +23,29 @@ export const Screen = ({
 	...rest
 }: ScreenTypes.Props) => {
 	const { theme } = useAppTheme()
-	const { bottom, top } = useSafeAreaInsets()
+	const insets = useSafeAreaInsets()
+	const tabBarHeight = useTabBarHeight()
 
-	const height = useTabBarHeight()
-
-	const defaultPaddingBottom = Math.max(bottom, spacings.padding[20]) + height
+	const defaultPaddingBottom =
+		tabBarHeight > 0
+			? getTabBarBottom(insets) + tabBarHeight
+			: getScreenBottom(insets)
 	const { paddingBottom = defaultPaddingBottom } = StyleSheet.flatten(style) ?? {}
 
-	const containerStyle: StyleProp<ViewStyle> = [
-		{
-			backgroundColor: theme.surface.background,
-			flex: 1,
-			height: "100%",
-			paddingHorizontal: spacings.padding[20],
-			paddingTop: Math.max(top, spacings.padding[20]) + spacings.padding[4],
-			paddingBottom: defaultPaddingBottom,
-		},
-		...[scrollable ? [] : [style]],
-	]
+	const fillStyle: ViewStyle = {
+		backgroundColor: theme.surface.background,
+		flex: 1,
+		height: "100%",
+	}
 
-	const contentContainerStyle: StyleProp<ViewStyle> = [
+	const contentStyle: StyleProp<ViewStyle> = [
 		{
+			paddingHorizontal: spacings.padding[20],
+			paddingTop:
+				Math.max(insets.top, spacings.padding[20]) + spacings.padding[4],
 			paddingBottom: defaultPaddingBottom,
 		},
-		...[scrollable ? [style] : []],
+		style,
 	]
 
 	const Container = scrollable ? KeyboardAware.Scroll : View
@@ -56,8 +56,10 @@ export const Screen = ({
 			bottomSpace={typeof paddingBottom === "number" ? paddingBottom : 0}
 			style={{ flex: 1, backgroundColor: theme.surface.background }}>
 			<Container
-				style={containerStyle}
-				contentContainerStyle={contentContainerStyle}
+				// Com rolagem, as margens vão no conteúdo: no Android, a margem de cima do
+				// ScrollView fica fora do limite da rolagem, e o fim da tela não aparece
+				style={scrollable ? fillStyle : [fillStyle, contentStyle]}
+				contentContainerStyle={scrollable ? contentStyle : undefined}
 				showsVerticalScrollIndicator={false}
 				{...rest}>
 				<StatusBar style={theme.mode === "dark" ? "light" : "dark"} translucent />
