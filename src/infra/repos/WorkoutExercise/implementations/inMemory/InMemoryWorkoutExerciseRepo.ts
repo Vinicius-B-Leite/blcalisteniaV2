@@ -15,7 +15,7 @@ const store: WorkoutExerciseWithSets[] = []
 let idCounter = 1
 let setIdCounter = 1
 
-// Para o repositório de exercícios, que no banco real apaga as ligações na própria exclusão
+// Para o repositório de exercícios, que no banco real exclui as ligações na própria exclusão
 export const removeExerciseFromWorkouts = (exerciseId: string) => {
 	const remaining = store.filter((e) => e.exerciseId !== exerciseId)
 	store.splice(0, store.length, ...remaining)
