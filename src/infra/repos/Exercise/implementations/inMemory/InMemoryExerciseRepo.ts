@@ -1,6 +1,8 @@
 import { ExerciseModel, GetAllExercisesParams, IExerciseRepo } from "@/domains/Exercise"
 import { ITestableRepository } from "@/tests"
 import { AppError } from "@/errors"
+// Os dois repositórios dependem um do outro: use só dentro das funções, nunca ao carregar
+import { removeExerciseFromWorkouts } from "@/repos/WorkoutExercise/implementations/inMemory/InMemoryWorkoutExerciseRepo"
 
 const store: ExerciseModel[] = []
 
@@ -112,6 +114,7 @@ export const InMemoryExerciseRepo: IExerciseRepo & ITestableRepository = {
 				})
 			}
 			store.splice(index, 1)
+			removeExerciseFromWorkouts(id)
 		} catch (error) {
 			if (error instanceof AppError) {
 				throw error

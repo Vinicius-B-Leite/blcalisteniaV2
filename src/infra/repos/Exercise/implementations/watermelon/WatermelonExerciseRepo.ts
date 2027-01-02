@@ -1,6 +1,8 @@
 import { GetAllExercisesParams, IExerciseRepo } from "@/domains/Exercise"
 import { database } from "@/infra/database"
 import ExercisesModel from "@/infra/database/watermelon/models/ExercisesModel"
+import WorkoutExercisesModel from "@/infra/database/watermelon/models/WorkoutExercisesModel"
+import WorkoutExerciseSetsModel from "@/infra/database/watermelon/models/WorkoutExerciseSetsModel"
 import { exerciseAdapters } from "../../ExerciseAdapter"
 import { Q } from "@nozbe/watermelondb"
 import { AppError } from "@/errors"
@@ -155,7 +157,27 @@ export const WatermelonExerciseRepo: IExerciseRepo = {
 			}
 
 			await database.write(async () => {
-				await record.markAsDeleted()
+				const workoutExercises = await database.collections
+					.get<WorkoutExercisesModel>("workout_exercises")
+					.query(Q.where("exercise_id", id))
+					.fetch()
+
+				const workoutExerciseSets = await database.collections
+					.get<WorkoutExerciseSetsModel>("workout_exercise_sets")
+					.query(
+						Q.where(
+							"workout_exercise_id",
+							Q.oneOf(workoutExercises.map((item) => item.id)),
+						),
+					)
+					.fetch()
+
+				// Um único batch é uma única transação: ou apaga tudo, ou nada
+				await database.batch(
+					...workoutExerciseSets.map((set) => set.prepareDestroyPermanently()),
+					...workoutExercises.map((item) => item.prepareDestroyPermanently()),
+					record.prepareMarkAsDeleted(),
+				)
 			})
 		} catch (error) {
 			throw new AppError({

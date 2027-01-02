@@ -127,7 +127,7 @@ Os treinos que já quebraram voltam a abrir sozinhos depois da atualização, se
 ### Protótipo
 
 - As duas versões da busca, mobile e desktop, já têm os estados novos do modal. O título também foi corrigido: ele usava o texto de remover do treino.
-- A tela mobile está aprovada no protótipo. Ao terminar a implementação, ela volta para `implementada`, e o verificador do design system precisa passar sem diferenças.
+- A tela mobile foi aprovada no protótipo. Ao terminar a implementação, ela volta para `implementada`, e o verificador do design system precisa passar sem diferenças.
 
 ### Versão
 

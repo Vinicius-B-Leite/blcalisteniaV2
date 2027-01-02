@@ -8,7 +8,7 @@ window.SCREENS = [
   ['workout-list', 'Meus treinos', ['default', 'empty', 'loading', 'no-results', 'create', 'delete'], 'implementada', 'src/ui/screens/WorkoutList'],
   ['workout-detail', 'Detalhes do treino', ['default', 'empty', 'loading', 'add-exercise', 'add-saving', 'add-error', 'add-duplicate', 'edit-exercise', 'rest-limit', 'delete-exercise', 'edit-workout'], 'implementada', 'src/ui/screens/WorkoutDetail'],
   ['choose-image', 'Escolha imagem', ['default'], 'implementada', 'src/ui/screens/ChooseImage'],
-  ['search-exercises', 'Buscar exercícios', ['default', 'selected', 'loading', 'not-found', 'create', 'edit', 'delete', 'delete-one-workout', 'delete-many-workouts', 'delete-searching', 'delete-unknown'], 'aprovada', 'src/ui/screens/SearchExercises'],
+  ['search-exercises', 'Buscar exercícios', ['default', 'selected', 'loading', 'not-found', 'create', 'edit', 'delete', 'delete-one-workout', 'delete-many-workouts', 'delete-searching', 'delete-unknown'], 'implementada', 'src/ui/screens/SearchExercises'],
   ['workout-session-v2', 'Sessão de treino', ['default', 'hint', 'resting', 'keyboard', 'swiping', 'pending-sets', 'loading', 'empty', 'exit', 'finish', 'finish-error'], 'implementada', 'src/ui/screens/WorkoutSession'],
   ['history', 'Histórico', ['today-not-started', 'today-incomplete', 'today-complete', 'today-unplanned', 'past-complete', 'past-incomplete', 'past-missed', 'past-unplanned', 'two-workouts', 'month-picker', 'first-month', 'loading', 'error'], 'implementada', 'src/ui/screens/History'],
   ['profile', 'Perfil', ['default'], 'implementada', 'src/app/(application)/(tabs)/profile.tsx'],

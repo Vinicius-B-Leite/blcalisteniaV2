@@ -5,6 +5,7 @@ import {
 import { database } from "@/infra/database"
 import WorkoutExercisesModel from "@/infra/database/watermelon/models/WorkoutExercisesModel"
 import WorkoutExerciseSetsModel from "@/infra/database/watermelon/models/WorkoutExerciseSetsModel"
+import WorkoutsModel from "@/infra/database/watermelon/models/WorkoutsModel"
 import { Q } from "@nozbe/watermelondb"
 import {
 	workoutExerciseAdapters,
@@ -116,16 +117,23 @@ export const WatermelonWorkoutExerciseRepo: IWorkoutExerciseRepo = {
 			if (workoutExerciseRecords.length === 0) {
 				return []
 			}
+
+			const exercises = await ExerciseRepo.getManyByIds(
+				workoutExerciseRecords.map(({ exercise }) => exercise.id),
+			)
+			const exercisesById = new Map(
+				exercises.map((exercise) => [exercise.id, exercise]),
+			)
 			const results: ExerciseWithWorkoutSetsModel[] = []
 
 			for (const record of workoutExerciseRecords) {
+				const exercise = exercisesById.get(record.exercise.id)
+				if (!exercise) continue
+
 				const setRecords = await database.collections
 					.get<WorkoutExerciseSetsModel>("workout_exercise_sets")
 					.query(Q.where("workout_exercise_id", record.id))
 					.fetch()
-
-				const exercise = await ExerciseRepo.getById(record.exercise.id)
-				if (!exercise) continue
 
 				results.push({
 					...exercise,
@@ -141,6 +149,34 @@ export const WatermelonWorkoutExerciseRepo: IWorkoutExerciseRepo = {
 			}
 			throw new AppError({
 				message: "Ocorreu um erro ao buscar os exercícios do treino com sets",
+				property: "workoutExercise",
+				statusCode: 500,
+			})
+		}
+	},
+
+	getWorkoutsByExercise: async ({ exerciseId, userId }) => {
+		try {
+			const workoutExercises = await database.collections
+				.get<WorkoutExercisesModel>("workout_exercises")
+				.query(Q.where("exercise_id", exerciseId), Q.where("deleted_at", null))
+				.fetch()
+
+			const workouts = await database.collections
+				.get<WorkoutsModel>("workouts")
+				.query(
+					Q.where(
+						"id",
+						Q.oneOf(workoutExercises.map(({ workout }) => workout.id)),
+					),
+					Q.where("user_id", userId),
+				)
+				.fetch()
+
+			return workouts.map(({ id, title }) => ({ id, title }))
+		} catch (error) {
+			throw new AppError({
+				message: "Ocorreu um erro ao buscar os treinos do exercício",
 				property: "workoutExercise",
 				statusCode: 500,
 			})

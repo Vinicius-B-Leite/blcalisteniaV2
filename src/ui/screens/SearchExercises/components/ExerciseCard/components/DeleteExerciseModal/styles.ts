@@ -3,9 +3,6 @@ import { ThemeType, spacings } from "@/themes"
 
 export const stylesTheme = (theme: ThemeType) => {
 	return StyleSheet.create({
-		content: {
-			gap: spacings.gap[24],
-		},
 		message: {
 			textAlign: "center",
 			color: theme.content["text-default"],
