@@ -134,6 +134,9 @@ export const SearchExercises = () => {
 			<DeleteExerciseModal
 				visible={states.selectedExerciseToDelete !== null}
 				exerciseName={states.selectedExerciseToDelete?.name ?? null}
+				workoutTitles={states.workoutTitlesToDeleteFrom}
+				isLoadingWorkouts={states.isLoadingWorkoutsToDeleteFrom}
+				hasWorkoutsError={states.hasWorkoutsToDeleteFromError}
 				onClose={actions.handleCloseDeleteModal}
 				onConfirm={actions.handleConfirmDelete}
 				isLoading={states.isDeletingExercise}

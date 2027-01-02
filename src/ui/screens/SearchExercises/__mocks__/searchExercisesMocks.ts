@@ -68,6 +68,12 @@ const workout: WorkoutModel = {
 	weekDaysFrequency: [1, 3],
 }
 
+const otherWorkout: WorkoutModel = {
+	...workout,
+	id: "workout-2",
+	title: "Treino de Mobilidade",
+}
+
 const squatInWorkout: WorkoutExerciseModel = {
 	id: "we-1",
 	workoutId: workout.id,
@@ -79,7 +85,19 @@ const squatInWorkoutCopy: WorkoutExerciseModel = { ...squatInWorkout, id: "we-2"
 const squatInOtherWorkout: WorkoutExerciseModel = {
 	...squatInWorkout,
 	id: "we-3",
-	workoutId: "workout-2",
+	workoutId: otherWorkout.id,
+}
+
+const pullUpInWorkout: WorkoutExerciseModel = {
+	id: "we-4",
+	workoutId: workout.id,
+	exerciseId: "2",
+}
+
+const pushUpInWorkout: WorkoutExerciseModel = {
+	id: "we-5",
+	workoutId: workout.id,
+	exerciseId: "3",
 }
 
 // Outro item do catálogo, com o mesmo nome do que está no treino
@@ -112,8 +130,11 @@ export const searchExercisesMocks = {
 	defaultExercises,
 	userExercisesBase,
 	workout,
+	otherWorkout,
 	squatInWorkout,
 	squatInWorkoutCopy,
 	squatInOtherWorkout,
+	pullUpInWorkout,
+	pushUpInWorkout,
 	squatNamesake,
 }

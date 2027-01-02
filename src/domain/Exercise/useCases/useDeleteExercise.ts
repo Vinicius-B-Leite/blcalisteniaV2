@@ -1,6 +1,7 @@
 import { useAppMutation } from "@/hooks"
 import { useExerciseRepo, exerciseQueryKeys } from "@/repos/Exercise"
 import { workoutQueryKeys } from "@/repos/Workout"
+import { workoutExerciseQueryKeys } from "@/repos/WorkoutExercise"
 import { useQueryCache } from "@/infra/services"
 import { handleError } from "@/utils"
 
@@ -12,8 +13,12 @@ export const useDeleteExercise = () => {
 		mutationFn: (id) => exerciseRepo.deleteExercise(id),
 		onSuccess: () => {
 			queryCacheService.resetCacheSingle([exerciseQueryKeys.all])
-			// O exercício excluído sai da contagem de cada treino da lista
-			queryCacheService.invalidateCacheSingle([workoutQueryKeys.all])
+			// O exercício excluído sai dos treinos e da contagem de cada um na lista
+			queryCacheService.invalidateCacheMultiple([
+				[workoutQueryKeys.all],
+				[workoutExerciseQueryKeys.byWorkoutId],
+				[workoutExerciseQueryKeys.byWorkoutIdWithSets],
+			])
 		},
 		onError: (err) => {
 			handleError(err, "Ocorreu um erro ao deletar o exercício")

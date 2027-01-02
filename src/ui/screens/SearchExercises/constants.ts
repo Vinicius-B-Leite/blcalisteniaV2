@@ -25,6 +25,7 @@ export const SEARCH_EXERCISES_SCREEN_TEST_IDS = {
 		`${prefix}-delete-exercise-button-${id}`,
 	DELETE_EXERCISE_MODAL_CONFIRM: `${prefix}-delete-exercise-modal-confirm`,
 	DELETE_EXERCISE_MODAL_CANCEL: `${prefix}-delete-exercise-modal-cancel`,
+	DELETE_EXERCISE_MODAL_WARNING: `${prefix}-delete-exercise-modal-warning`,
 	LOADING_NEXT_PAGE: `${prefix}-loading-next-page`,
 	EXERCISE_NOT_FOUND: `${prefix}-exercise-not-found`,
 	CUSTOM_EXERCISE_ITEM_NAME: ({ id }: { id: string }) =>

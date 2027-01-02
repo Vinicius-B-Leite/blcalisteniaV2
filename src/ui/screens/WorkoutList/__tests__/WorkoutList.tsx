@@ -221,7 +221,14 @@ describe("Workout List Screen (Integration)", () => {
 			fireEvent.press(
 				await screen.findByTestId(DELETE_EXERCISE_BUTTON(customExercise)),
 			)
-			fireEvent.press(await screen.findByTestId(DELETE_EXERCISE_MODAL_CONFIRM))
+			// "Remover" só habilita depois da busca dos treinos do exercício
+			await waitFor(() => {
+				expect(
+					screen.getByTestId(DELETE_EXERCISE_MODAL_CONFIRM).props
+						.accessibilityState?.disabled,
+				).toBeFalsy()
+			})
+			fireEvent.press(screen.getByTestId(DELETE_EXERCISE_MODAL_CONFIRM))
 
 			await waitForExerciseCounts({ 100: "2 exercícios", 101: "Nenhum exercício" })
 		})

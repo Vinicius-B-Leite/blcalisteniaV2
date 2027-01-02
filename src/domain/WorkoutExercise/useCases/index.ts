@@ -1,5 +1,6 @@
 export * from "./useAddWorkoutExercise"
 export * from "./useGetWorkoutExercises"
 export * from "./useGetWorkoutExercisesWithSets"
+export * from "./useGetWorkoutsByExercise"
 export * from "./useUpdateWorkoutExerciseSets"
 export * from "./useRemoveWorkoutExercise"

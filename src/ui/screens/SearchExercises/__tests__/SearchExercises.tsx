@@ -7,6 +7,7 @@ import { WORKOUT_DETAIL_SCREEN_TEST_IDS } from "@/screens/WorkoutDetail/constant
 import { defaultExercises as catalog } from "@/constants"
 import { useDatabaseSeed } from "@/infra/database/useDatabaseSeed"
 import { ExerciseModel } from "@/domains/Exercise"
+import { WorkoutExerciseModel } from "@/domains/WorkoutExercise"
 import { ExerciseRepo } from "@/repos/Exercise"
 import { AuthRepo } from "@/repos/Auth"
 import { WorkoutRepo } from "@/repos/Workout"
@@ -25,8 +26,16 @@ jest.mocked(useRouter).mockReturnValue({
 	back: mockBack,
 } as unknown as ReturnType<typeof useRouter>)
 
-const { workout, squatInWorkout, squatInWorkoutCopy, squatInOtherWorkout, squatNamesake } =
-	searchExercisesMocks
+const {
+	workout,
+	otherWorkout,
+	squatInWorkout,
+	squatInWorkoutCopy,
+	squatInOtherWorkout,
+	pullUpInWorkout,
+	pushUpInWorkout,
+	squatNamesake,
+} = searchExercisesMocks
 const [squat, pullUp] = searchExercisesMocks.defaultExercises
 
 jest.mocked(useLocalSearchParams).mockReturnValue({ workoutId: workout.id })
@@ -806,6 +815,242 @@ describe("Search Exercises Screen (Integration)", () => {
 		})
 	})
 
+	describe("deletion of an exercise that is in a workout", () => {
+		afterEach(() => openWorkout(workout.id))
+
+		it("should take only the deleted exercise out of the workout", async () => {
+			const { custom } = await seedCustomExerciseIn([squatInWorkout], {
+				before: [pullUpInWorkout],
+				after: [pushUpInWorkout],
+			})
+
+			await renderSearchOverWorkout()
+			await waitForWorkoutExercises([
+				pullUpInWorkout.id,
+				squatInWorkout.id,
+				pushUpInWorkout.id,
+			])
+
+			await deleteExercise(custom.id)
+
+			await waitForWorkoutExercises([pullUpInWorkout.id, pushUpInWorkout.id])
+			expect(
+				screen.getByTestId(WORKOUT_DETAIL_SCREEN_TEST_IDS.START_WORKOUT_BUTTON),
+			).toBeTruthy()
+		})
+
+		it("should keep the workout, empty, when its only exercise is deleted", async () => {
+			const { custom } = await seedCustomExerciseIn([squatInWorkout])
+
+			await renderSearchOverWorkout()
+			await waitForWorkoutExercises([squatInWorkout.id])
+
+			await deleteExercise(custom.id)
+
+			expect(
+				await screen.findByTestId(WORKOUT_DETAIL_SCREEN_TEST_IDS.EMPTY_STATE),
+			).toBeTruthy()
+			expect(
+				screen.getByTestId(WORKOUT_DETAIL_SCREEN_TEST_IDS.ADD_EXERCISE_BUTTON),
+			).toBeTruthy()
+		})
+
+		it("should take every copy of a repeated exercise out of the workout", async () => {
+			const { custom } = await seedCustomExerciseIn(
+				[squatInWorkout, squatInWorkoutCopy],
+				{ after: [pushUpInWorkout] },
+			)
+
+			await renderSearchOverWorkout()
+			await waitForWorkoutExercises([
+				squatInWorkout.id,
+				squatInWorkoutCopy.id,
+				pushUpInWorkout.id,
+			])
+
+			await deleteExercise(custom.id)
+
+			await waitForWorkoutExercises([pushUpInWorkout.id])
+		})
+
+		it("should take the exercise out of a workout that was opened before", async () => {
+			const { custom } = await seedCustomExerciseIn([
+				squatInWorkout,
+				squatInOtherWorkout,
+			])
+
+			// Deixa os exercícios do outro treino no cache
+			openWorkout(otherWorkout.id)
+			render(<WorkoutDetail />)
+			await waitForWorkoutExercises([squatInOtherWorkout.id])
+			screen.unmount()
+
+			openWorkout(workout.id)
+			await renderSearchOverWorkout()
+			await waitForWorkoutExercises([squatInWorkout.id])
+			await deleteExercise(custom.id)
+			await waitForWorkoutExercises([])
+			screen.unmount()
+
+			openWorkout(otherWorkout.id)
+			render(<WorkoutDetail />)
+			expect(
+				await screen.findByTestId(WORKOUT_DETAIL_SCREEN_TEST_IDS.EMPTY_STATE),
+			).toBeTruthy()
+		})
+
+		it("should not change the workout when the deletion fails", async () => {
+			const { custom } = await seedCustomExerciseIn([squatInWorkout])
+			jest.spyOn(ExerciseRepo, "deleteExercise").mockRejectedValueOnce(
+				new Error("Falha simulada"),
+			)
+
+			await renderSearchOverWorkout()
+			await waitForWorkoutExercises([squatInWorkout.id])
+
+			await deleteExercise(custom.id)
+
+			await screen.findByTestId(TOAST_ROOT_TEST_ID)
+			await waitForWorkoutExercises([squatInWorkout.id])
+			expectInWorkout(custom.id)
+		})
+	})
+
+	describe("warning about the workouts of the deleted exercise", () => {
+		it("should not warn when the exercise is not in a workout", async () => {
+			const { custom } = await seedCustomExerciseIn([])
+
+			render(<SearchExercises />)
+			await waitForItemCount(6)
+			await openDeleteModal(custom.id)
+
+			expect(getWorkoutsWarning()).toBeNull()
+		})
+
+		it("should show the name of the only workout, even if it is not the open one", async () => {
+			const { custom } = await seedCustomExerciseIn([squatInOtherWorkout])
+
+			render(<SearchExercises />)
+			await waitForItemCount(6)
+			await openDeleteModal(custom.id)
+
+			expect(getWorkoutsWarning()).toBe(
+				"Ele também vai sair do treino Treino de Mobilidade.",
+			)
+		})
+
+		it("should show how many workouts when there is more than one", async () => {
+			const { custom } = await seedCustomExerciseIn([
+				squatInWorkout,
+				squatInOtherWorkout,
+			])
+
+			render(<SearchExercises />)
+			await waitForItemCount(6)
+			await openDeleteModal(custom.id)
+
+			expect(getWorkoutsWarning()).toBe("Ele também vai sair de 2 treinos.")
+		})
+
+		it("should count once a workout that has the exercise repeated", async () => {
+			const { custom } = await seedCustomExerciseIn([
+				squatInWorkout,
+				squatInWorkoutCopy,
+			])
+
+			render(<SearchExercises />)
+			await waitForItemCount(6)
+			await openDeleteModal(custom.id)
+
+			expect(getWorkoutsWarning()).toBe(
+				"Ele também vai sair do treino Treino de Força.",
+			)
+		})
+
+		it("should not count a deleted workout nor one from another user", async () => {
+			const { custom } = await seedCustomExerciseIn(
+				[squatInWorkout, squatInOtherWorkout],
+				{ otherWorkoutUserId: "other-user" },
+			)
+			await WorkoutRepo.deleteWorkout(workout.id)
+
+			render(<SearchExercises />)
+			await waitForItemCount(6)
+			await openDeleteModal(custom.id)
+
+			expect(getWorkoutsWarning()).toBeNull()
+		})
+
+		it("should update the warning after the exercise leaves the workout", async () => {
+			const { custom } = await seedCustomExerciseIn([squatInWorkout])
+
+			await renderSearchOverWorkout()
+			await openDeleteModal(custom.id)
+			expect(getWorkoutsWarning()).not.toBeNull()
+			await cancelDeletion()
+
+			await removeFromWorkout(squatInWorkout.id)
+			await openDeleteModal(custom.id)
+
+			expect(getWorkoutsWarning()).toBeNull()
+		})
+
+		it("should only allow confirming after the workouts are read", async () => {
+			const { custom } = await seedCustomExerciseIn([squatInWorkout])
+			const { getWorkoutsByExercise } = WorkoutExerciseRepo
+			let release = () => {}
+			const released = new Promise<void>((resolve) => {
+				release = resolve
+			})
+			jest.spyOn(
+				WorkoutExerciseRepo,
+				"getWorkoutsByExercise",
+			).mockImplementationOnce(async (params) => {
+				await released
+				return getWorkoutsByExercise(params)
+			})
+
+			render(<SearchExercises />)
+			await waitForItemCount(6)
+			pressDeleteButton(custom.id)
+
+			expect(isConfirmDeletionDisabled()).toBe(true)
+			expect(getWorkoutsWarning()).toBeNull()
+			await cancelDeletion()
+
+			pressDeleteButton(custom.id)
+			expect(isConfirmDeletionDisabled()).toBe(true)
+			await act(async () => release())
+
+			await waitFor(() => expect(isConfirmDeletionDisabled()).toBe(false))
+			expect(getWorkoutsWarning()).toBe(
+				"Ele também vai sair do treino Treino de Força.",
+			)
+		})
+
+		it("should warn without a toast, and still delete, when the workouts cannot be read", async () => {
+			const { custom } = await seedCustomExerciseIn([squatInWorkout])
+			jest.spyOn(
+				WorkoutExerciseRepo,
+				"getWorkoutsByExercise",
+			).mockRejectedValueOnce(new Error("Falha simulada"))
+
+			render(<SearchExercises />)
+			await waitForItemCount(6)
+			const { confirmBtn } = await openDeleteModal(custom.id)
+
+			expect(getWorkoutsWarning()).toBe(
+				"Se ele estiver em algum treino, também vai sair dele.",
+			)
+			expect(screen.queryByTestId(TOAST_ROOT_TEST_ID)).toBeNull()
+
+			await act(async () => {
+				fireEvent.press(confirmBtn)
+			})
+			await waitForItemCount(5)
+		})
+	})
+
 	describe("exercises already in the workout", () => {
 		beforeEach(async () => {
 			await asTestableRepository(ExerciseRepo).seed(
@@ -1205,16 +1450,108 @@ async function seedCustomExercise() {
 	return { user, created }
 }
 
-async function openDeleteModal(id: string) {
+type SeedCustomExerciseOptions = {
+	before?: WorkoutExerciseModel[]
+	after?: WorkoutExerciseModel[]
+	otherWorkoutUserId?: string
+}
+
+// Troca o exercício das ligações recebidas pelo exercício próprio. `before` e `after` são os
+// outros exercícios, na ordem do treino
+async function seedCustomExerciseIn(
+	links: WorkoutExerciseModel[],
+	{ before = [], after = [], otherWorkoutUserId }: SeedCustomExerciseOptions = {},
+) {
+	const { user, created: custom } = await seedCustomExercise()
+	await asTestableRepository(WorkoutRepo).seed([
+		{ ...workout, userId: user.id },
+		{ ...otherWorkout, userId: otherWorkoutUserId ?? user.id },
+	])
+	await asTestableRepository(WorkoutExerciseRepo).seed([
+		...before,
+		...links.map((link) => ({ ...link, exerciseId: custom.id })),
+		...after,
+	])
+	return { custom }
+}
+
+function openWorkout(workoutId: string) {
+	jest.mocked(useLocalSearchParams).mockReturnValue({ workoutId })
+}
+
+// Como no app, em que a busca abre por cima dos detalhes do treino
+async function renderSearchOverWorkout() {
+	render(
+		<>
+			<WorkoutDetail />
+			<SearchExercises />
+		</>,
+	)
+	await waitForItemCount(6)
+}
+
+function waitForWorkoutExercises(workoutExerciseIds: string[]) {
+	const editButtonId = WORKOUT_DETAIL_SCREEN_TEST_IDS.EDIT_EXERCISE_BUTTON
+	return waitFor(() => {
+		expect(
+			screen
+				.queryAllByTestId(new RegExp(`^${editButtonId({ id: "" })}`))
+				.map(({ props }) => props.testID),
+		).toEqual(workoutExerciseIds.map((id) => editButtonId({ id })))
+	})
+}
+
+function pressDeleteButton(id: string) {
 	fireEvent.press(
 		screen.getByTestId(
 			SEARCH_EXERCISES_SCREEN_TEST_IDS.DELETE_EXERCISE_BUTTON({ id }),
 		),
 	)
-	const confirmBtn = await screen.findByTestId(
-		SEARCH_EXERCISES_SCREEN_TEST_IDS.DELETE_EXERCISE_MODAL_CONFIRM,
+}
+
+function isConfirmDeletionDisabled() {
+	return Boolean(
+		screen.getByTestId(SEARCH_EXERCISES_SCREEN_TEST_IDS.DELETE_EXERCISE_MODAL_CONFIRM)
+			.props.accessibilityState?.disabled,
 	)
-	return { confirmBtn }
+}
+
+async function openDeleteModal(id: string) {
+	pressDeleteButton(id)
+	// "Remover" só habilita depois da busca dos treinos do exercício
+	await waitFor(() => expect(isConfirmDeletionDisabled()).toBe(false))
+	return {
+		confirmBtn: screen.getByTestId(
+			SEARCH_EXERCISES_SCREEN_TEST_IDS.DELETE_EXERCISE_MODAL_CONFIRM,
+		),
+	}
+}
+
+async function deleteExercise(id: string) {
+	const { confirmBtn } = await openDeleteModal(id)
+	await act(async () => {
+		fireEvent.press(confirmBtn)
+	})
+}
+
+async function cancelDeletion() {
+	fireEvent.press(
+		screen.getByTestId(SEARCH_EXERCISES_SCREEN_TEST_IDS.DELETE_EXERCISE_MODAL_CANCEL),
+	)
+	await waitFor(() => {
+		expect(
+			screen.queryAllByTestId(
+				SEARCH_EXERCISES_SCREEN_TEST_IDS.DELETE_EXERCISE_MODAL_CONFIRM,
+			).length,
+		).toBe(0)
+	})
+}
+
+function getWorkoutsWarning(): string | null {
+	const warning = screen.queryByTestId(
+		SEARCH_EXERCISES_SCREEN_TEST_IDS.DELETE_EXERCISE_MODAL_WARNING,
+	)
+	return warning?.props.children ?? null
 }
 
 function pressChip(muscleGroup: string) {
