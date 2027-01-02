@@ -5,10 +5,14 @@ import { HOME_SCREEN_TEST_IDS } from "../../constants"
 import { CardOption } from "./CardOption"
 import { styleTheme } from "./styles"
 import { useCardCalendar } from "./useCardCalendar"
+import { useCenteredDay } from "./useCenteredDay"
 
 export const CardCalendar = () => {
 	const { states } = useCardCalendar()
 	const styles = useStyles(styleTheme)
+	const centeredDay = useCenteredDay(
+		states.weekDays.findIndex(({ isToday }) => isToday),
+	)
 
 	if (states.isLoading) {
 		return (
@@ -26,12 +30,22 @@ export const CardCalendar = () => {
 			<View>
 				<Text variant="title-small-bold">Essa semana</Text>
 				<ScrollView
+					ref={centeredDay.refs.listRef}
 					horizontal
 					showsHorizontalScrollIndicator={false}
-					contentContainerStyle={styles.weekDaysContainer}>
-					{states.weekDays.map(({ name, number, isToday }) => (
+					onLayout={centeredDay.actions.handleListLayout}
+					onContentSizeChange={centeredDay.actions.handleContentSizeChange}
+					testID={HOME_SCREEN_TEST_IDS.WEEK_DAYS}
+					contentContainerStyle={[
+						styles.weekDaysContainer,
+						{ minWidth: centeredDay.states.contentMinWidth },
+					]}>
+					{states.weekDays.map(({ name, number, isToday }, index) => (
 						<View
 							key={name}
+							onLayout={(event) =>
+								centeredDay.actions.handleDayLayout(index, event)
+							}
 							testID={
 								isToday
 									? HOME_SCREEN_TEST_IDS.CURRENT_WEEK_DAY

@@ -8,7 +8,7 @@ import {
 	within,
 } from "@/tests"
 import { useEffect } from "react"
-import { AppState, AppStateStatus } from "react-native"
+import { AppState, AppStateStatus, ScrollView, StyleSheet } from "react-native"
 import { Router, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router"
 import { HomeScreen } from "../Home"
 import { HOME_SCREEN_TEST_IDS } from "../constants"
@@ -379,6 +379,42 @@ describe("Home Screen (Integration)", () => {
 			await waitFor(() => expect(getCurrentDayNumber()).toBe(15))
 			expect(getWeekNumbers()).toEqual([15, 16, 17, 18, 19, 20, 21])
 		})
+
+		it.each([
+			{ name: "wednesday", today: "2026-03-11" },
+			{ name: "friday", today: "2026-03-13" },
+			{ name: "saturday", today: "2026-03-14" },
+		])("should open with the current day centered on $name", async ({ today }) => {
+			const date = new Date(`${today}T15:00:00`)
+			jest.setSystemTime(date)
+			await renderHome("no-workout")
+
+			layoutWeek()
+
+			expectCenteredDay(date.getDay())
+		})
+
+		it("should open at the start of the list on sunday", async () => {
+			jest.setSystemTime(new Date("2026-03-08T15:00:00"))
+			await renderHome("no-workout")
+
+			layoutWeek()
+
+			expect(getWeekOffset()).toBe(0)
+		})
+
+		it("should center the new day when the day changes with the screen open", async () => {
+			jest.setSystemTime(new Date("2026-03-13T23:58:00"))
+			await renderHome("no-workout")
+			layoutWeek()
+			expectCenteredDay(5)
+
+			jest.setSystemTime(new Date("2026-03-14T00:04:00"))
+			await focusScreen()
+
+			await waitFor(() => expect(getCurrentDayNumber()).toBe(14))
+			expectCenteredDay(6)
+		})
 	})
 
 	describe("blog", () => {
@@ -678,6 +714,39 @@ function getTexts(testId: string) {
 
 function getWeekNumbers() {
 	return getTexts(IDS.WEEK_DAY_NUMBER)
+}
+
+// Nada é medido no Jest: as medidas vêm daqui, com os 7 dias mais largos que a lista
+const WEEK_WIDTH = 300
+const DAY_WIDTH = 50
+const DAY_GAP = 4
+
+function layoutWeek() {
+	const week = screen.getByTestId(IDS.WEEK_DAYS)
+	fireEvent(week, "layout", getLayoutEvent(0, WEEK_WIDTH))
+	// O evento sobe do número até o dia, que é quem mede
+	screen.getAllByTestId(IDS.WEEK_DAY_NUMBER).forEach((day, index) => {
+		fireEvent(day, "layout", getLayoutEvent(index * (DAY_WIDTH + DAY_GAP), DAY_WIDTH))
+	})
+}
+
+function getLayoutEvent(x: number, width: number) {
+	return { nativeEvent: { layout: { x, y: 0, width, height: 75 } } }
+}
+
+function getWeekOffset() {
+	const lastScroll = jest.mocked(ScrollView.prototype.scrollTo).mock.lastCall?.[0]
+	return typeof lastScroll === "object" ? lastScroll.x : lastScroll
+}
+
+function expectCenteredDay(weekDay: number) {
+	const dayCenter = weekDay * (DAY_WIDTH + DAY_GAP) + DAY_WIDTH / 2
+	const offset = dayCenter - WEEK_WIDTH / 2
+	const { contentContainerStyle } = screen.getByTestId(IDS.WEEK_DAYS).props
+
+	expect(getWeekOffset()).toBe(offset)
+	// Sem espaço depois do dia, a lista pararia antes do centro
+	expect(StyleSheet.flatten(contentContainerStyle).minWidth).toBe(offset + WEEK_WIDTH)
 }
 
 function getCurrentDayNumber() {
