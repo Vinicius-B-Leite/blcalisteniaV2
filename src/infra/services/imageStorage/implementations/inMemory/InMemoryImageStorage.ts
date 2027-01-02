@@ -78,6 +78,10 @@ export const InMemoryImageStorage: IImageStorage = {
 		}
 	},
 
+	deleteAllImages: async () => {
+		await InMemoryFileSystemService.delete(BASE_IMAGES_DIR)
+	},
+
 	isAppDirectoryImage: (imageUrl: string): boolean => {
 		return !!imageUrl && imageUrl.startsWith(BASE_IMAGES_DIR)
 	},

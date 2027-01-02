@@ -23,7 +23,7 @@ No `index.html`, o botão **Inspecionar** (ou a tecla `I`) funciona como o "insp
 - `screens/_modelo.html`: ponto de partida para tela nova
 - `check.mjs`: verificador de diferenças entre o app e o protótipo
 - `sync.lock.json`: código do app já revisado (gerado pelo verificador)
-- `mask.js`: máscara `mm:ss` do Input (`data-mask`), usada no descanso
+- `mask.js`: máscaras do Input (`data-mask`): `mm:ss`, usada no descanso, e `name`, no nome do perfil
 - `icons.js`, `app.js`: ícones, status bar, tab bar e troca de estado
 
 ## Fluxo para uma tela nova

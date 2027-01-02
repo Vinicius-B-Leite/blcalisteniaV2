@@ -85,7 +85,7 @@ Antes de criar um componente, verifique se ele já existe em `src/ui/components/
 | ----------- | ---------------------------------------------------------------- | ------------------------------------------- |
 | `Button`    | `<Button.Root> <Button.Content /></Button.Root>`                 | Compound Pattern                            |
 | `Icon`      | `<Icon name="edit" size={20} variant="default" />`               | Ver nomes válidos abaixo; com `onPress`, passe `accessibilityLabel` |
-| `Input`     | `<Input.Root> <Input.Label /> <Input.Field /></Input.Root>`      | Compound Pattern; `Input.Error` para erros; `mask={INPUT_MASKS.MINUTES_SECONDS}` no `Input.Field` para `mm:ss`; `Input.Base` é o campo puro, para onde não há React Hook Form |
+| `Input`     | `<Input.Root> <Input.Label /> <Input.Field /></Input.Root>`      | Compound Pattern; `Input.Error` para erros; `mask={INPUT_MASKS.MINUTES_SECONDS}` no `Input.Field` para `mm:ss`, e `PERSON_NAME` para nome de pessoa; `Input.Base` é o campo puro, para onde não há React Hook Form |
 | `List`      | `<List data={...} keyExtractor={...} estimatedItemSize={78} gap={spacings.gap[8]} renderItem={...} />` | Vertical ou `horizontal`. `estimatedItemSize` é a altura (ou largura) média do item, sem o `gap`. Já cuida do teclado; `onRefresh` e `isRefreshing` ligam o puxar para atualizar |
 | `Markdown`  | `<Markdown>{texto}</Markdown>`                                   | Só `##`, listas e negrito                   |
 | `Modal`     | `<Modal.Root> <Modal.Header /> <Modal.Content /></Modal.Root>`   | Compound Pattern; sobe com o teclado e rola até o campo em uso |
@@ -94,6 +94,7 @@ Antes de criar um componente, verifique se ele já existe em `src/ui/components/
 | `Text`      | `<Text variant="..."> ... </Text>`                               | Nunca use `<Text>` nativo do RN diretamente |
 | `Header`    | `<Header.Root> <Header.GoBack /> <Header.Title /></Header.Root>` | Compound Pattern                            |
 | `Skeleton`  | `<Skeleton width={...} height={...} />`                          | Estado de carregamento                      |
+| `Switch`    | `<Switch value={...} onValueChange={...} accessibilityLabel="Modo escuro" />` | Com `disabled`, mostra o valor apagado e não reage ao toque |
 
 ### Fonte do sistema
 
@@ -115,7 +116,7 @@ notification  clock        dumbbells  play       return
 notes         arrowRightTop heart      eye        home
 calendar      user          leftArrow  x          trash
 search        edit          plus       attach     check
-help
+help          logout        theme
 ```
 
 ## Testes

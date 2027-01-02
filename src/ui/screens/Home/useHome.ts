@@ -1,22 +1,17 @@
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { useAuth } from "@/domains/Auth"
+import { getFirstName, useAuth } from "@/domains/Auth"
 import { useAppTheme } from "@/themes"
 
 export const useHome = () => {
 	const insets = useSafeAreaInsets()
 	const { theme } = useAppTheme()
-	const { logout } = useAuth()
-
-	const handleNotificationsPress = () => {
-		logout()
-	}
+	const { auth } = useAuth()
 
 	return {
-		actions: { handleNotificationsPress },
 		states: {
 			insets,
 			theme,
+			firstName: auth && getFirstName(auth),
 		},
-		refs: {},
 	}
 }

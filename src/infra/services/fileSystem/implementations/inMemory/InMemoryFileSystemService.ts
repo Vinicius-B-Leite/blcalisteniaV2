@@ -12,6 +12,8 @@ const directories = new Set<string>()
 export const InMemoryFileSystemService: IFileSystemService = {
 	documentDirectory: "memory://documents/",
 
+	cacheDirectory: "memory://cache/",
+
 	getInfoAsync: async (fileUri): Promise<FileInfo> => {
 		if (directories.has(fileUri)) {
 			return { exists: true, isDirectory: true, uri: fileUri }
@@ -36,8 +38,13 @@ export const InMemoryFileSystemService: IFileSystemService = {
 
 	delete: async (fileUri) => {
 		try {
+			if (directories.delete(fileUri)) {
+				const folderFiles = [...files.keys()].filter((uri) =>
+					uri.startsWith(fileUri),
+				)
+				folderFiles.forEach((uri) => files.delete(uri))
+			}
 			files.delete(fileUri)
-			directories.delete(fileUri)
 		} catch (error) {
 			if (error instanceof AppError) {
 				throw error

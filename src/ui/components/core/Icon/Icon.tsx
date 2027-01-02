@@ -22,6 +22,8 @@ import { IconPlus } from "./components/IconPlus"
 import { IconAttach } from "./components/IconAttach"
 import { IconCheck } from "./components/IconCheck"
 import { IconHelp } from "./components/IconHelp"
+import { IconLogout } from "./components/IconLogout"
+import { IconTheme } from "./components/IconTheme"
 
 export const IconMap = {
 	notification: IconNotification,
@@ -45,6 +47,8 @@ export const IconMap = {
 	attach: IconAttach,
 	check: IconCheck,
 	help: IconHelp,
+	logout: IconLogout,
+	theme: IconTheme,
 }
 
 export const Icon = ({

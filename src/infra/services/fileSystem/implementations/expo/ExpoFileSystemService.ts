@@ -5,6 +5,8 @@ import { AppError } from "@/errors"
 export const ExpoFileSystemService: IFileSystemService = {
 	documentDirectory: FileSystem.documentDirectory || "",
 
+	cacheDirectory: FileSystem.cacheDirectory || "",
+
 	getInfoAsync: async (fileUri: string): Promise<FileInfo> => {
 		const info = await FileSystem.getInfoAsync(fileUri)
 		return {

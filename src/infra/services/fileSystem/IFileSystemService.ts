@@ -18,6 +18,8 @@ export interface MakeDirectoryOptions {
 export interface IFileSystemService {
 	documentDirectory: string
 
+	cacheDirectory: string
+
 	getInfoAsync: (fileUri: string) => Promise<FileInfo>
 
 	createDirectory: (dirUri: string, options?: MakeDirectoryOptions) => Promise<void>
@@ -26,5 +28,6 @@ export interface IFileSystemService {
 
 	copy: (options: CopyOptions) => Promise<void>
 
+	// Uma pasta é apagada com tudo o que há nela
 	delete: (fileUri: string) => Promise<void>
 }

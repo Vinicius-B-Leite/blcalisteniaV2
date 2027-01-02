@@ -20,7 +20,7 @@ import { WORKOUT_LIST_SCREEN_TEST_IDS } from "../../WorkoutList/constants"
 import { WorkoutSession } from "../../WorkoutSession/WorkoutSession"
 import { WORKOUT_SESSION_SCREEN_TEST_IDS } from "../../WorkoutSession/constants"
 import { workoutSessionMocks } from "../../WorkoutSession/__mocks__/workoutSessionMocks"
-import { AuthModel } from "@/domains/Auth"
+import { AuthModel, GUEST_NAME } from "@/domains/Auth"
 import { TodayWorkoutModel, WorkoutModel } from "@/domains/Workout"
 import { WorkoutSessionModel } from "@/domains/WorkoutSession"
 import { AppError } from "@/errors"
@@ -105,11 +105,27 @@ describe("Home Screen (Integration)", () => {
 		jest.useRealTimers()
 	})
 
-	// Sem o nome nem as iniciais, que apareciam antes da saudação
-	it("should greet without the name of the user", async () => {
+	it("should greet by the first name", async () => {
 		await renderHome("no-workout")
 
-		expect(screen.getByTestId(IDS.HEADER)).toHaveTextContent(/^Olá!/)
+		expect(screen.getByTestId(IDS.GREETING)).toHaveTextContent("Olá, Test!")
+	})
+
+	it("should greet without a name when the user has not informed one", async () => {
+		await AuthRepo.signInAnonymous({ name: GUEST_NAME })
+
+		await renderHome("no-workout")
+
+		expect(screen.getByTestId(IDS.GREETING)).toHaveTextContent("Olá!")
+	})
+
+	// O sino apagava todos os dados com um toque
+	it("should have nothing to press in the header", async () => {
+		await renderHome("no-workout")
+
+		expect(
+			within(screen.getByTestId(IDS.HEADER)).queryAllByRole("button").length,
+		).toBe(0)
 	})
 
 	describe("no workout for today", () => {

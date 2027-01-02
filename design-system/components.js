@@ -122,8 +122,12 @@ borderRadius: radius.full,` },
   <div class="field-box"><input inputmode="numeric" data-mask="mm:ss" data-max="600" placeholder="00:00" value="01:30"></div>
   <span class="field-error body-small-reg" hidden>Máximo de 10:00</span>
 </div>` },
+        { title: 'máscara de nome', html: `<div class="field">
+  <label class="body-large-bold">Nome completo</label>
+  <div class="field-box"><input data-mask="name" placeholder="Seu nome" value="Joana D'Ávila"></div>
+</div>` },
       ],
-      props: [['name', 'Path<T>', 'obrigatório'], ['control', 'Control<T>', '—'], ['disabled', 'boolean', 'false'], ['variant', '"default" | "focus" | "error"', '"default"'], ['Field', 'TextInputProps', '—'], ['Field.mask', '"mm:ss" (de INPUT_MASKS)', '—'], ['Base', 'TextInputProps (sem visual nem formulário)', '—']],
+      props: [['name', 'Path<T>', 'obrigatório'], ['control', 'Control<T>', '—'], ['disabled', 'boolean', 'false'], ['variant', '"default" | "focus" | "error"', '"default"'], ['Field', 'TextInputProps', '—'], ['Field.mask', '"mm:ss" | "name" (de INPUT_MASKS)', '—'], ['Base', 'TextInputProps (sem visual nem formulário)', '—']],
       rn: `<Input.Root control={control} name="name">
   <Input.Label>Nome do treino</Input.Label>
   <Input.FieldWrapper>
@@ -131,7 +135,7 @@ borderRadius: radius.full,` },
   </Input.FieldWrapper>
   <Input.Error />
 </Input.Root>`,
-      notes: ['A variante "focus" está em InputVariants.ts, mas o InputRoot só alterna entre a padrão e "error". No app o campo não muda ao focar.', 'mask formata da direita para a esquerda enquanto a pessoa digita (90 → 00:90) e converte ao sair do campo (01:30). Sem mask, o campo não muda.', 'Input.Base é o campo puro, só para onde não há React Hook Form, como as repetições da sessão de treino.'] },
+      notes: ['A variante "focus" está em InputVariants.ts, mas o InputRoot só alterna entre a padrão e "error". No app o campo não muda ao focar.', 'A máscara mm:ss formata da direita para a esquerda enquanto a pessoa digita (90 → 00:90) e converte ao sair do campo (01:30). Sem mask, o campo não muda.', 'A máscara name só deixa entrar letras, espaço, hífen e apóstrofo, até 50, e tira os espaços das pontas ao sair do campo.', 'Input.Base é o campo puro, só para onde não há React Hook Form, como as repetições da sessão de treino.'] },
 
     { id: 'list', group: 'Core', name: 'List', path: BASE + 'core/List', desc: 'Lista que reaproveita os itens que saem da tela. Sem visual próprio. É o único lugar do app que conhece a biblioteca de listas (FlashList).',
       props: [['data', 'TItem[]', 'obrigatório'], ['renderItem', '({ item }) => ReactElement', 'obrigatório'], ['keyExtractor', '(item) => string', 'obrigatório'], ['estimatedItemSize', 'number (altura ou largura média do item, sem o gap)', 'obrigatório'], ['gap', 'number', '0'], ['horizontal', 'boolean', 'false'], ['extraData', 'unknown', '—'], ['onRefresh', '() => void', '—'], ['isRefreshing', 'boolean', 'false'], ['onEndReached', '() => void', '—'], ['ListHeaderComponent, ListFooterComponent, ListEmptyComponent', 'ReactElement', '—']],
@@ -217,6 +221,15 @@ borderRadius: radius.full,` },
       ],
       props: [['rounded', 'boolean', '—'], ['width', 'number | string', '"100%"'], ['height', 'number | string', '"100%"'], ['style', 'ViewStyle', '—']],
       rn: `<Skeleton height={64} />` },
+
+    { id: 'switch', group: 'Core', name: 'Switch', path: BASE + 'core/Switch', match: '.toggle', detail: el => [el.getAttribute('aria-checked') === 'true' ? 'ligado' : 'desligado', el.disabled && 'desabilitado'].filter(Boolean).join(' · '), desc: 'Chave de liga e desliga. Desabilitada, mantém o valor à vista, mas apagada, e não reage ao toque.',
+      demos: [[true, false], [false, false], [true, true], [false, true]].map(([value, disabled]) => ({
+        title: (value ? 'ligado' : 'desligado') + (disabled ? ' · desabilitado' : ''),
+        html: `<button class="toggle" role="switch" aria-checked="${value}" aria-label="Modo escuro"${disabled ? ' disabled' : ''}></button>`,
+      })),
+      props: [['value', 'boolean', 'obrigatório'], ['onValueChange', '(value: boolean) => void', '—'], ['disabled', 'boolean', 'false'], ['accessibilityLabel', 'string (nome da opção no leitor de tela)', 'obrigatório'], ['testID', 'string', '—']],
+      rn: `<Switch value disabled accessibilityLabel="Modo escuro" />`,
+      notes: ['No Perfil, o Modo escuro fica ligado e desabilitado até a troca de tema existir (#27).'] },
 
     { id: 'text', group: 'Core', name: 'Text', path: BASE + 'core/Text', match: '.heading, .title, .title-large-bold, .title-small-bold, .title-small-reg, .body-large-bold, .body-large-regular, .body-small-bold, .body-small-reg, .caption-reg, .display-large-bold, .display-small-bold', detail: el => [...el.classList].find(c => /^(heading|title|body|caption|display)/.test(c)), desc: 'Todo texto do app usa uma destas variantes. A cor padrão é text-default.',
       demos: [['heading', '24/32 bold'], ['title', '22/28 bold'], ['title-large-bold', '18/24 bold'], ['title-small-bold', '14/24 bold'], ['title-small-reg', '16/24'], ['body-large-bold', '14/20 bold'], ['body-large-regular', '14/20'], ['body-small-bold', '12/16 bold'], ['body-small-reg', '12/16'], ['caption-reg', '10/14'], ['display-large-bold', '72/80 bold'], ['display-small-bold', '48/56 bold']]

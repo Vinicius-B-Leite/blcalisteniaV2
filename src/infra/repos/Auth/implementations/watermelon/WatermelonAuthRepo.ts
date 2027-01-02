@@ -20,20 +20,32 @@ export const WatermelonAuthRepo: IAuthRepo = {
 	},
 	getCurrentUser: async () => {
 		try {
-			const users = await database.get<UsersModel>("users").query().fetch()
+			const [user] = await database.get<UsersModel>("users").query().fetch()
 
-			if (users.length === 0) {
-				throw new Error("No user found")
-			}
-
-			return authAdapters.toDomain(users[0])
+			return user ? authAdapters.toDomain(user) : null
 		} catch (error) {
 			throw new Error("Error fetching current user: " + error)
 		}
 	},
+	updateName: async ({ id, name }) => {
+		try {
+			const updatedUser = await database.write(async () => {
+				const user = await database.get<UsersModel>("users").find(id)
+
+				return user.update((record) => {
+					record.name = name
+				})
+			})
+
+			return authAdapters.toDomain(updatedUser)
+		} catch (error) {
+			throw new Error("Error updating name: " + error)
+		}
+	},
 	logout: async () => {
 		try {
-			await database.adapter.unsafeResetDatabase()
+			// Pelo database, e não pelo adapter: limpa também os registros que ficam em memória
+			await database.write(() => database.unsafeResetDatabase())
 		} catch (error) {
 			throw new Error("Error logging out: " + error)
 		}
