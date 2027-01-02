@@ -47,9 +47,11 @@ export namespace Input {
 		normalize: (text: string) => string // ao sair do campo
 	}
 
-	export type BaseProps = TextInputProps & RefAttributes<TextInput>
+	// Sem o maxFontSizeMultiplier: o limite é um só, em font.maxScale
+	export type BaseProps = Omit<TextInputProps, "maxFontSizeMultiplier"> &
+		RefAttributes<TextInput>
 
-	export type FieldProps = TextInputProps & {
+	export type FieldProps = Omit<TextInputProps, "maxFontSizeMultiplier"> & {
 		mask?: Mask
 	}
 

@@ -8,7 +8,7 @@ const VISIBLE_ITEMS_COUNT = 2.5
 const IMAGE_ASPECT_RATIO = 1.79
 const HORIZONTAL_SIDES = 2
 
-export const SEPARATOR_WIDTH = spacings.gap[8]
+export const ITEM_GAP = spacings.gap[8]
 
 export const ITEM_WIDTH =
 	(screenWidth -
@@ -32,11 +32,8 @@ export const stylesTheme = (theme: ThemeType) => {
 		title: {
 			color: theme.content["text-default"],
 		},
-		itemSeparator: {
-			width: SEPARATOR_WIDTH,
-		},
 		listHeader: {
-			paddingRight: SEPARATOR_WIDTH,
+			paddingRight: ITEM_GAP,
 		},
 		imageItem: {
 			width: ITEM_WIDTH,

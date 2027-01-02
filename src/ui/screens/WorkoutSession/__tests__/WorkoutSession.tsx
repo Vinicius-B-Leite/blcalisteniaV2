@@ -17,6 +17,7 @@ import { WorkoutSessionModel } from "@/domains/WorkoutSession"
 import { AuthRepo } from "@/repos/Auth"
 import { AuthModel } from "@/domains/Auth"
 import { AppError } from "@/errors"
+import { font } from "@/themes"
 import { workoutSessionMocks } from "../__mocks__/workoutSessionMocks"
 import { queryClient } from "@/infra/services/queryCache/implementations/reactQuery/ReactQueryProvider"
 import { Router, useLocalSearchParams, useRouter } from "expo-router"
@@ -430,11 +431,11 @@ describe("Workout Session Screen (Integration)", () => {
 
 		it("should limit its texts, so a large system font does not fill the screen", async () => {
 			await seedAndRender([pushUp])
-			expectFontScaleLimit(IDS.SUGGESTED_REPS_BUTTON, 1.3)
+			expectFontScaleLimit(IDS.SUGGESTED_REPS_BUTTON)
 
 			press(IDS.SUGGESTED_REPS_BUTTON)
 
-			expectFontScaleLimit(IDS.SUGGESTED_REPS_MODAL, 2)
+			expectFontScaleLimit(IDS.SUGGESTED_REPS_MODAL)
 		})
 
 		it("should keep the rest running, and hold the pending sets warning until it closes", async () => {
@@ -618,34 +619,33 @@ describe("Workout Session Screen (Integration)", () => {
 		it("should limit the texts around the sets, so nothing is pushed off the screen", async () => {
 			await seedAndRender([pushUp, benchPress])
 
-			expectFontScaleLimit(IDS.WORKOUT_TITLE, 1.3)
-			expectFontScaleLimit(IDS.SESSION_TIMER, 1.3)
-			expectFontScaleLimit(IDS.EXERCISE_SWITCHER, 1.3)
+			expectFontScaleLimit(IDS.WORKOUT_TITLE)
+			expectFontScaleLimit(IDS.SESSION_TIMER)
+			expectFontScaleLimit(IDS.EXERCISE_SWITCHER)
 		})
 
 		it("should limit the texts of the bars that replace the exercise switcher", async () => {
 			await seedAndRender([pushUp])
 
 			toggleSet("set-1")
-			expectFontScaleLimit(IDS.REST_PANEL, 1.3)
+			expectFontScaleLimit(IDS.REST_PANEL)
 
 			fireEvent(getInput("set-2"), "focus")
-			expectFontScaleLimit(IDS.KEYBOARD_BAR, 1.3)
+			expectFontScaleLimit(IDS.KEYBOARD_BAR)
 			fireEvent(getInput("set-2"), "blur")
 
 			press(IDS.SKIP_REST_BUTTON)
-			expectFontScaleLimit(IDS.UNDO_SKIP_BAR, 1.3)
+			expectFontScaleLimit(IDS.UNDO_SKIP_BAR)
 		})
 
-		it("should let the exercise and its sets grow up to twice the size", async () => {
+		it("should limit the exercise, its sets and the field like the rest of the app", async () => {
 			await seedAndRender([singleSetExercise])
 
-			expectFontScaleLimit(IDS.EXERCISE_PAGE({ id: singleSetExercise.id }), 2)
-			expectFontScaleLimit(IDS.SET_ITEM, 2)
-			;[IDS.EXERCISE_NAME, IDS.SET_ITEM_REPS].forEach((testID) => {
-				expect(screen.getByTestId(testID).props.maxFontSizeMultiplier).toBe(2)
-			})
-			expect(getInput("set-single-1").props.maxFontSizeMultiplier).toBe(2)
+			expectFontScaleLimit(IDS.EXERCISE_PAGE({ id: singleSetExercise.id }))
+			expectFontScaleLimit(IDS.SET_ITEM)
+			expect(getInput("set-single-1").props.maxFontSizeMultiplier).toBe(
+				font.maxScale,
+			)
 		})
 	})
 
@@ -922,7 +922,7 @@ describe("Workout Session Screen (Integration)", () => {
 				IDS.REST_TIMER_VALUE,
 			).props
 			expect(numberOfLines).toBe(1)
-			expect(maxFontSizeMultiplier).toBeLessThanOrEqual(1.3)
+			expect(maxFontSizeMultiplier).toBe(font.maxScale)
 		})
 
 		it("should restart the rest when another set is completed while resting", async () => {
@@ -1061,7 +1061,7 @@ describe("Workout Session Screen (Integration)", () => {
 			toggleSet("set-single-1")
 			await advanceSeconds(20)
 
-			expectFontScaleLimit(IDS.PENDING_SETS_MODAL, 2)
+			expectFontScaleLimit(IDS.PENDING_SETS_MODAL)
 		})
 
 		it("should use the singular when only one set is pending", async () => {
@@ -1247,7 +1247,7 @@ describe("Workout Session Screen (Integration)", () => {
 
 			press(IDS.GO_BACK_BUTTON)
 
-			expectFontScaleLimit(IDS.EXIT_CONFIRMATION_MODAL, 2)
+			expectFontScaleLimit(IDS.EXIT_CONFIRMATION_MODAL)
 		})
 
 		it("should open the exit confirmation on native back navigation and prevent it", async () => {
@@ -1438,7 +1438,7 @@ describe("Workout Session Screen (Integration)", () => {
 			press(IDS.FINISH_BUTTON)
 			await screen.findByTestId(IDS.FINISH_ERROR)
 
-			expectFontScaleLimit(IDS.FINISH_MODAL, 2)
+			expectFontScaleLimit(IDS.FINISH_MODAL)
 		})
 
 		it("should close without saving and reopen when a set is unmarked and marked again", async () => {
@@ -2203,13 +2203,13 @@ function expectSetDone(setId: string, isDone: boolean) {
 }
 
 // Vale para todos os textos dentro do elemento, inclusive ele mesmo
-function expectFontScaleLimit(testID: string, limit: number) {
+function expectFontScaleLimit(testID: string) {
 	const texts: { props: TextProps }[] = screen
 		.getByTestId(testID)
 		.findAll((node: { type: unknown }) => node.type === "Text")
 	expect(texts.length).toBeGreaterThan(0)
 	texts.forEach(({ props }) => {
-		expect(props.maxFontSizeMultiplier).toBeLessThanOrEqual(limit)
+		expect(props.maxFontSizeMultiplier).toBe(font.maxScale)
 	})
 }
 

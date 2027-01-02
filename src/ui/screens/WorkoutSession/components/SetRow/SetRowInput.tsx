@@ -1,5 +1,5 @@
 import { Input } from "@/components/core"
-import { font, useAppTheme } from "@/themes"
+import { useAppTheme } from "@/themes"
 import { useSetRowContext } from "./SetRowContext"
 import { SetRow } from "./SetRowTypes"
 import { useSetRowInput } from "./useSetRowInput"
@@ -18,7 +18,6 @@ export const SetRowInput = ({
 	return (
 		<Input.Base
 			keyboardType="number-pad"
-			maxFontSizeMultiplier={font.maxScale.sessionContent}
 			placeholderTextColor={theme.content["text-variant"]}
 			value={value}
 			style={[

@@ -38,7 +38,7 @@ export const useGetExercises = ({
 		keepPreviousList: true,
 	})
 
-	// Sem isso a lista seria nova a cada render, e a FlashList redesenharia todos os cards
+	// Sem isso a lista seria nova a cada render, e todos os cards seriam redesenhados
 	const exercises = useMemo(
 		() => query.data?.pages.flatMap((p) => p.items) ?? [],
 		[query.data],

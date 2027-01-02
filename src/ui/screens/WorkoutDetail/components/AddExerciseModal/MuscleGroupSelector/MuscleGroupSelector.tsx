@@ -1,7 +1,6 @@
 import { View } from "react-native"
-import { FlashList } from "@shopify/flash-list"
-import { Text, Pressable } from "@/components/core"
-import { useAppTheme, useStyles } from "@/themes/hooks"
+import { List, Text, Pressable } from "@/components/core"
+import { spacings, useAppTheme } from "@/themes"
 import { createStyles } from "./styles"
 import { MuscleGroup, MUSCLES_GROUP_LABELS } from "@/constants"
 
@@ -19,13 +18,7 @@ const muscleGroups: MuscleGroupOption[] = [
 	{ label: MUSCLES_GROUP_LABELS.shoulders, value: "shoulders" },
 ]
 
-// Largura média do botão (64) e do separador (8)
-const ESTIMATED_ITEM_SIZE = 72
-
-const ItemSeparator = () => {
-	const styles = useStyles(createStyles)
-	return <View style={styles.itemSeparator} />
-}
+const ESTIMATED_BUTTON_WIDTH = 64
 
 type MuscleGroupSelectorProps = {
 	selectedGroup: MuscleGroup | null
@@ -55,14 +48,13 @@ export const MuscleGroupSelector = ({
 				Grupo muscular:
 			</Text>
 
-			<FlashList
+			<List
 				data={muscleGroups}
 				extraData={selectedGroup}
-				estimatedItemSize={ESTIMATED_ITEM_SIZE}
+				estimatedItemSize={ESTIMATED_BUTTON_WIDTH}
+				gap={spacings.gap[8]}
 				horizontal
-				showsHorizontalScrollIndicator={false}
 				keyExtractor={(item) => item.value}
-				ItemSeparatorComponent={ItemSeparator}
 				renderItem={({ item: group }) => (
 					<Pressable.Root
 						onPress={() => handleGroupSelect(group.value)}

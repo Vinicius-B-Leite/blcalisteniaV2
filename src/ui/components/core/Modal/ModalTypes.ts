@@ -1,5 +1,5 @@
 import { PropsWithChildren } from "react"
-import { ModalProps, TextProps, ViewProps } from "react-native"
+import { ModalProps, ViewProps } from "react-native"
 
 export namespace Modal {
 	export type RootProps = PropsWithChildren<{
@@ -9,7 +9,7 @@ export namespace Modal {
 		animationType?: ModalProps["animationType"]
 	}>
 
-	export type TitleProps = PropsWithChildren<Pick<TextProps, "maxFontSizeMultiplier">>
+	export type TitleProps = PropsWithChildren
 
 	export type ContextType = {
 		onClose: () => void

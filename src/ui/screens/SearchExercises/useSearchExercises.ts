@@ -60,7 +60,7 @@ export const useSearchExercises = () => {
 	const isExerciseInWorkout = (exercise: ExerciseModel) =>
 		workoutExercises.some(({ id }) => id === exercise.id)
 
-	// Tudo que muda o card e não está no exercício: a FlashList só redesenha os cards quando
+	// Tudo que muda o card e não está no exercício: a lista só redesenha os cards quando
 	// os dados ou este valor mudam
 	const cardsExtraData = useMemo(
 		() => ({ selectedExercise, workoutExercises, userId: auth?.id }),

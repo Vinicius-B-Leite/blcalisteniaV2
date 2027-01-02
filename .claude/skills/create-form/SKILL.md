@@ -387,11 +387,11 @@ export const TypeSelector = ({ selectedType, onTypeChange }: TypeSelectorProps) 
             <Text variant="body-small-bold" style={styles.label}>
                 Tipo
             </Text>
-            <FlashList
+            <List
                 horizontal
                 data={options}
-                extraData={selectedType} // sem isso, a FlashList não redesenha a seleção
-                estimatedItemSize={ESTIMATED_ITEM_SIZE} // largura média do item + separador
+                extraData={selectedType} // sem isso, a lista não redesenha a seleção
+                estimatedItemSize={ESTIMATED_ITEM_WIDTH} // largura média do item, sem o gap
                 keyExtractor={(item) => item.value}
                 renderItem={({ item }) => (
                     <Pressable.Root
@@ -430,10 +430,10 @@ export const DaySelector = ({ selectedDays = [], onDaysChange }: DaySelectorProp
     const isDaySelected = (day: DayType) => selectedDays.includes(day)
 
     return (
-        <FlashList
+        <List
             data={days}
             extraData={selectedDays}
-            estimatedItemSize={ESTIMATED_ITEM_SIZE}
+            estimatedItemSize={ESTIMATED_ITEM_WIDTH}
             horizontal
             renderItem={({ item }) => (
                 <Pressable.Root

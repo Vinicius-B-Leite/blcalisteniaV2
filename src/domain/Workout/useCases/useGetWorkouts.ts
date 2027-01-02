@@ -51,7 +51,7 @@ export const useGetWorkouts = ({ searchText }: UseGetWorkoutsParams = {}) => {
 		enabled: !!auth,
 	})
 
-	// Sem isso a lista seria nova a cada render, e a FlashList redesenharia todos os cards
+	// Sem isso a lista seria nova a cada render, e todos os cards seriam redesenhados
 	const workouts = useMemo(
 		() => data?.pages.flatMap((page) => page.items) ?? [],
 		[data],

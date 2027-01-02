@@ -10,12 +10,6 @@ export const stylesTheme = (theme: ThemeType) => {
 		addButtonText: {
 			color: theme.content["text-brand"],
 		},
-		itemSeparator: {
-			height: spacings.gap[12],
-		},
-		refreshControl: {
-			color: theme.content["icon-brand"],
-		},
 		searchEmptyContainer: {
 			flex: 1,
 			justifyContent: "center",

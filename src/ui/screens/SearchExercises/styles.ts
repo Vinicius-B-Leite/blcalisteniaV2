@@ -15,9 +15,6 @@ export const stylesTheme = (theme: ThemeType) =>
 		listHeader: {
 			paddingBottom: spacings.gap[8],
 		},
-		itemSeparator: {
-			height: spacings.gap[8],
-		},
 		nextPageLoader: {
 			marginTop: spacings.gap[8],
 		},

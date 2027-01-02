@@ -1,7 +1,6 @@
 import { View, ScrollView, ActivityIndicator } from "react-native"
-import { FlashList } from "@shopify/flash-list"
-import { Screen, Header, Button, Skeleton, Text } from "@/components/core"
-import { useStyles } from "@/themes"
+import { Screen, Header, Button, List, Skeleton, Text } from "@/components/core"
+import { spacings, useStyles } from "@/themes"
 import { stylesTheme } from "./styles"
 import { useSearchExercises } from "./useSearchExercises"
 import {
@@ -13,14 +12,8 @@ import {
 import { DeleteExerciseModal } from "./components/ExerciseCard/components/DeleteExerciseModal"
 import { SEARCH_EXERCISES_SCREEN_TEST_IDS } from "./constants"
 
-// Altura do card sem imagem (56) e do separador (8). Com imagem são 76, mas entre dois
-// valores a FlashList recomenda o menor
-const ESTIMATED_ITEM_SIZE = 64
-
-const ItemSeparator = () => {
-	const styles = useStyles(stylesTheme)
-	return <View style={styles.itemSeparator} />
-}
+// Sem imagem. Com imagem são 68, mas entre dois valores é melhor informar o menor
+const ESTIMATED_CARD_HEIGHT = 56
 
 export const SearchExercises = () => {
 	const { states, actions, form } = useSearchExercises()
@@ -45,14 +38,12 @@ export const SearchExercises = () => {
 					))}
 				</ScrollView>
 			) : (
-				<FlashList
+				<List
 					testID={SEARCH_EXERCISES_SCREEN_TEST_IDS.EXERCISE_LIST}
 					data={states.exercises}
 					extraData={states.cardsExtraData}
-					estimatedItemSize={ESTIMATED_ITEM_SIZE}
-					ItemSeparatorComponent={ItemSeparator}
-					keyboardShouldPersistTaps="handled"
-					keyboardDismissMode="on-drag"
+					estimatedItemSize={ESTIMATED_CARD_HEIGHT}
+					gap={spacings.gap[8]}
 					ListHeaderComponentStyle={styles.listHeader}
 					ListHeaderComponent={
 						<>
@@ -90,7 +81,6 @@ export const SearchExercises = () => {
 					keyExtractor={(item) => item.id}
 					contentContainerStyle={styles.listContent}
 					onEndReached={actions.onEndReached}
-					onEndReachedThreshold={0.3}
 					ListEmptyComponent={
 						states.hasActiveFilter ? (
 							<View
@@ -114,7 +104,6 @@ export const SearchExercises = () => {
 							/>
 						) : null
 					}
-					showsVerticalScrollIndicator={false}
 				/>
 			)}
 			<View style={styles.addButtonContainer}>

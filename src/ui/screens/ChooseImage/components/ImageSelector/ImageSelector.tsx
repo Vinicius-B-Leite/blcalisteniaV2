@@ -1,17 +1,11 @@
 import { View } from "react-native"
-import { FlashList } from "@shopify/flash-list"
-import { Text } from "@/components/core"
-import { useAppTheme, useStyles } from "@/themes"
-import { ITEM_WIDTH, SEPARATOR_WIDTH, stylesTheme } from "./styles"
+import { List, Text } from "@/components/core"
+import { useAppTheme } from "@/themes"
+import { ITEM_GAP, ITEM_WIDTH, stylesTheme } from "./styles"
 import { ImageSelector as Types } from "./types"
 import { ImageItem } from "./ImageItem"
 import { AddImageItem } from "./AddImageItem"
 import { IMAGE_OPTIONS } from "./constants"
-
-const ItemSeparator = () => {
-	const styles = useStyles(stylesTheme)
-	return <View style={styles.itemSeparator} />
-}
 
 export const ImageSelector = ({
 	selectedImage,
@@ -28,13 +22,12 @@ export const ImageSelector = ({
 				Opções
 			</Text>
 
-			<FlashList
+			<List
 				data={IMAGE_OPTIONS}
 				extraData={selectedImage}
-				estimatedItemSize={ITEM_WIDTH + SEPARATOR_WIDTH}
+				estimatedItemSize={ITEM_WIDTH}
+				gap={ITEM_GAP}
 				horizontal
-				showsHorizontalScrollIndicator={false}
-				ItemSeparatorComponent={ItemSeparator}
 				keyExtractor={(item) => item.id}
 				ListHeaderComponentStyle={styles.listHeader}
 				ListHeaderComponent={

@@ -73,7 +73,7 @@ ScreenName/
 - Nunca pule camadas da arquitetura (UI não acessa repo diretamente, etc.)
 - **Ordem de implementação de features: Domain → Infra → UI** — nunca comece pela UI
 - **Evite criar `useState` sem necessidade** — cada estado novo gera re-renders. Antes de criar, veja se o valor já existe ou pode ser calculado no render: erro e carregamento vêm da mutation/query, campos e validação vêm do formulário. Se o valor não aparece na tela, use `useRef`
-- **Listas usam `FlashList`** (`@shopify/flash-list` v1), nunca `FlatList`. Ela recicla os itens: o mesmo componente passa a mostrar outro dado, então o estado do item precisa sobreviver a isso. Sem `useState` no item (ou guardado junto do id), animação criada por id e `key` na `Image`. Sempre informe o `estimatedItemSize`, e o `extraData` quando o item depende de algo fora do `data`
+- **Listas usam a `List` do core**, nunca `FlatList` nem `@shopify/flash-list` direto. Ela recicla os itens: o mesmo componente passa a mostrar outro dado, então o estado do item precisa sobreviver a isso. Sem `useState` no item (ou guardado junto do id), animação criada por id e `key` na `Image`. Passe o `extraData` quando o item depende de algo fora do `data`
 - Estilos são sempre factories temáticas: `export const stylesTheme = (theme: ThemeType) => StyleSheet.create({...})`
 - Tokens de espaçamento: `spacings.gap[N]`, `spacings.padding[N]`, `spacings.margin[N]`, `radius[N]`
 
@@ -86,6 +86,7 @@ Antes de criar um componente, verifique se ele já existe em `src/ui/components/
 | `Button`    | `<Button.Root> <Button.Content /></Button.Root>`                 | Compound Pattern                            |
 | `Icon`      | `<Icon name="edit" size={20} variant="default" />`               | Ver nomes válidos abaixo; com `onPress`, passe `accessibilityLabel` |
 | `Input`     | `<Input.Root> <Input.Label /> <Input.Field /></Input.Root>`      | Compound Pattern; `Input.Error` para erros; `mask={INPUT_MASKS.MINUTES_SECONDS}` no `Input.Field` para `mm:ss`; `Input.Base` é o campo puro, para onde não há React Hook Form |
+| `List`      | `<List data={...} keyExtractor={...} estimatedItemSize={78} gap={spacings.gap[8]} renderItem={...} />` | Vertical ou `horizontal`. `estimatedItemSize` é a altura (ou largura) média do item, sem o `gap`. Já cuida do teclado; `onRefresh` e `isRefreshing` ligam o puxar para atualizar |
 | `Markdown`  | `<Markdown>{texto}</Markdown>`                                   | Só `##`, listas e negrito                   |
 | `Modal`     | `<Modal.Root> <Modal.Header /> <Modal.Content /></Modal.Root>`   | Compound Pattern; sobe com o teclado e rola até o campo em uso |
 | `Pressable` | `<Pressable.Root onPress={...}> ... </Pressable.Root>`           | Use no lugar de `TouchableOpacity`          |
@@ -99,8 +100,7 @@ Antes de criar um componente, verifique se ele já existe em `src/ui/components/
 O celular pode deixar a fonte cerca de 3 vezes maior. O limite do app é um só, em `font.maxScale` (`src/ui/theme/tokens/font.ts`), e o `Text` e o `Input` do core já o aplicam. **Nenhuma tela precisa passar nada.**
 
 - Nunca use `Text`, `TextInput` ou `Button` do `react-native`, nem `Animated.Text`: eles crescem sem limite. Importar só o tipo pode
-- Só o conteúdo da sessão de treino cresce mais, com `maxFontSizeMultiplier={font.maxScale.sessionContent}`. Outra exceção precisa de um nome em `font.maxScale`, e não de um número solto
-- Um texto dentro de outro segue o limite do texto de fora
+- O `Text` e o `Input` não aceitam `maxFontSizeMultiplier`: para mudar o limite, mude o valor no tema, e ele vale para o app inteiro
 - Em volta de um texto, use `minHeight` no lugar de `height` e deixe o texto encolher (`flex: 1` ou `flexShrink: 1`)
 - Quando uma medida depende do tamanho do texto, o `useStyles` passa a escala como segundo parâmetro: `stylesTheme(theme, fontScale)`. Ela vai de 1 (fonte normal) a 1,3. Com `numberOfLines` em uma lista ou card, use `growLines(1, fontScale)`, que dá uma linha a mais com a fonte aumentada
 

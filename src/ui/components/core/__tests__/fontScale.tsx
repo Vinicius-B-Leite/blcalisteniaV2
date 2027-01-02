@@ -7,52 +7,21 @@ import { growLines } from "@/themes/utils/growLines"
 import { Button, Header, Input, Markdown, Modal, Text, Toast } from ".."
 import { TOAST_MESSAGE_TEST_ID } from "../Toast"
 
-const { default: defaultLimit, sessionContent } = font.maxScale
-
 describe("System font scale", () => {
 	afterEach(() => jest.restoreAllMocks())
 
 	describe("limit", () => {
-		it("should limit a text without any prop", () => {
-			renderTexts(<Text variant="heading">Oi</Text>)
-
-			expect(getLimits()).toEqual([1.3])
-		})
-
-		it("should let a text have another limit", () => {
-			renderTexts(
-				<Text variant="heading" maxFontSizeMultiplier={sessionContent}>
-					Oi
-				</Text>,
-			)
-
-			expect(getLimits()).toEqual([2])
-		})
-
-		it("should keep the default limit when the prop is undefined", () => {
+		it("should limit a text, a text inside another and a field", () => {
 			renderTexts(
 				<>
-					<Text variant="heading" maxFontSizeMultiplier={undefined}>
-						Oi
+					<Text variant="heading">
+						Oi, <Text variant="title">você</Text>
 					</Text>
-					<Input.Base maxFontSizeMultiplier={undefined} />
+					<Input.Base />
 				</>,
 			)
 
-			expect(getLimits()).toEqual([defaultLimit, defaultLimit])
-		})
-
-		it("should follow the outer text in a nested one", () => {
-			renderTexts(
-				<Text variant="heading" maxFontSizeMultiplier={sessionContent}>
-					Oi, <Text variant="title">você</Text>
-					<View>
-						<Text variant="title">aí</Text>
-					</View>
-				</Text>,
-			)
-
-			expect(getLimits()).toEqual([sessionContent, sessionContent, sessionContent])
+			expect(getLimits()).toEqual([1.3, 1.3, 1.3])
 		})
 
 		it("should limit the button, the header and the modal title", () => {
@@ -70,13 +39,13 @@ describe("System font scale", () => {
 				</>,
 			)
 
-			expect(getLimits()).toEqual([defaultLimit, defaultLimit, defaultLimit])
+			expect(getLimits()).toEqual([font.maxScale, font.maxScale, font.maxScale])
 		})
 
 		it("should limit the label, the field and the error of an input", () => {
 			renderTexts(<Form />)
 
-			expect(getLimits()).toEqual([defaultLimit, defaultLimit, defaultLimit])
+			expect(getLimits()).toEqual([font.maxScale, font.maxScale, font.maxScale])
 		})
 
 		it("should limit the toast", () => {
@@ -86,7 +55,7 @@ describe("System font scale", () => {
 
 			expect(
 				screen.getByTestId(TOAST_MESSAGE_TEST_ID).props.maxFontSizeMultiplier,
-			).toBe(defaultLimit)
+			).toBe(font.maxScale)
 		})
 
 		// Os formatos que os artigos não usam caem no texto do React Native, dentro da biblioteca
@@ -110,7 +79,7 @@ describe("System font scale", () => {
 
 			const limits = getLimits({ isInherited: true })
 			expect(limits.length).toBeGreaterThan(15)
-			expect(new Set(limits)).toEqual(new Set([defaultLimit]))
+			expect(new Set(limits)).toEqual(new Set([font.maxScale]))
 		})
 	})
 
@@ -136,7 +105,7 @@ describe("System font scale", () => {
 			{ system: 0.8, expected: 1 },
 			{ system: 1, expected: 1 },
 			{ system: 1.2, expected: 1.2 },
-			{ system: 3.1, expected: defaultLimit },
+			{ system: 3.1, expected: font.maxScale },
 		])("should be $expected when the system uses $system", ({ system, expected }) => {
 			mockSystemFontScale(system)
 

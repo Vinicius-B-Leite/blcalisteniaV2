@@ -3,7 +3,8 @@ import { textVariantsKeys } from "./TextVariants"
 
 export namespace Text {
 	export type VariantsKeys = keyof typeof textVariantsKeys
-	export type Props = RNTextProps & {
+	// Sem o maxFontSizeMultiplier: o limite é um só, em font.maxScale
+	export type Props = Omit<RNTextProps, "maxFontSizeMultiplier"> & {
 		variant: VariantsKeys
 	}
 }

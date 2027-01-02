@@ -10,10 +10,7 @@ export const createStyles = (theme: ThemeType) =>
 		label: {
 			color: theme.content["text-default"],
 		},
-		itemSeparator: {
-			width: spacings.gap[4],
-		},
-		// Sem flex: a FlashList mede a altura por um item, e com flex ele encolhe até o padding
+		// Sem flex: a lista mede a altura por um item, e com flex ele encolhe até o padding
 		dayButton: {
 			paddingVertical: spacings.padding[4],
 			paddingHorizontal: spacings.padding[20],

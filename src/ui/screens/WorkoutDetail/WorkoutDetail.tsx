@@ -1,6 +1,5 @@
 import { View } from "react-native"
-import { FlashList } from "@shopify/flash-list"
-import { Screen, Header, Button } from "@/components/core"
+import { Screen, Header, Button, List } from "@/components/core"
 import {
 	ExerciseCard,
 	EmptyState,
@@ -8,7 +7,7 @@ import {
 	LoadingState,
 	DeleteExerciseModal,
 } from "./components"
-import { useAppTheme, useStyles } from "@/themes"
+import { spacings, useAppTheme } from "@/themes"
 import { stylesTheme } from "./styles"
 import { useWorkoutDetail } from "./useWorkoutDetail"
 import { WorkoutBannerCard, WorkoutFormModal } from "@/components/molecules"
@@ -16,13 +15,7 @@ import { CATEGORY_LABELS } from "@/constants"
 import { workoutUtils, workoutBannerUtils } from "@/utils"
 import { WORKOUT_DETAIL_SCREEN_TEST_IDS } from "./constants"
 
-// Altura do card (58) e do separador (8)
-const ESTIMATED_ITEM_SIZE = 66
-
-const ItemSeparator = () => {
-	const styles = useStyles(stylesTheme)
-	return <View style={styles.separator} />
-}
+const ESTIMATED_CARD_HEIGHT = 58
 
 export const WorkoutDetail = () => {
 	const { theme } = useAppTheme()
@@ -55,12 +48,12 @@ export const WorkoutDetail = () => {
 				</Header.HorizontalCenterTitle>
 			</Header.Root>
 
-			<FlashList
+			<List
 				testID={WORKOUT_DETAIL_SCREEN_TEST_IDS.EXERCISE_LIST}
 				data={state.exercises}
 				keyExtractor={(item) => item.workoutExerciseId}
-				estimatedItemSize={ESTIMATED_ITEM_SIZE}
-				showsVerticalScrollIndicator={false}
+				estimatedItemSize={ESTIMATED_CARD_HEIGHT}
+				gap={spacings.gap[8]}
 				ListHeaderComponentStyle={styles.listHeader}
 				ListHeaderComponent={
 					<WorkoutBannerCard.Root
@@ -92,7 +85,6 @@ export const WorkoutDetail = () => {
 						<WorkoutBannerCard.EditButton onPress={actions.handleEditPress} />
 					</WorkoutBannerCard.Root>
 				}
-				ItemSeparatorComponent={ItemSeparator}
 				renderItem={({ item }) => (
 					<ExerciseCard
 						id={item.workoutExerciseId}

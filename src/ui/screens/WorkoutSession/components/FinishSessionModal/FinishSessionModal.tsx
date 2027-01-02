@@ -1,6 +1,6 @@
 import { View } from "react-native"
 import { Modal, Button, Text } from "@/components/core"
-import { font, useStyles } from "@/themes"
+import { useStyles } from "@/themes"
 import { stylesTheme } from "./styles"
 import { FinishSessionModalProps } from "./types"
 import { WORKOUT_SESSION_SCREEN_TEST_IDS } from "../../constants"
@@ -19,7 +19,7 @@ export const FinishSessionModal = ({
 		<Modal.Root visible={visible} isCloseDisabled={isSaving} onClose={onClose}>
 			<Modal.Header />
 
-			<Modal.Title maxFontSizeMultiplier={font.maxScale.sessionContent}>
+			<Modal.Title>
 				Treino concluído!
 			</Modal.Title>
 
@@ -28,8 +28,7 @@ export const FinishSessionModal = ({
 				testID={WORKOUT_SESSION_SCREEN_TEST_IDS.FINISH_MODAL}>
 				<Text
 					style={styles.message}
-					variant="body-small-reg"
-					maxFontSizeMultiplier={font.maxScale.sessionContent}>
+					variant="body-small-reg">
 					Você fez todas as séries. Finalize para salvar o treino.
 				</Text>
 
@@ -40,7 +39,6 @@ export const FinishSessionModal = ({
 						variant="body-small-bold"
 						accessibilityRole="alert"
 						accessibilityLiveRegion="polite"
-						maxFontSizeMultiplier={font.maxScale.sessionContent}
 						testID={WORKOUT_SESSION_SCREEN_TEST_IDS.FINISH_ERROR}>
 						Erro ao salvar. Tente de novo.
 					</Text>
@@ -52,8 +50,7 @@ export const FinishSessionModal = ({
 						onPress={onFinish}
 						testID={WORKOUT_SESSION_SCREEN_TEST_IDS.FINISH_BUTTON}>
 						<Button.Content
-							style={styles.buttonText}
-							maxFontSizeMultiplier={font.maxScale.sessionContent}>
+							style={styles.buttonText}>
 							Finalizar treino
 						</Button.Content>
 					</Button.Root>
@@ -67,8 +64,7 @@ export const FinishSessionModal = ({
 								WORKOUT_SESSION_SCREEN_TEST_IDS.FINISH_WITHOUT_SAVING_BUTTON
 							}>
 							<Button.Content
-								style={styles.buttonText}
-								maxFontSizeMultiplier={font.maxScale.sessionContent}>
+								style={styles.buttonText}>
 								Finalizar sem salvar
 							</Button.Content>
 						</Button.Root>

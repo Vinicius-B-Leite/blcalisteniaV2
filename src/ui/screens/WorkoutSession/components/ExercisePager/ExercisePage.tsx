@@ -1,7 +1,7 @@
 import { ScrollView, View } from "react-native"
 import { Icon, Pressable, Text } from "@/components/core"
 import { MUSCLES_GROUP_LABELS } from "@/constants"
-import { font, useStyles } from "@/themes"
+import { useStyles } from "@/themes"
 import { SetItem } from "./SetItem"
 import { SetLabels } from "./SetLabels"
 import { stylesTheme } from "./styles"
@@ -52,13 +52,11 @@ export const ExercisePage = ({
 						]}>
 						<Text
 							variant="title-large-bold"
-							maxFontSizeMultiplier={font.maxScale.sessionContent}
 							testID={WORKOUT_SESSION_SCREEN_TEST_IDS.EXERCISE_NAME}>
 							{exercise.name}
 						</Text>
 						<Text
 							variant="body-small-reg"
-							maxFontSizeMultiplier={font.maxScale.sessionContent}
 							style={styles.muscleGroup}
 							testID={WORKOUT_SESSION_SCREEN_TEST_IDS.MUSCLE_GROUP}>
 							{muscleGroupLabel}

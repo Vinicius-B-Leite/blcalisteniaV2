@@ -1,8 +1,6 @@
 import { View } from "react-native"
-import { FlashList } from "@shopify/flash-list"
-import { Text } from "@/components/core"
-import { Pressable } from "@/components/core"
-import { useAppTheme, useStyles } from "@/themes/hooks"
+import { List, Pressable, Text } from "@/components/core"
+import { spacings, useAppTheme } from "@/themes"
 import { createStyles } from "./styles"
 import { CATEGORIES, Category, CATEGORY_LABELS } from "@/constants"
 
@@ -18,13 +16,7 @@ const workoutTypes: WorkoutTypeOption[] = [
 	{ label: CATEGORY_LABELS.flexibility, value: CATEGORIES.flexibility },
 ]
 
-// Largura média do botão (83) e do separador (4)
-const ESTIMATED_ITEM_SIZE = 87
-
-const ItemSeparator = () => {
-	const styles = useStyles(createStyles)
-	return <View style={styles.itemSeparator} />
-}
+const ESTIMATED_BUTTON_WIDTH = 83
 
 interface WorkoutTypeSelectorProps {
 	selectedType?: Category
@@ -50,15 +42,13 @@ export const WorkoutTypeSelector = ({
 				Tipo de treino
 			</Text>
 
-			<FlashList
+			<List
 				horizontal
 				data={workoutTypes}
 				extraData={selectedType}
-				estimatedItemSize={ESTIMATED_ITEM_SIZE}
-				ItemSeparatorComponent={ItemSeparator}
+				estimatedItemSize={ESTIMATED_BUTTON_WIDTH}
+				gap={spacings.gap[4]}
 				keyExtractor={(item) => item.value}
-				showsHorizontalScrollIndicator={false}
-				keyboardShouldPersistTaps="handled"
 				renderItem={({ item: type }) => (
 					<Pressable.Root
 						onPress={() => handleTypeSelect(type.value)}

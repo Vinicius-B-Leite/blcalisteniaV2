@@ -3,9 +3,6 @@ import { ThemeType, spacings } from "@/themes"
 
 export const stylesTheme = (theme: ThemeType) =>
 	StyleSheet.create({
-		separator: {
-			height: spacings.gap[8],
-		},
 		listHeader: {
 			paddingBottom: spacings.margin[24],
 		},

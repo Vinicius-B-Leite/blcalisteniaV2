@@ -9,9 +9,6 @@ export const createStyles = (theme: ThemeType) =>
 		label: {
 			color: theme.content["text-default"],
 		},
-		itemSeparator: {
-			width: spacings.gap[8],
-		},
 		groupButton: {
 			paddingVertical: spacings.padding[8],
 			paddingHorizontal: spacings.padding[12],

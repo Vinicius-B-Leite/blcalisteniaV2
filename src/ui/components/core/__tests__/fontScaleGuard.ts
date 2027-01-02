@@ -98,10 +98,9 @@ function findUnlimitedTexts(file: string, code: string): string[] {
 
 	const checkLimit = (node: ts.JsxAttribute | ts.PropertyAssignment) => {
 		if (node.name.getText(source) !== "maxFontSizeMultiplier") return
-		if (/\bmaxScale\b/.test(node.initializer?.getText(source) ?? "")) return
 		report(
 			node,
-			"maxFontSizeMultiplier com valor próprio: o Text e o Input já têm o limite padrão; para outro, crie um nome em font.maxScale, no tema",
+			"maxFontSizeMultiplier fora do core: o limite é um só para o app, e o Text e o Input já aplicam",
 		)
 	}
 
@@ -168,6 +167,7 @@ describe("font scale guard", () => {
 		["a deep import", `import Text from "react-native/Libraries/Text/Text"`],
 		["the markdown library", `import Markdown from "react-native-markdown-renderer"`],
 		["a limit of its own", `<Text maxFontSizeMultiplier={3}>Oi</Text>`],
+		["a repeated limit", `<Text maxFontSizeMultiplier={font.maxScale}>Oi</Text>`],
 		["no limit", `const props = { maxFontSizeMultiplier: 0 }`],
 	])("should point out %s", (_, code) => {
 		const problems = findUnlimitedTexts("ui/screens/Example.tsx", code)
@@ -186,10 +186,6 @@ describe("font scale guard", () => {
 		[
 			"the field in use",
 			`import { TextInput } from "react-native"; TextInput.State.currentlyFocusedInput()`,
-		],
-		[
-			"a limit of the theme",
-			`<Text maxFontSizeMultiplier={font.maxScale.sessionContent} />`,
 		],
 	])("should accept %s", (_, code) => {
 		expect(findUnlimitedTexts("ui/screens/Example.tsx", code)).toEqual([])

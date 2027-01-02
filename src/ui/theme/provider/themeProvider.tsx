@@ -13,7 +13,7 @@ export const ThemeContext = createContext({} as ThemContext)
 export const ThemeProvider = ({ children }: PropsWithChildren) => {
 	const [theme, setTheme] = useState<ThemeType>(dark)
 	const { fontScale: systemFontScale } = useWindowDimensions()
-	const fontScale = Math.min(Math.max(systemFontScale, 1), font.maxScale.default)
+	const fontScale = Math.min(Math.max(systemFontScale, 1), font.maxScale)
 
 	const value = useMemo(() => ({ theme, fontScale }), [theme, fontScale])
 

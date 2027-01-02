@@ -1,6 +1,5 @@
-import { View, RefreshControl, ActivityIndicator } from "react-native"
-import { FlashList } from "@shopify/flash-list"
-import { Header, Screen, Text, Pressable } from "@/components/core"
+import { View, ActivityIndicator } from "react-native"
+import { Header, List, Screen, Text, Pressable } from "@/components/core"
 import {
 	EmptyState,
 	WorkoutCard,
@@ -9,18 +8,12 @@ import {
 	LoadingState,
 } from "./components"
 import { useWorkoutList } from "./useWorkoutList"
-import { useStyles } from "@/themes"
+import { spacings, useStyles } from "@/themes"
 import { stylesTheme } from "./styles"
 import { WorkoutFormModal } from "@/components/molecules"
 import { WORKOUT_LIST_SCREEN_TEST_IDS } from "./constants"
 
-// Altura do card (78) e do separador (12)
-const ESTIMATED_ITEM_SIZE = 90
-
-const ItemSeparator = () => {
-	const styles = useStyles(stylesTheme)
-	return <View style={styles.itemSeparator} />
-}
+const ESTIMATED_CARD_HEIGHT = 78
 
 export const WorkoutList = () => {
 	const { states, actions, form } = useWorkoutList()
@@ -38,15 +31,15 @@ export const WorkoutList = () => {
 		}
 
 		return (
-			<FlashList
+			<List
 				data={states.workouts}
 				keyExtractor={(item) => item.id}
-				ItemSeparatorComponent={ItemSeparator}
-				estimatedItemSize={ESTIMATED_ITEM_SIZE}
-				keyboardShouldPersistTaps="handled"
-				keyboardDismissMode="on-drag"
+				gap={spacings.gap[12]}
+				estimatedItemSize={ESTIMATED_CARD_HEIGHT}
+				showsVerticalScrollIndicator
 				onEndReached={actions.onEndReached}
-				onEndReachedThreshold={0.3}
+				isRefreshing={states.isRefetchingWorkouts}
+				onRefresh={actions.onRefresh}
 				ListFooterComponent={
 					<>
 						{states.isFetchingNextPage && (
@@ -66,14 +59,6 @@ export const WorkoutList = () => {
 							</Pressable.Root>
 						)}
 					</>
-				}
-				refreshControl={
-					<RefreshControl
-						refreshing={states.isRefetchingWorkouts}
-						onRefresh={actions.onRefresh}
-						colors={[styles.refreshControl.color]}
-						tintColor={styles.refreshControl.color}
-					/>
 				}
 				renderItem={({ item }) => (
 					<WorkoutCard

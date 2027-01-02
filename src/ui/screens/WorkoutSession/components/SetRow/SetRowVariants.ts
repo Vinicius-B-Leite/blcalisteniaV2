@@ -44,18 +44,15 @@ export const setRowVariants = (
 		},
 		numberText: {
 			variant: "body-small-bold" as const,
-			maxFontSizeMultiplier: font.maxScale.sessionContent,
 		},
 		textContainer: {
 			flex: 1,
 		},
 		title: {
 			variant: "body-large-bold" as const,
-			maxFontSizeMultiplier: font.maxScale.sessionContent,
 		},
 		subtitle: {
 			variant: "body-small-reg" as const,
-			maxFontSizeMultiplier: font.maxScale.sessionContent,
 			style: {
 				color: theme.content["text-variant"],
 			},
