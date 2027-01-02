@@ -103,7 +103,11 @@ export const TabBar = ({ state, descriptors, navigation }: BottomTabBarProps) =>
 								styles.tabButton,
 								isFocused && styles.tabButtonActive,
 							]}>
-							<Icon name={tabConfig.icon} size={27.5} variant="default" />
+							<Icon
+								name={tabConfig.icon}
+								size={27.5}
+								variant={isFocused ? "onBrand" : "default"}
+							/>
 						</TouchableOpacity>
 					)
 				})}

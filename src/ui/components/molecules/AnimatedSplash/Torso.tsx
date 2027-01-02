@@ -1,10 +1,8 @@
 import Svg, { Path } from "react-native-svg"
-import { useAppTheme } from "@/themes"
-import { TORSO } from "./constants"
+import { SPLASH_THEME, TORSO } from "./constants"
 
 export const Torso = () => {
-	const { theme } = useAppTheme()
-	const color = theme.surface.brand
+	const color = SPLASH_THEME.surface.brand
 
 	return (
 		<Svg width={TORSO.width} height={TORSO.height} viewBox="-40 -10 80 164">

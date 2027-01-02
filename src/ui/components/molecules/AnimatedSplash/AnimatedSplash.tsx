@@ -1,10 +1,11 @@
 import { Animated, View } from "react-native"
-import { useStyles } from "@/themes"
-import { ANIMATED_SPLASH_TEST_IDS } from "./constants"
+import { ANIMATED_SPLASH_TEST_IDS, SPLASH_THEME } from "./constants"
 import { Logo } from "./Logo"
 import { stylesTheme } from "./styles"
 import { Torso } from "./Torso"
 import { useAnimatedSplash } from "./useAnimatedSplash"
+
+const styles = stylesTheme(SPLASH_THEME)
 
 type AnimatedSplashProps = {
 	isAppReady: boolean
@@ -13,7 +14,6 @@ type AnimatedSplashProps = {
 // Continua a splash nativa, que só aceita imagem parada: começa no mesmo BL, faz a pull up e abre o
 // app. Se o app ainda estiver carregando no fim, o BL espera na tela
 export const AnimatedSplash = ({ isAppReady }: AnimatedSplashProps) => {
-	const styles = useStyles(stylesTheme)
 	const { states, actions } = useAnimatedSplash(isAppReady)
 	const { animatedStyles } = states
 

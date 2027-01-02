@@ -35,12 +35,6 @@ export const stylesTheme = (theme: ThemeType, fontScale: number) => {
 			justifyContent: "center",
 			gap: spacings.gap[4],
 		},
-		title: {
-			color: theme.content["always-white"],
-		},
-		subtitle: {
-			color: theme.content["always-white"],
-		},
 		actionsContainer: {
 			flexDirection: "row",
 			alignItems: "center",

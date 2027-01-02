@@ -31,11 +31,11 @@
   </section>
 
   <section class="options">
-    <!-- o app usa sempre o tema escuro: a chave fica ligada e não reage ao toque até a troca de tema existir (#27) -->
+    <!-- troca na hora e fica salvo no celular, mesmo depois de sair da conta. Na primeira abertura, o app usa o tema do celular, e depois nunca mais troca sozinho -->
     <div class="row option">
       <i data-icon="theme" data-size="24"></i>
       <span class="body-large-regular grow">Modo escuro</span>
-      <button class="toggle" role="switch" aria-checked="true" aria-label="Modo escuro" disabled></button>
+      <button class="toggle" role="switch" id="dark-mode" aria-label="Modo escuro"></button>
     </div>
     <button class="row option pressable" id="exit-open" aria-haspopup="dialog">
       <i data-icon="logout" data-size="24" class="c-error"></i>
@@ -67,6 +67,13 @@
     const names = { 'no-name': 'Visitante', 'long-name': 'Maximiliano Alexandrino Fernandes de Albuquerque' };
     $('name').textContent = params.get('name') || names[state] || 'Matheus Nascimento';
     if (state === 'no-name') $('edit').href = 'edit-profile.html?state=no-name';
+
+    const renderDarkMode = () => $('dark-mode').setAttribute('aria-checked', document.documentElement.dataset.theme !== 'light');
+    $('dark-mode').onclick = () => {
+      window.setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+      renderDarkMode();
+    };
+    renderDarkMode();
 
     let exiting = false;
     function renderExit(isExiting) {

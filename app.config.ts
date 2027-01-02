@@ -1,10 +1,10 @@
 import type { ExpoConfig } from "expo/config"
 
 // Versão que o usuário vê. Suba a cada mudança nativa: um update só chega em apps com a mesma versão
-const VERSION = "1.0.0"
+const VERSION = "1.1.0"
 
 // Número interno da loja, igual no Android e no iOS. Some 1 a cada build de produção, sem nunca voltar
-const BUILD_NUMBER = 1
+const BUILD_NUMBER = 2
 
 // Um app por ambiente. Com ids diferentes, os três ficam instalados lado a lado, cada um com os seus dados.
 // Não mude um id depois de publicar: para o celular e para a loja, seria outro app
@@ -33,7 +33,8 @@ const config: ExpoConfig = {
 	scheme: `com.blcalistenia${app.idSuffix}`,
 	orientation: "portrait",
 	icon: "./assets/icon.png",
-	userInterfaceStyle: "light",
+	// Deixa o app ler o tema do celular, usado na primeira abertura. Com "light", o iOS sempre responde claro
+	userInterfaceStyle: "automatic",
 	newArchEnabled: true,
 	experiments: {
 		typedRoutes: true,

@@ -55,7 +55,11 @@ export const CardCalendar = () => {
 								styles.weekDayItemContainer,
 								isToday && styles.weekDayItemContainerActive,
 							]}>
-							<Text variant="title-small-bold">{name}</Text>
+							<Text
+								variant="title-small-bold"
+								style={isToday && styles.weekDayNameActive}>
+								{name}
+							</Text>
 							<View style={styles.weekDayItemNumber}>
 								<Text
 									variant="title-small-bold"

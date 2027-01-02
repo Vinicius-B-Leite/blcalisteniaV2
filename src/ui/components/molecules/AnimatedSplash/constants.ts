@@ -1,8 +1,14 @@
+import { dark } from "@/themes"
+
 const prefix = "animated-splash"
 
 export const ANIMATED_SPLASH_TEST_IDS = {
 	CONTAINER: `${prefix}-container`,
 }
+
+// Sempre o escuro: a splash nativa tem uma cor só (BACKGROUND_COLOR no app.config.ts), e esta
+// começa igual a ela, antes de o tema salvo ser lido
+export const SPLASH_THEME = dark
 
 // Medidas em dp. O BL tem o mesmo tamanho da splash nativa (imageWidth no app.config.ts), para a
 // troca de uma pela outra não aparecer
