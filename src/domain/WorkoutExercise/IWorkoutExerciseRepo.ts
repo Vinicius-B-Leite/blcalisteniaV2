@@ -22,7 +22,7 @@ export interface IWorkoutExerciseRepo {
 	getExercisesByWorkout(workoutId: string): Promise<ExerciseModel[]>
 
 	// Ignora as ligações com exercícios que não existem mais: nas primeiras versões do app,
-	// excluir um exercício não apagava a ligação dele com os treinos
+	// excluir um exercício não excluía a ligação dele com os treinos
 	getExercisesWithSetsByWorkout(
 		workoutId: string,
 	): Promise<ExerciseWithWorkoutSetsModel[]>

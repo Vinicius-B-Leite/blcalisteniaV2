@@ -72,11 +72,11 @@ Os treinos que já quebraram voltam a abrir sozinhos depois da atualização, se
 
 ## Implementation Decisions
 
-### O que a exclusão apaga
+### O que a exclusão leva junto
 
-- Excluir um exercício apaga também a ligação dele com cada treino e as séries planejadas dessas ligações. É definitivo, como já acontece ao remover um exercício pelos detalhes do treino.
+- Excluir um exercício exclui também a ligação dele com cada treino e as séries planejadas dessas ligações.
+- **É soft delete, nunca permanente:** as linhas são marcadas como excluídas, saem de todas as buscas e continuam no banco. É a mesma marcação que o app já usa no exercício e no treino, sem coluna nova. O app não oferece um jeito de desfazer.
 - Todas as ligações saem, inclusive cópias repetidas e as que ficaram de treinos já excluídos.
-- O próprio exercício continua sendo marcado como excluído, como hoje.
 - **Uma única gravação:** exercício, ligações e séries saem juntos, ou nada sai. A busca das ligações fica dentro dessa gravação.
 - Por isso, a responsabilidade é do repositório de exercícios, e não do caso de uso. Duas chamadas em sequência poderiam parar no meio. O contrato de excluir não muda de forma, só o que ele garante.
 - Os treinos já feitos não são tocados. Eles guardam uma cópia completa do exercício.
@@ -120,7 +120,7 @@ Os treinos que já quebraram voltam a abrir sozinhos depois da atualização, se
 
 ### Repositório em memória
 
-- Excluir um exercício passa a apagar também as ligações dele, como no banco real. Sem isso, os testes não veem a exclusão chegar ao treino.
+- Excluir um exercício passa a tirar também as ligações dele, como nas buscas do banco real. Sem isso, os testes não veem a exclusão chegar ao treino.
 - Os repositórios de exercícios e de exercícios do treino passam a depender um do outro nos testes. Cada um só usa o outro dentro das funções, e nunca ao carregar o arquivo.
 - A leitura com séries não muda. Os testes guardam nela o nome e os músculos do exercício, e ignorar um exercício inexistente em memória testaria só a simulação.
 
@@ -168,7 +168,7 @@ Os treinos que já quebraram voltam a abrir sozinhos depois da atualização, se
   3. Abrir a versão corrigida, sem reinstalar, e ver o treino com os outros exercícios e as séries deles.
 - **Exclusão nova:** excluir um exercício que está em dois treinos, fechar e abrir o app e conferir os dois treinos e a contagem da lista.
 - **Histórico:** um treino feito antes da exclusão continua mostrando o exercício.
-- **Tudo ou nada:** uma falha forçada no meio da exclusão não apaga o exercício nem as ligações.
+- **Tudo ou nada:** uma falha forçada no meio da exclusão não exclui o exercício nem as ligações.
 - **Abertura do modal:** o aviso aparece sem um salto que incomode.
 
 ## Out of Scope
@@ -176,7 +176,8 @@ Os treinos que já quebraram voltam a abrir sozinhos depois da atualização, se
 - Estado de erro nos detalhes do treino e na sessão ([#70](https://github.com/Vinicius-B-Leite/blcalisteniaV2/issues/70)).
 - Rodar testes automatizados com o WatermelonDB de verdade.
 - Limpar do banco as ligações que já ficaram soltas.
-- Apagar as ligações ao excluir um treino.
+- Excluir as ligações ao excluir um treino.
+- Trocar por soft delete as exclusões permanentes que já existiam: remover um exercício pelos detalhes do treino e editar as séries dele.
 - Desfazer uma exclusão.
 - Listar o nome de todos os treinos quando são mais de um.
 - Avisar que o treino vai ficar vazio.
@@ -194,7 +195,7 @@ Dados para a implementação:
 - **Referência para a gravação única:** `addExercise`, em `WatermelonWorkoutExerciseRepo.ts`
 - **Referência para o texto do modal:** `src/ui/screens/WorkoutSession/components/ExitConfirmationModal/`
 - **Arquivo de teste:** `src/ui/screens/SearchExercises/__tests__/SearchExercises.tsx` (já existe e será ampliado)
-- **Documentação:** `docs/databaseModel/README.md` explica como as ligações são apagadas e precisa citar a exclusão do exercício
+- **Documentação:** `docs/databaseModel/README.md` explica como as ligações são excluídas e precisa citar a exclusão do exercício
 - **Protótipo:** `design-system/screens/search-exercises.html` e `desktop-search-exercises.html`, estados `delete`, `delete-one-workout`, `delete-many-workouts`, `delete-searching` e `delete-unknown`
 
 Ordem sugerida, seguindo Domain → Infra → UI: contratos e casos de uso (skill `create-use-cases`), repositórios nas duas implementações (skill `create-repos`), o modal e a busca e, por fim, os testes de integração (skill `create-integration-tests`).

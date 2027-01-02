@@ -20,7 +20,7 @@ export interface IExerciseRepo {
 		id: string,
 		params: Partial<Omit<ExerciseModel, "id">>,
 	): Promise<ExerciseModel>
-	// Apaga também a ligação dele com cada treino e as séries planejadas, ou não apaga nada.
+	// Exclui também a ligação dele com cada treino e as séries planejadas, ou não exclui nada.
 	// Os treinos já feitos guardam uma cópia e não mudam
 	deleteExercise(id: string): Promise<void>
 	getManyByIds(ids: string[]): Promise<ExerciseModel[]>

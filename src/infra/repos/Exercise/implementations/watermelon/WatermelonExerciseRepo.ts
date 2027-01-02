@@ -172,10 +172,11 @@ export const WatermelonExerciseRepo: IExerciseRepo = {
 					)
 					.fetch()
 
-				// Um único batch é uma única transação: ou apaga tudo, ou nada
+				// Só marca como excluído: as linhas continuam no banco e saem das buscas. Um
+				// único batch é uma única transação: ou exclui tudo, ou nada
 				await database.batch(
-					...workoutExerciseSets.map((set) => set.prepareDestroyPermanently()),
-					...workoutExercises.map((item) => item.prepareDestroyPermanently()),
+					...workoutExerciseSets.map((set) => set.prepareMarkAsDeleted()),
+					...workoutExercises.map((item) => item.prepareMarkAsDeleted()),
 					record.prepareMarkAsDeleted(),
 				)
 			})
