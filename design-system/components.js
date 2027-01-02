@@ -179,7 +179,7 @@ borderRadius: radius.full,` },
     {/* conteúdo */}
   </Modal.Content>
 </Modal.Root>`,
-      notes: ['Animação no app: fundo em fade de 300 ms, folha sobe com spring (damping 20, stiffness 90) e fecha em 250 ms. No HTML é uma aproximação.', 'A folha sobe com o teclado, e o que não couber rola até o campo em uso. Vale para todos os modais, sem ligar nada. Abrir um modal fecha o teclado da tela de trás.'] },
+      notes: ['Animação no app: fundo em fade de 300 ms, folha sobe com spring (damping 20, stiffness 90) e fecha em 250 ms. No HTML é uma aproximação.', 'A folha sobe com o teclado, e o que não couber rola até o campo em uso. Vale para todos os modais, sem ligar nada. Abrir um modal fecha o teclado da tela de trás.', 'Para ir do modal para outra tela, use o closeThen do useModalContext: o modal desce, e só então a tela nova entra.'] },
 
     { id: 'keyboard-aware', group: 'Core', name: 'KeyboardAware', path: BASE + 'core/KeyboardAware', desc: 'Mantém o campo em uso visível com o teclado aberto. Sem visual próprio: já vem no Screen e no Modal, então tela, modal ou campo novo não precisa ligar nada.',
       props: [['Root bottomSpace', 'number (espaço já vazio embaixo, que o teclado pode cobrir)', '0'], ['Root style', 'ViewStyle', '—'], ['Scroll ...ScrollViewProps', 'contentContainerStyle…', '—']],
