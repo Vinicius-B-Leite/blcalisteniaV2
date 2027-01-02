@@ -66,7 +66,7 @@
   <nav id="list"></nav>
 </aside>
 <main>
-  <div class="bar"><strong id="title"></strong><div class="actions"><a id="back" hidden></a><button id="inspect" type="button" aria-pressed="false" title="Atalho: I (Esc desliga)">Inspecionar</button><a id="open" target="_blank">Abrir em nova aba ↗</a></div></div>
+  <div class="bar"><strong id="title"></strong><div class="actions"><a id="back" hidden></a><button id="theme" type="button" title="Tema das telas e dos componentes"></button><button id="inspect" type="button" aria-pressed="false" title="Atalho: I (Esc desliga)">Inspecionar</button><a id="open" target="_blank">Abrir em nova aba ↗</a></div></div>
   <div class="stage" id="stage"><div class="device" id="device"><iframe id="frame" title="Tela selecionada"></iframe></div></div>
 </main>
 <section class="inspector" id="inspector" hidden></section>
@@ -219,6 +219,18 @@
     else if (data.inspectKey) inspectKey(data.inspectKey);
   });
 
+  // O tema vale para todas as telas. A chave do Perfil também troca, e avisa aqui
+  const currentTheme = () => localStorage.getItem('theme') || 'dark';
+  const renderTheme = () => { $('theme').textContent = currentTheme() === 'light' ? 'Tema: claro' : 'Tema: escuro'; };
+  $('theme').onclick = () => {
+    localStorage.setItem('theme', currentTheme() === 'light' ? 'dark' : 'light');
+    renderTheme();
+    show();
+  };
+  addEventListener('message', ({ source, data }) => {
+    if (source === $('frame').contentWindow && data && data.theme) renderTheme();
+  });
+
   function show() {
     const sel = current();
     renderSidebar(sel);
@@ -240,6 +252,7 @@
 
   addEventListener('hashchange', show);
   addEventListener('resize', fit);
+  renderTheme();
   show();
 </script>
 </body>

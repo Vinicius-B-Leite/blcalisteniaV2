@@ -53,10 +53,9 @@ export const Profile = () => {
 						importantForAccessibility="no">
 						Modo escuro
 					</Text>
-					{/* O app só tem o tema escuro até a troca de tema existir (#27) */}
 					<Switch
-						value
-						disabled
+						value={states.isDarkMode}
+						onValueChange={actions.handleDarkModeChange}
 						accessibilityLabel="Modo escuro"
 						testID={PROFILE_SCREEN_TEST_IDS.DARK_MODE_SWITCH}
 					/>

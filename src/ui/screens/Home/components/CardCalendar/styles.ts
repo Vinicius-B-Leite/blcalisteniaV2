@@ -34,6 +34,9 @@ export const styleTheme = (theme: ThemeType, fontScale: number) =>
 		weekDayItemContainerActive: {
 			backgroundColor: theme.surface["brand"],
 		},
+		weekDayNameActive: {
+			color: theme.content["text-on-brand"],
+		},
 		weekDayItemNumber: {
 			borderRadius: radius.full,
 			borderColor: theme.border.default,

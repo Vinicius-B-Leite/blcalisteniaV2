@@ -1,15 +1,21 @@
 import { useState } from "react"
 import { useRouter } from "expo-router"
 import { useAuth, useLogout } from "@/domains/Auth"
+import { useAppTheme } from "@/themes"
 
 export const useProfile = () => {
 	const router = useRouter()
 	const { auth } = useAuth()
+	const { theme, changeThemeMode } = useAppTheme()
 	const { execute: logout, isLoading, hasFailed, reset } = useLogout()
 	const [isLogoutModalVisible, setIsLogoutModalVisible] = useState(false)
 
 	const handleEditPress = () => {
 		router.push("/(application)/editProfile")
+	}
+
+	const handleDarkModeChange = (isDarkMode: boolean) => {
+		changeThemeMode(isDarkMode ? "dark" : "light")
 	}
 
 	const handleLogoutPress = () => {
@@ -34,12 +40,14 @@ export const useProfile = () => {
 	return {
 		states: {
 			name: auth?.name,
+			isDarkMode: theme.mode === "dark",
 			isLogoutModalVisible,
 			isLoggingOut: isLoading,
 			hasLogoutFailed: hasFailed,
 		},
 		actions: {
 			handleEditPress,
+			handleDarkModeChange,
 			handleLogoutPress,
 			handleLogoutCancel,
 			handleLogoutConfirm,

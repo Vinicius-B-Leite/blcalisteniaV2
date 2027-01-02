@@ -19,13 +19,15 @@ export const RecommendedWorkout = () => {
 						source={require("../../../../../assets/imgs/workout-banner-1.webp")}>
 						<View style={styles.overlay}>
 							<View style={styles.textContainer}>
-								<Text variant="body-large-bold">Iniciante</Text>
-								<Text variant="body-small-reg">
+								<Text variant="body-large-bold" style={styles.bannerText}>
+									Iniciante
+								</Text>
+								<Text variant="body-small-reg" style={styles.bannerText}>
 									Aprenda o essencial e evolua com segurança.
 								</Text>
 							</View>
 							<Pressable.Root style={styles.navButton}>
-								<Icon name="arrowRightTop" size={20} />
+								<Icon name="arrowRightTop" size={20} variant="onBrand" />
 							</Pressable.Root>
 						</View>
 					</ImageBackground>
@@ -35,13 +37,15 @@ export const RecommendedWorkout = () => {
 						source={require("../../../../../assets/imgs/workout-banner-2.webp")}>
 						<View style={styles.overlay}>
 							<View style={styles.textContainer}>
-								<Text variant="body-large-bold">Intermediário</Text>
-								<Text variant="body-small-reg">
+								<Text variant="body-large-bold" style={styles.bannerText}>
+									Intermediário
+								</Text>
+								<Text variant="body-small-reg" style={styles.bannerText}>
 									Aprenda o essencial e evolua com segurança.
 								</Text>
 							</View>
 							<Pressable.Root style={styles.navButton}>
-								<Icon name="arrowRightTop" size={20} />
+								<Icon name="arrowRightTop" size={20} variant="onBrand" />
 							</Pressable.Root>
 						</View>
 					</ImageBackground>

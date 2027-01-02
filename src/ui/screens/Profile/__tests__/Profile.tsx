@@ -1,15 +1,21 @@
 import { PropsWithChildren } from "react"
+import { Appearance } from "react-native"
 import { Router, useLocalSearchParams, useRouter } from "expo-router"
 import { act, asTestableRepository, fireEvent, render, screen, waitFor } from "@/tests"
 import { Button, Text } from "@/components/core"
 import { defaultExercises } from "@/constants"
 import { GUEST_NAME, useAuth } from "@/domains/Auth"
-import { FileSystemService, ImageStorageService } from "@/infra/services"
+import {
+	FileSystemService,
+	ImageStorageService,
+	KeyValueStorageService,
+} from "@/infra/services"
 import { queryClient } from "@/infra/services/queryCache/implementations/reactQuery/ReactQueryProvider"
 import { AuthRepo } from "@/repos/Auth"
 import { ExerciseRepo } from "@/repos/Exercise"
 import { SearchExercises } from "@/screens/SearchExercises"
 import { SEARCH_EXERCISES_SCREEN_TEST_IDS } from "@/screens/SearchExercises/constants"
+import { dark, light, ThemeMode, ThemeType } from "@/themes"
 import { PROFILE_SCREEN_TEST_IDS } from "../constants"
 import { Profile } from "../Profile"
 
@@ -23,6 +29,8 @@ const mockPush = jest.fn()
 describe("Profile Screen (Integration)", () => {
 	beforeEach(async () => {
 		await asTestableRepository(ExerciseRepo).clear()
+		await asTestableRepository(KeyValueStorageService).clear()
+		mockDeviceTheme("dark")
 		await AuthRepo.logout()
 		queryClient.clear()
 		jest.clearAllMocks()
@@ -51,12 +59,42 @@ describe("Profile Screen (Integration)", () => {
 		expect(mockPush).toHaveBeenCalledWith("/(application)/editProfile")
 	})
 
-	it("should show the dark mode on and out of reach", async () => {
-		await renderProfile()
+	describe("dark mode", () => {
+		it.each([light, dark])(
+			"should follow the $mode theme of the phone on the first open",
+			async (deviceTheme) => {
+				mockDeviceTheme(deviceTheme.mode)
 
-		expect(
-			screen.getByTestId(IDS.DARK_MODE_SWITCH).props.accessibilityState,
-		).toMatchObject({ checked: true, disabled: true })
+				await renderProfile()
+
+				expectTheme(deviceTheme)
+			},
+		)
+
+		it("should keep the first theme when the phone changes its own later", async () => {
+			mockDeviceTheme("light")
+			await renderProfile()
+
+			mockDeviceTheme("dark")
+			await reopenProfile()
+
+			expectTheme(light)
+		})
+
+		it("should change the theme at once and keep it on the next opens, both ways", async () => {
+			await renderProfile()
+
+			fireEvent.press(screen.getByTestId(IDS.DARK_MODE_SWITCH))
+			expectTheme(light)
+			await reopenProfile()
+			expectTheme(light)
+
+			mockDeviceTheme("light")
+			fireEvent.press(screen.getByTestId(IDS.DARK_MODE_SWITCH))
+			expectTheme(dark)
+			await reopenProfile()
+			expectTheme(dark)
+		})
 	})
 
 	describe("logout", () => {
@@ -227,6 +265,16 @@ async function renderProfile(name = USER_NAME, otherScreen?: React.ReactElement)
 	await screen.findByTestId(IDS.NAME)
 }
 
+// Como fechar e abrir o app: só o que foi salvo continua
+async function reopenProfile() {
+	screen.unmount()
+	await renderProfile()
+}
+
+function mockDeviceTheme(mode: ThemeMode) {
+	jest.spyOn(Appearance, "getColorScheme").mockReturnValue(mode)
+}
+
 async function openLogoutModal() {
 	fireEvent.press(screen.getByTestId(IDS.LOGOUT_BUTTON))
 	await screen.findByTestId(IDS.LOGOUT_MODAL)
@@ -245,6 +293,14 @@ function countOf(testID: string) {
 
 async function expectGone(testID: string) {
 	await waitFor(() => expect(countOf(testID)).toBe(0))
+}
+
+// A chave e a cor do nome, que vem do tema em uso
+function expectTheme({ mode, content }: ThemeType) {
+	expect(
+		screen.getByTestId(IDS.DARK_MODE_SWITCH).props.accessibilityState,
+	).toMatchObject({ checked: mode === "dark", disabled: false })
+	expect(screen.getByTestId(IDS.NAME)).toHaveStyle({ color: content["text-default"] })
 }
 
 function expectDisabled(testID: string) {

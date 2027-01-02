@@ -75,6 +75,7 @@ ScreenName/
 - **Evite criar `useState` sem necessidade** — cada estado novo gera re-renders. Antes de criar, veja se o valor já existe ou pode ser calculado no render: erro e carregamento vêm da mutation/query, campos e validação vêm do formulário. Se o valor não aparece na tela, use `useRef`
 - **Listas usam a `List` do core**, nunca `FlatList` nem `@shopify/flash-list` direto. Ela recicla os itens: o mesmo componente passa a mostrar outro dado, então o estado do item precisa sobreviver a isso. Sem `useState` no item (ou guardado junto do id), animação criada por id e `key` na `Image`. Passe o `extraData` quando o item depende de algo fora do `data`
 - Estilos são sempre factories temáticas: `export const stylesTheme = (theme: ThemeType) => StyleSheet.create({...})`
+- **O app tem tema claro e escuro**: confira os dois. A cor padrão do `Text` e do `Icon` muda com o tema, então sobre a cor da marca use `text-on-brand` (no `Icon`, `variant="onBrand"`), e sobre uma foto, `always-white`. Nunca escreva uma cor direto no estilo
 - Tokens de espaçamento: `spacings.gap[N]`, `spacings.padding[N]`, `spacings.margin[N]`, `radius[N]`
 
 ## Componentes Core Disponíveis

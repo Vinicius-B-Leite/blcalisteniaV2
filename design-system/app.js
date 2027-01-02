@@ -1,8 +1,15 @@
 // Monta status bar, tab bar, ícones e estados. Sem dependências.
 (function () {
   const params = new URLSearchParams(location.search);
-  if (params.get('theme')) document.documentElement.dataset.theme = params.get('theme');
   const state = params.get('state') || 'default';
+
+  // A escolha fica salva, para valer nas telas seguintes. ?theme=light vale só para a tela aberta
+  document.documentElement.dataset.theme = params.get('theme') || localStorage.getItem('theme') || 'dark';
+  window.setTheme = theme => {
+    localStorage.setItem('theme', theme);
+    document.documentElement.dataset.theme = theme;
+    if (window.parent !== window) window.parent.postMessage({ theme }, '*');
+  };
 
   // Avisa o índice qual tela está aberta, para marcar na barra lateral.
   if (window.parent !== window) {

@@ -55,7 +55,7 @@ ${body}
   const toast = (variant, message) => `<div class="toast toast-${variant}"><span>${message}</span></div>`;
 
   window.COMPONENTS = [
-    { id: 'cores', group: 'Fundamentos', name: 'Cores', path: 'src/ui/theme/tokens/colors', desc: 'Variáveis de tokens.css. O app está fixo no tema escuro.', kind: 'colors' },
+    { id: 'cores', group: 'Fundamentos', name: 'Cores', path: 'src/ui/theme/tokens/colors', desc: 'Variáveis de tokens.css, nos temas escuro (padrão) e claro. Sobre a cor da marca ou uma foto, o texto e o ícone são sempre brancos: text-on-brand ou always-white, nunca a cor padrão.', kind: 'colors' },
     { id: 'icones', group: 'Fundamentos', name: 'Ícones', path: BASE + 'core/Icon/components', desc: 'Nomes aceitos pelo Icon no app (e o equivalente em data-icon).', kind: 'icons' },
 
     { id: 'espacamentos', group: 'Fundamentos', name: 'Espaçamentos', path: 'src/ui/theme/tokens/spacings.ts', desc: 'Use só estes valores. Cada grupo do código aceita um conjunto próprio.', kind: 'spacing',
@@ -228,8 +228,7 @@ borderRadius: radius.full,` },
         html: `<button class="toggle" role="switch" aria-checked="${value}" aria-label="Modo escuro"${disabled ? ' disabled' : ''}></button>`,
       })),
       props: [['value', 'boolean', 'obrigatório'], ['onValueChange', '(value: boolean) => void', '—'], ['disabled', 'boolean', 'false'], ['accessibilityLabel', 'string (nome da opção no leitor de tela)', 'obrigatório'], ['testID', 'string', '—']],
-      rn: `<Switch value disabled accessibilityLabel="Modo escuro" />`,
-      notes: ['No Perfil, o Modo escuro fica ligado e desabilitado até a troca de tema existir (#27).'] },
+      rn: `<Switch value={isDarkMode} onValueChange={handleDarkModeChange} accessibilityLabel="Modo escuro" />` },
 
     { id: 'text', group: 'Core', name: 'Text', path: BASE + 'core/Text', match: '.heading, .title, .title-large-bold, .title-small-bold, .title-small-reg, .body-large-bold, .body-large-regular, .body-small-bold, .body-small-reg, .caption-reg, .display-large-bold, .display-small-bold', detail: el => [...el.classList].find(c => /^(heading|title|body|caption|display)/.test(c)), desc: 'Todo texto do app usa uma destas variantes. A cor padrão é text-default.',
       demos: [['heading', '24/32 bold'], ['title', '22/28 bold'], ['title-large-bold', '18/24 bold'], ['title-small-bold', '14/24 bold'], ['title-small-reg', '16/24'], ['body-large-bold', '14/20 bold'], ['body-large-regular', '14/20'], ['body-small-bold', '12/16 bold'], ['body-small-reg', '12/16'], ['caption-reg', '10/14'], ['display-large-bold', '72/80 bold'], ['display-small-bold', '48/56 bold']]
@@ -253,10 +252,10 @@ borderRadius: radius.full,` },
 <Toast.Root />
 
 Toast.show({ variant: "error", message: "Não foi possível salvar" })`,
-      notes: ['Fica 20 acima da barra do sistema, como o fim das telas.', 'Texto branco sobre amarelo (warning) e verde (success) tem contraste baixo. Vale revisar no app.'] },
+      notes: ['Fica 20 acima da barra do sistema, como o fim das telas.', 'No tema escuro, o texto branco sobre amarelo (warning) e verde (success) tem contraste baixo. Vale revisar no app.'] },
 
     { id: 'animated-splash', group: 'Molecules', name: 'AnimatedSplash', path: BASE + 'molecules/AnimatedSplash', match: '.animated-splash', desc: 'Abertura animada do app. Continua a splash nativa, que só aceita imagem parada: o BL dá lugar a uma pessoa na barra, que faz duas pull ups, vira o BL de novo e abre o app. Leva 2,5 segundos.',
-      demos: [{ title: 'quatro momentos da animação', box: 200, html: `<div class="animated-splash row" style="gap:12px;padding:20px;justify-content:center;background:var(--surface-background)">
+      demos: [{ title: 'quatro momentos da animação', box: 200, html: `<div class="animated-splash row" data-theme="dark" style="gap:12px;padding:20px;justify-content:center;background:var(--surface-background)">
 ` + [
         '<use href="#splash-bl"/>',
         '<rect x="-46" y="-36" width="92" height="5" rx="2.5" fill="var(--always-white)"/><g stroke="var(--surface-brand)" fill="var(--surface-brand)" stroke-linejoin="round" stroke-linecap="round"><circle cy="-22" r="7" stroke="none"/><path stroke-width="6.5" d="M-9.500 -1H9.500L6 22H-6Z"/><path stroke-width="6" d="M-3.300 23V46M3.300 23V46"/><path fill="none" stroke-width="5.300" d="M-11 -1L-18 -16L-21.500 -33M11 -1L18 -16L21.500 -33"/></g>',
@@ -266,7 +265,7 @@ Toast.show({ variant: "error", message: "Não foi possível salvar" })`,
 </div>` }],
       props: [['isAppReady', 'boolean', '— (com false, o BL espera na tela no fim da animação)']],
       rn: `<AnimatedSplash isAppReady={!isLoading && loaded} />`,
-      notes: ['Fica só no _layout do app, por cima de todas as telas. É ela que esconde a splash nativa, depois de já estar desenhada.', 'O BL tem o mesmo tamanho da imagem nativa (imageWidth no app.config.ts). Se mudar um, mude o outro.', 'Com "reduzir movimento" ligado no celular, não há pull up: o BL só some.'] },
+      notes: ['Fica só no _layout do app, por cima de todas as telas. É ela que esconde a splash nativa, depois de já estar desenhada.', 'O BL tem o mesmo tamanho da imagem nativa (imageWidth no app.config.ts). Se mudar um, mude o outro.', 'Com "reduzir movimento" ligado no celular, não há pull up: o BL só some.', 'É sempre escura, também no tema claro: continua a splash nativa, que tem uma cor só.'] },
 
     { id: 'tabbar', group: 'Molecules', name: 'TabBar', path: BASE + 'molecules/TabBar', match: '.tabbar, .tabbar nav, .tabbar a', desc: 'Barra flutuante com indicador animado sobre a aba ativa. Clique nas abas.',
       demos: [{ title: '4 abas registradas no app', box: 140, html: `<div class="tabbar animated" style="bottom:24px">
