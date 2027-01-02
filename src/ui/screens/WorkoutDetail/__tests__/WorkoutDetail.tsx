@@ -224,7 +224,7 @@ describe("Workout Detail Screen (Integration)", () => {
 			})
 		})
 
-		it("should navigate to search exercises and close modal when search button is pressed", async () => {
+		it("should close the modal and then navigate to search exercises when search button is pressed", async () => {
 			render(<WorkoutDetail />)
 			await screen.findByTestId(WORKOUT_DETAIL_SCREEN_TEST_IDS.EMPTY_STATE)
 
@@ -235,16 +235,29 @@ describe("Workout Detail Screen (Integration)", () => {
 			await screen.findByTestId(
 				WORKOUT_DETAIL_SCREEN_TEST_IDS.SEARCH_EXERCISES_BUTTON,
 			)
-			fireEvent.press(
-				screen.getByTestId(
-					WORKOUT_DETAIL_SCREEN_TEST_IDS.SEARCH_EXERCISES_BUTTON,
-				),
-			)
+			const pressSearchButton = () =>
+				fireEvent.press(
+					screen.getByTestId(
+						WORKOUT_DETAIL_SCREEN_TEST_IDS.SEARCH_EXERCISES_BUTTON,
+					),
+				)
+			pressSearchButton()
+			// O modal ainda está descendo: outro toque não pode abrir a busca duas vezes
+			pressSearchButton()
 
+			// A busca só entra depois que o modal desce
+			expect(mockPush).not.toHaveBeenCalled()
+			await waitFor(() => expect(mockPush).toHaveBeenCalled())
+			expect(mockPush).toHaveBeenCalledTimes(1)
 			expect(mockPush).toHaveBeenCalledWith({
 				pathname: "/(application)/workout/[workoutId]/searchExercises",
 				params: { workoutId: workoutDetailMocks.workout.id },
 			})
+			expect(
+				screen.queryByTestId(
+					WORKOUT_DETAIL_SCREEN_TEST_IDS.SEARCH_EXERCISES_BUTTON,
+				),
+			).toBeNull()
 		})
 
 		it("should open modal automatically when context has a selected exercise", async () => {

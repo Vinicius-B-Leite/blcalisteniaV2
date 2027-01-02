@@ -13,6 +13,9 @@ export namespace Modal {
 
 	export type ContextType = {
 		onClose: () => void
+		/** Desce o modal e, no fim, chama a ação no lugar do onClose do Root: é ela quem
+		 * precisa fechar. Para sair do modal para outra tela */
+		closeThen: (action: () => void) => void
 	}
 
 	export type ContentProps = PropsWithChildren<ViewProps>

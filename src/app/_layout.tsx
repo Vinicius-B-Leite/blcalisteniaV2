@@ -1,5 +1,12 @@
+import { useMemo } from "react"
 import { Stack } from "expo-router"
-import { ThemeProvider } from "@/themes"
+import { ThemeProvider, useAppTheme } from "@/themes"
+import {
+	DarkTheme,
+	DefaultTheme,
+	Theme as NavigationTheme,
+	ThemeProvider as NavigationThemeProvider,
+} from "@react-navigation/native"
 import { SafeAreaProvider } from "react-native-safe-area-context"
 import { AuthProvider, useAuth } from "@/domains/Auth"
 import { ReposProviders } from "src/infra/repos"
@@ -31,7 +38,23 @@ if (__DEV__) {
 		})
 }
 
+// Sem isso, a navegação usa o tema claro dela, e o fundo quase branco aparece atrás das telas
+// durante as transições
+const useNavigationTheme = (): NavigationTheme => {
+	const { theme } = useAppTheme()
+	const baseTheme = theme.mode === "dark" ? DarkTheme : DefaultTheme
+
+	return useMemo(
+		() => ({
+			...baseTheme,
+			colors: { ...baseTheme.colors, background: theme.surface.background },
+		}),
+		[baseTheme, theme],
+	)
+}
+
 const Routes = () => {
+	const navigationTheme = useNavigationTheme()
 	const [loaded] = useFonts({
 		"Inter-Black": require("../assets/fonts/inter/Inter_18pt-Black.ttf"),
 		"Inter-BlackItalic": require("../assets/fonts/inter/Inter_18pt-BlackItalic.ttf"),
@@ -58,7 +81,7 @@ const Routes = () => {
 	const isLoading = isLoadingAuth || isSeeding
 
 	return (
-		<>
+		<NavigationThemeProvider value={navigationTheme}>
 			{!isLoading && (
 				<Stack>
 					<Stack.Screen name="index" options={{ headerShown: false }} />
@@ -68,7 +91,7 @@ const Routes = () => {
 				</Stack>
 			)}
 			<AnimatedSplash isAppReady={!isLoading && loaded} />
-		</>
+		</NavigationThemeProvider>
 	)
 }
 

@@ -3,6 +3,7 @@ import { Modal } from "./ModalTypes"
 
 export const ModalContext = createContext<Modal.ContextType>({
 	onClose: () => {},
+	closeThen: () => {},
 })
 
 export const ModalProvider = ModalContext.Provider
