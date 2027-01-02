@@ -66,55 +66,56 @@ export const AddExerciseModal = ({
 						/>
 					</Input.Root>
 
-					<View style={styles.numberInputsRow}>
-						<View style={styles.numberInputContainer}>
-							<Text
-								variant="body-small-bold"
-								style={styles.numberInputLabel}>
-								Séries
-							</Text>
-							<Input.Root control={form.control} name="series">
-								<Input.FieldWrapper>
-									<Input.Field
-										keyboardType="numeric"
-										placeholder="0"
-										testID={
-											WORKOUT_DETAIL_SCREEN_TEST_IDS.SERIES_INPUT
-										}
-										style={styles.numberInputField}
+					<View style={styles.numberInputs}>
+						<View style={styles.numberInputsRow}>
+							<View style={[styles.numberInputContainer, styles.column]}>
+								<Text
+									variant="body-small-bold"
+									style={styles.numberInputLabel}>
+									Séries
+								</Text>
+								<Input.Root control={form.control} name="series">
+									<Input.FieldWrapper>
+										<Input.Field
+											keyboardType="numeric"
+											placeholder="0"
+											testID={
+												WORKOUT_DETAIL_SCREEN_TEST_IDS.SERIES_INPUT
+											}
+											style={styles.numberInputField}
+										/>
+									</Input.FieldWrapper>
+									<Input.Error />
+								</Input.Root>
+							</View>
+
+							<View style={[styles.numberInputContainer, styles.column]}>
+								<Text
+									variant="body-small-bold"
+									style={styles.numberInputLabel}>
+									Repetições
+								</Text>
+								<Input.Root control={form.control} name="reps">
+									<Input.FieldWrapper>
+										<Input.Field
+											keyboardType="numeric"
+											placeholder="0"
+											testID={WORKOUT_DETAIL_SCREEN_TEST_IDS.REPS_INPUT}
+											style={styles.numberInputField}
+										/>
+									</Input.FieldWrapper>
+									<Input.Error
+										testID={WORKOUT_DETAIL_SCREEN_TEST_IDS.REPS_ERROR}
 									/>
-								</Input.FieldWrapper>
-								<Input.Error />
-							</Input.Root>
+								</Input.Root>
+							</View>
 						</View>
 
 						<View style={styles.numberInputContainer}>
 							<Text
 								variant="body-small-bold"
 								style={styles.numberInputLabel}>
-								Repetições
-							</Text>
-							<Input.Root control={form.control} name="reps">
-								<Input.FieldWrapper>
-									<Input.Field
-										keyboardType="numeric"
-										placeholder="0"
-										testID={WORKOUT_DETAIL_SCREEN_TEST_IDS.REPS_INPUT}
-										style={styles.numberInputField}
-									/>
-								</Input.FieldWrapper>
-								<Input.Error
-									testID={WORKOUT_DETAIL_SCREEN_TEST_IDS.REPS_ERROR}
-								/>
-							</Input.Root>
-						</View>
-
-						<View
-							style={[styles.numberInputContainer, styles.restInputContainer]}>
-							<Text
-								variant="body-small-bold"
-								style={styles.numberInputLabel}>
-								Descanso (min:seg)
+								Descanso
 							</Text>
 							{/* Sem accessible={false}, o leitor de tela para no grupo, e não no campo */}
 							<Input.Root
