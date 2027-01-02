@@ -181,6 +181,16 @@ export const WORKOUT_LIST_SCREEN_TEST_IDS = {
    → node design-system/check.mjs
 ```
 
+## Git flow e deploy
+
+Branches, versão e workflows de deploy: [docs/git-flow.md](docs/git-flow.md). O essencial:
+
+- Toda tarefa nasce da `main` e volta para ela por PR. A `develop` serve só para validar: nunca puxe a `develop` para dentro de uma tarefa
+- A `main` nunca é revertida: a correção entra em um PR novo
+- **Mudou a parte nativa** (biblioteca nativa, permissão, plugin, ícone, splash): suba a `VERSION` e o `BUILD_NUMBER` no `app.config.ts`. Só JavaScript não sobe nenhum dos dois
+- **A versão do banco nunca diminui** e sempre tem a migration correspondente, ou o WatermelonDB apaga os dados do celular. Uma `release/v*` não muda o banco
+- A `release/v1.0.0` nasce no Deploy to Prod da versão seguinte e só recebe correções da 1.0.0
+
 ## Design System (protótipo HTML)
 
 A pasta `design-system/` espelha o visual do app. Leia `design-system/README.md` antes de mexer.
