@@ -21,7 +21,8 @@ runs:
 
     - uses: actions/setup-node@v7
       with:
-        node-version: 20
+        # A CLI do EAS não instala no Node 20: uma dependência dela exige o 22
+        node-version: 22
         cache: yarn
 
     - shell: bash
