@@ -10,4 +10,5 @@ export const Modal = {
 	Content: ModalContent,
 }
 
+export { useModalContext } from "./ModalContext"
 export { type Modal as ModalTypes } from "./ModalTypes"

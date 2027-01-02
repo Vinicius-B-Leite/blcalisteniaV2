@@ -45,7 +45,7 @@ export const ModalRoot = ({
 		]).start()
 	}, [overlayOpacity, containerTranslateY])
 
-	const handleClose = () => {
+	const closeThen = (action: () => void) => {
 		if (isCloseDisabled) return
 
 		Animated.parallel([
@@ -60,9 +60,11 @@ export const ModalRoot = ({
 				useNativeDriver: true,
 			}),
 		]).start(({ finished }) => {
-			if (finished) onClose()
+			if (finished) action()
 		})
 	}
+
+	const handleClose = () => closeThen(onClose)
 
 	useEffect(() => {
 		if (visible) {
@@ -86,7 +88,7 @@ export const ModalRoot = ({
 			animationType="none"
 			onRequestClose={handleClose}
 			statusBarTranslucent>
-			<ModalProvider value={{ onClose: handleClose }}>
+			<ModalProvider value={{ onClose: handleClose, closeThen }}>
 				{/* Sem isto, o leitor de tela junta o conteúdo em um item só: no iOS quem
 				    agrupa é o accessible, e no Android é o focusable, que vem do onPress */}
 				<TouchableWithoutFeedback

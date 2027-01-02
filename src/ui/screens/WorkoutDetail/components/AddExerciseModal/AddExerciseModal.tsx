@@ -1,17 +1,10 @@
-import {
-	Modal,
-	Button,
-	Text,
-	Input,
-	Icon,
-	Pressable,
-	INPUT_MASKS,
-} from "@/components/core"
+import { Modal, Button, Text, Input, INPUT_MASKS } from "@/components/core"
 import { View } from "react-native"
 import { useAppTheme } from "@/themes/hooks"
 import { createStyles } from "./styles"
 
 import { useAddExerciseModal } from "./useAddExerciseModal"
+import { SearchExercisesButton } from "./SearchExercisesButton"
 import { WORKOUT_DETAIL_SCREEN_TEST_IDS } from "../../constants"
 
 type AddExerciseModalProps = {
@@ -49,20 +42,10 @@ export const AddExerciseModal = ({
 			<Modal.Content style={styles.content}>
 				<View style={styles.formSection}>
 					{!states.isEditMode && (
-						<Pressable.Root
+						<SearchExercisesButton
 							disabled={states.isAdding}
 							onPress={actions.handleSearchExercises}
-							testID={
-								WORKOUT_DETAIL_SCREEN_TEST_IDS.SEARCH_EXERCISES_BUTTON
-							}
-							style={styles.searchButton}>
-							<Text
-								variant="body-large-regular"
-								style={styles.searchButtonText}>
-								Buscar exercícios
-							</Text>
-							<Icon name="arrowRightTop" size={20} />
-						</Pressable.Root>
+						/>
 					)}
 
 					{/* Sem disabled, o toque leva o foco para um campo que não edita, e o
