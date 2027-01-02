@@ -8,7 +8,6 @@ export namespace List {
 		| "renderItem"
 		| "horizontal"
 		| "contentContainerStyle"
-		| "showsVerticalScrollIndicator"
 		| "ListHeaderComponent"
 		| "ListHeaderComponentStyle"
 		| "ListFooterComponent"

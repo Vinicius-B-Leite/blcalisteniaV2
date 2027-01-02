@@ -118,7 +118,7 @@ borderRadius: radius.full,` },
         { title: 'error', html: field(' has-error', '', 'O nome do treino é obrigatório') },
         { title: 'focus (definida, não aplicada)', html: field(' is-focus', 'Treino') },
         { title: 'máscara mm:ss', html: `<div class="field">
-  <label class="body-large-bold">Descanso (min:seg)</label>
+  <label class="body-large-bold">Descanso</label>
   <div class="field-box"><input inputmode="numeric" data-mask="mm:ss" data-max="600" placeholder="00:00" value="01:30"></div>
   <span class="field-error body-small-reg" hidden>Máximo de 10:00</span>
 </div>` },
