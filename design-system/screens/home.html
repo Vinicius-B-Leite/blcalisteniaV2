@@ -7,6 +7,8 @@
   <link rel="stylesheet" href="../tokens.css">
   <link rel="stylesheet" href="../components.css">
   <style>
+    /* iniciais até existir foto de perfil. A altura é a das duas linhas da saudação */
+    .avatar { display: flex; flex: none; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: var(--radius-full); background: var(--surface-brand); }
     /* resumo do treino do dia: 2 ou 3 blocos, conforme o estado */
     .options { display: flex; gap: var(--space-12); }
     .option { display: flex; flex: 1; flex-direction: column; align-items: center; gap: var(--space-8); min-width: 0; padding: var(--space-12) var(--space-4); border-radius: var(--radius-16); background: var(--surface-background); text-align: center; }
@@ -17,11 +19,17 @@
 <main class="screen scroll">
   <div class="col g24">
     <!-- só o primeiro nome, em uma linha. Quem ainda não informou o nome vê "Olá!" -->
-    <div class="col g4">
-      <p class="title-large-bold truncate" data-state="default no-workout not-started in-progress finished loading">Olá, Matheus!</p>
-      <p class="title-large-bold truncate" data-state="no-name">Olá!</p>
-      <p class="title-large-bold truncate" data-state="long-name">Olá, Maximilianoalexandrinofernandesdealbuquerque!</p>
-      <p class="title-small-reg">Vamos treinar hoje?</p>
+    <div class="row g12">
+      <!-- a inicial do primeiro e a do último nome. Com um nome só, as duas primeiras letras dele -->
+      <span class="avatar title-large-bold" aria-hidden="true" data-state="default no-workout not-started in-progress finished loading">MN</span>
+      <span class="avatar" aria-hidden="true" data-state="no-name"><i data-icon="user" data-size="28"></i></span>
+      <span class="avatar title-large-bold" aria-hidden="true" data-state="long-name">MA</span>
+      <div class="col g4 grow">
+        <p class="title-large-bold truncate" data-state="default no-workout not-started in-progress finished loading">Olá, Matheus!</p>
+        <p class="title-large-bold truncate" data-state="no-name">Olá!</p>
+        <p class="title-large-bold truncate" data-state="long-name">Olá, Maximilianoalexandrinofernandesdealbuquerque!</p>
+        <p class="title-small-reg">Vamos treinar hoje?</p>
+      </div>
     </div>
     <!-- carregando: o card inteiro, com a mesma altura dele -->
     <div class="skeleton" data-state="loading" style="height:266px"></div>

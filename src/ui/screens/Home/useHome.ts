@@ -1,5 +1,5 @@
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { getFirstName, useAuth } from "@/domains/Auth"
+import { getFirstName, getInitials, useAuth } from "@/domains/Auth"
 import { useAppTheme } from "@/themes"
 
 export const useHome = () => {
@@ -12,6 +12,7 @@ export const useHome = () => {
 			insets,
 			theme,
 			firstName: auth && getFirstName(auth),
+			initials: auth && getInitials(auth),
 		},
 	}
 }

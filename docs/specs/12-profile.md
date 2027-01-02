@@ -16,7 +16,7 @@ Depois de sair, a busca de exercícios fica vazia até o app ser fechado e abert
 
 A aba **Perfil** mostra um avatar, o nome da pessoa, o botão "Editar perfil" e um card com "Modo escuro" e "Sair da conta".
 
-Em **Editar perfil**, a pessoa informa o nome completo. Ao salvar, ela volta ao Perfil com o nome novo, e a Home passa a mostrar "Olá, Matheus!", só com o primeiro nome.
+Em **Editar perfil**, a pessoa informa o nome completo. Ao salvar, ela volta ao Perfil com o nome novo, e a Home passa a mostrar "Olá, Matheus!", só com o primeiro nome, ao lado de um avatar com as iniciais dele.
 
 **Sair da conta** abre um modal que avisa o que será apagado e que não há como recuperar. Só depois de confirmar o app apaga tudo, recria os exercícios padrão e volta ao Onboarding.
 
@@ -88,6 +88,11 @@ O sino sai da Home.
 42. Como praticante que usa leitor de tela, quero que os erros sejam anunciados quando aparecem, para saber que algo falhou.
 43. Como praticante que aumentou a fonte do celular, quero que as telas continuem legíveis e sem cortes, para usar o Perfil normalmente.
 
+### Avatar da Home
+
+44. Como praticante, quero ver minhas iniciais ao lado da saudação, para reconhecer a minha conta enquanto não há foto.
+45. Como praticante sem nome informado, quero ver um ícone de pessoa no lugar das iniciais, para não achar que a conta é de outra pessoa.
+
 ## Implementation Decisions
 
 ### Nome do usuário
@@ -97,10 +102,19 @@ O sino sai da Home.
 - Uma regra do domínio de autenticação responde se há nome informado e qual é o primeiro nome. Home, Perfil e Editar perfil usam essa regra, e nenhuma tela compara o texto por conta própria.
 - O primeiro nome é tudo até o primeiro espaço: "Ana-Clara Souza" vira "Olá, Ana-Clara!".
 
-| Nome guardado | Home | Perfil | Campo ao editar |
-| --- | --- | --- | --- |
-| Visitante | Olá! | Visitante | vazio |
-| Matheus Nascimento | Olá, Matheus! | Matheus Nascimento | Matheus Nascimento |
+| Nome guardado | Home | Avatar da Home | Perfil | Campo ao editar |
+| --- | --- | --- | --- | --- |
+| Visitante | Olá! | ícone de pessoa | Visitante | vazio |
+| Matheus | Olá, Matheus! | MA | Matheus | Matheus |
+| Matheus Nascimento | Olá, Matheus! | MN | Matheus Nascimento | Matheus Nascimento |
+
+### Avatar da Home
+
+- Enquanto não há foto, mostra **duas iniciais**: a do primeiro e a do último nome. "Maria da Silva" vira "MS". Com um nome só, são as duas primeiras letras dele.
+- As iniciais são sempre maiúsculas e mantêm o acento. Hífen e apóstrofo não contam como letra.
+- Quem não informou o nome vê um ícone de pessoa: "VI", de "Visitante", pareceria a inicial de alguém.
+- É desenhado no próprio app. O avatar antigo vinha de um site externo, que recebia o nome da pessoa e não aparecia sem internet.
+- Não reage ao toque, e o leitor de tela o ignora, porque a saudação já diz o nome.
 
 ### Campo do nome
 
@@ -151,7 +165,7 @@ O sino sai da Home.
 
 - Perfil continua sendo uma aba. Editar perfil é uma tela nova, fora das abas, então a tab bar não aparece nela.
 - O card de opções do Perfil existe mesmo com só duas linhas. As próximas opções entram nele.
-- O avatar é um desenho fixo, igual para todos. Editar perfil não tem avatar nem "Alterar foto".
+- O avatar do Perfil é um desenho fixo, igual para todos. Editar perfil não tem avatar nem "Alterar foto".
 - A saudação da Home fica em uma linha, e o nome do Perfil em até duas. Com a fonte do celular aumentada, cada um ganha uma linha, como no resto do app. O que não couber termina em "…".
 - O sino sai da Home. O ícone de notificação continua disponível no app.
 
@@ -207,6 +221,7 @@ O sino sai da Home.
 
 - Cumprimenta pelo primeiro nome. O teste que garante a saudação sem nome passa a valer só para quem não informou.
 - O sino não existe mais.
+- O avatar mostra as duas iniciais, com um ou mais nomes, e o ícone para quem não informou.
 
 **Fora dos testes automatizados:** o WatermelonDB e os arquivos de verdade. Conferir em um iPhone e em um Android:
 
