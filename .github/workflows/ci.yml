@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # O Deploy to Prod roda estes mesmos checks antes de publicar
+  workflow_call:
+
+# Um push novo no mesmo PR cancela a execução anterior. Na main, todas terminam
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    strategy:
+      # Um check que falha não cancela os outros
+      fail-fast: false
+      matrix:
+        include:
+          - name: Tipos e design system
+            run: |
+              yarn push-check
+              node design-system/check.mjs
+          - name: Testes
+            run: yarn test --ci
+          # Pega import ou asset quebrado que os mocks do Jest escondem
+          - name: Bundle
+            run: yarn expo export --platform android --platform ios
+
+    env:
+      # Não instala os hooks de git
+      HUSKY: 0
+      EXPO_NO_TELEMETRY: 1
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: yarn
+
+      - run: yarn install
+
+      # O SonarCloud fica de fora: ele já analisa os PRs sozinho (.sonarcloud.properties)
+      - name: ${{ matrix.name }}
+        run: ${{ matrix.run }}
